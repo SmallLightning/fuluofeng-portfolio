@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飞往比邻星 · 星际通信实验</title>
+<style>
+:root{color-scheme:dark;--bg:#091722;--panel:#10222e;--line:#344652;--ink:#f3eee0;--sub:#adc0c6;--mint:#88dfca;--gold:#ffbd82;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 0%,#193039,transparent 55%),var(--bg);color:var(--ink);font:15px/1.55 'Microsoft YaHei UI','Microsoft YaHei',sans-serif}main{max-width:1080px;padding:23px 30px 30px;margin:auto}header,.titleline,.readout,.row,.panelhead,.radiohead{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--sub);font:12px var(--mono);letter-spacing:.12em}.brand{display:flex;align-items:center;gap:10px}.brand i{display:inline-block;width:16px;height:16px;border:2px solid var(--mint);border-radius:50%;position:relative}.brand i:after{content:'';position:absolute;inset:5px -6px;border-top:2px solid var(--mint);transform:rotate(-32deg)}.titleline{align-items:end;margin:23px 0 16px}h1{font-size:clamp(32px,5.2vw,58px);line-height:1.08;letter-spacing:.035em;margin:0}h2,p{margin:0}h2{font-size:17px}small,.muted{color:var(--sub)}.sector{font:12px var(--mono);letter-spacing:.16em;color:var(--mint)}.course{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#091620}#scene{display:block;width:100%;height:clamp(145px,21vw,215px)}.readout{flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 16px;background:#10212a;color:var(--sub);font-size:13px}.readout strong{color:var(--mint)}.rail{height:3px;background:#253b46;overflow:hidden}.rail i{display:block;height:100%;background:var(--mint);width:0}.grid{display:grid;grid-template-columns:1.03fr 1fr;gap:22px;margin-top:19px}.panel{min-width:0;border-top:1px solid var(--line);padding:13px 0 0}.clocks{display:flex;gap:20px;margin:11px 0 14px}.clock{flex:1;padding-left:12px;border-left:2px solid var(--mint)}.clock:nth-child(2){border-color:var(--gold)}.clock label{display:block;color:var(--sub);font-size:12px}.clock b{font:600 clamp(25px,3vw,40px)/1.22 var(--mono);font-variant-numeric:tabular-nums}.clock span{font-size:12px;color:var(--sub);padding-left:4px}.row label{font-size:14px}.speedout{font:600 18px var(--mono);color:var(--gold)}input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0 4px;cursor:pointer}.presets,.actions{display:flex;gap:7px;flex-wrap:wrap}button,input[type=text]{font:inherit;color:var(--ink);border:1px solid #465c67;background:#112633;border-radius:6px}button{cursor:pointer;padding:6px 12px;font-size:13px;transition:background .16s,border-color .16s}button:hover:enabled{background:#23424c;border-color:var(--mint)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.43;cursor:default}.presets button{font:12px var(--mono);padding:3px 8px}.presets button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}button.primary{background:var(--mint);color:#092523;border-color:var(--mint);font-weight:bold}.primary:hover:enabled{background:#a4efdb}.actions{margin-top:13px}.hint{font-size:12px;color:var(--sub);margin-top:7px}.compose{display:flex;gap:8px;margin:12px 0}.compose input{min-width:0;flex:1;padding:7px 11px}.radiohead span{font:12px var(--mono);color:var(--mint)}#logs{max-height:169px;overflow:auto;scrollbar-color:#47616a transparent}.entry,.empty{border-left:2px solid #4b6570;padding:4px 0 5px 11px;margin:0 0 8px}.empty{color:var(--sub);font-size:13px}.entry strong,.entry small{display:block;overflow-wrap:anywhere}.entry strong{font-size:14px}.entry small{font-size:12px}.entry.done{border-color:var(--mint)}.entry em{font-style:normal;color:var(--mint);font-size:12px}.status{color:var(--gold);font-size:13px}footer{margin-top:21px;border-top:1px solid var(--line);padding-top:10px;color:var(--sub);font-size:12px}
+@media(max-width:690px){main{padding:15px 16px}.grid{grid-template-columns:1fr;gap:17px}.titleline{margin-top:17px}.sector{font-size:10px}.readout{gap:4px 10px}.clocks{margin:8px 0}.compose{margin:8px 0}#logs{max-height:200px}}
+</style>
+<main>
+<header><div class="brand"><i aria-hidden="true"></i>深空航行实验室</div><span>PROXIMA / FLIGHT SIM</span></header>
+<div class="titleline"><h1>飞往比邻星</h1><span class="sector">SOL → PROXIMA</span></div>
+<div class="course"><canvas id="scene" role="img" aria-label="从地球飞往比邻星的航线，显示飞船和通信光脉冲"></canvas><div class="rail"><i id="bar"></i></div><div class="readout"><strong id="phase" role="status">待发射</strong><span id="distance">已飞 0.00 / 4.24 光年</span><span id="pct">0.0%</span></div></div>
+<div class="grid"><section class="panel"><div class="panelhead"><h2>航行控制</h2><span class="sector">FLIGHT DECK</span></div>
+<div class="clocks"><div class="clock"><label>地球经过</label><b id="earthClock">0.00</b><span>年</span></div><div class="clock"><label>船上经过</label><b id="shipClock">0.00</b><span>年</span></div></div>
+<div class="row"><label for="speed">选择巡航速度</label><output id="speedOut" class="speedout">0.60 c</output></div><input id="speed" type="range" min="0.1" max="0.99" step="0.01" value="0.6"><div class="presets" id="presets"><button data-speed=".1">0.10 c</button><button data-speed=".6">0.60 c</button><button data-speed=".9">0.90 c</button><button data-speed=".99">0.99 c</button></div>
+<p class="hint" id="estimate"></p><div class="actions"><button id="start" class="primary">启航 →</button><button id="pause" disabled>暂停</button><button id="next" disabled>到下一事件</button><button id="reset">重新开始</button></div></section>
+<section class="panel"><div class="panelhead"><h2>给地球的家书</h2><span class="sector">DEEP SPACE RADIO</span></div>
+<p class="hint" id="goal">挑战：在途中发一封家书，看看能否在抵达前收到回信。</p>
+<form class="compose" id="compose"><input id="message" type="text" maxlength="80" aria-label="家书内容" value="我看见比邻星了，你们好吗？"><button id="send" class="primary" disabled>发往地球</button></form>
+<div class="radiohead"><small>通信记录 · 按地球时间</small><span id="count">0 封</span></div><div id="logs"><p class="empty">启航后即可发信。地球收到便会回信。</p></div></section></div>
+<footer>航程 4.24 光年。采用匀速巡航模型，忽略加减速时间。飞船抵达后停靠，通信仍可继续。速度单位 c 表示真空光速。</footer>
+</main>
+<script>// Earth-frame units are years and light-years, so light travels at 1.
+const P = Object.freeze({
+  distance: 4.24,
+  arrival(beta) {
+    return this.distance / beta;
+  },
+  x(t, beta) {
+    return Math.min(this.distance, beta * t);
+  },
+  proper(t, beta) {
+    const cruise = Math.min(t, this.arrival(beta));
+    return cruise * Math.sqrt((1 - beta) * (1 + beta)) + (t - cruise);
+  },
+  signal(t, beta) {
+    const earth = t + this.x(t, beta);
+    // The incoming ray catches the ship on its cruise or after it parks.
+    const reply = Math.min(earth / (1 - beta), earth + this.distance);
+    return { earth, reply };
+  }
+});
+</script><script>function drawScene(canvas, progress, beta, t, signals = []) {
+  const g = canvas.getContext('2d');
+  const w = canvas.clientWidth || 900, h = canvas.clientHeight || 225;
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+  }
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  const y = h * .54, L = w * .10, R = w * .89;
+  const disk = (x, yy, r, color) => {
+    g.fillStyle = color;
+    g.beginPath(); g.arc(x, yy, r, 0, Math.PI * 2); g.fill();
+  };
+  const line = (x, yy, x2, y2, color, width = 1) => {
+    g.strokeStyle = color; g.lineWidth = width;
+    g.beginPath(); g.moveTo(x, yy); g.lineTo(x2, y2); g.stroke();
+  };
+  const glow = (x, yy, r, colors) => {
+    const a = g.createRadialGradient(x, yy, 0, x, yy, r);
+    colors.forEach((color,i) => a.addColorStop(i / (colors.length - 1), color));
+    disk(x, yy, r, a);
+  };
+  const bg = g.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#10243a'); bg.addColorStop(.44, '#0b172a'); bg.addColorStop(1, '#251d2b');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  let seed = 4321;
+  const rand = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 190; i++) {
+    const sx = rand()*w, sy = rand()*h, a = rand();
+    disk(sx,sy,.3 + a*.8,'rgba(210,226,246,' + (.18 + a*.65) + ')');
+    if (i % 32 === 0) { line(sx-3,sy,sx+3,sy,'#8092a2',.7); line(sx,sy-3,sx,sy+3,'#8092a2',.7); }
+  }
+  const earthR = Math.min(h*.20, w*.058), starR = earthR * .68;
+  g.setLineDash([3,6]); line(L,y,R,y,'#91a6ac'); g.setLineDash([]);
+  const x = L + (R-L) * Math.min(1,Math.max(0,progress));
+  line(L,y,x,y,'#f0c475',1.6);
+  for (let i = 1; i < 10; i++) {
+    const pos = L+(R-L)*i/10;
+    line(pos,y-3,pos,y+3,'#657984',.8);
+  }
+  glow(L,y,earthR*1.6,['#88d5e889','#498eb970','#21507930','#13415d00']);
+  const ocean = g.createRadialGradient(L+earthR*.52,y-earthR*.38,1,L,y,earthR*1.1);
+  ocean.addColorStop(0,'#addef0'); ocean.addColorStop(.28,'#5793af'); ocean.addColorStop(.65,'#25506e'); ocean.addColorStop(1,'#081c32');
+  disk(L,y,earthR,ocean);
+  g.save(); g.beginPath(); g.arc(L,y,earthR,0,Math.PI*2); g.clip();
+  for(let j=0;j<12;j++){
+    const xx=L+(rand()*2-1)*earthR, yy=y+(rand()*2-1)*earthR;
+    g.strokeStyle = j%2?'#a6d4cb88':'#b8d0d760'; g.lineWidth=1+rand()*3;
+    g.beginPath(); g.moveTo(xx-earthR*.4,yy+4);
+    g.bezierCurveTo(xx-5,yy-7,xx+8,yy+5,xx+earthR*.51,yy-6); g.stroke();
+  }
+  g.restore();
+  glow(R,y,starR*3.6,['#ffad7099','#ff835461','#e66e4530','#723c3600']);
+  const corona = g.createRadialGradient(R-starR*.2,y-starR*.2,1,R,y,starR);
+  corona.addColorStop(0,'#fff3c7'); corona.addColorStop(.58,'#ffd599'); corona.addColorStop(.90,'#ffaf78'); corona.addColorStop(1,'#ed7650');
+  disk(R,y,starR,corona);
+  g.save(); g.beginPath(); g.arc(R,y,starR,0,Math.PI*2); g.clip();
+  for(let i=0;i<56;i++) disk(R+(rand()*2-1)*starR,y+(rand()*2-1)*starR,.45+rand()*1.7,'#c767403e');
+  g.restore();
+  const shipY=y-11;
+  g.save(); g.translate(x,shipY);
+  const flame=g.createLinearGradient(-42,0,-6,0);
+  flame.addColorStop(0,'#e58f3d00'); flame.addColorStop(1,'#ffd785');
+  g.fillStyle=flame; g.beginPath();g.moveTo(-42,0);g.lineTo(-7,-3);g.lineTo(-7,3);g.closePath();g.fill();
+  g.fillStyle='#f1e3c8';g.beginPath();g.moveTo(14,0);g.lineTo(-11,-6);g.lineTo(-7,-1);g.lineTo(-11,6);g.closePath();g.fill();
+  line(-5,0,7,0,'#886a49',1.5);g.restore();
+  for (const signal of signals) {
+    const xx=L+(R-L)*signal.fraction, yy=y+(signal.returning?9:17);
+    disk(xx,yy,5.5,signal.returning?'#e4b77442':'#6ce3d944');
+    disk(xx,yy,2.8,signal.returning?'#ffce80':'#78f5de');
+  }
+  g.textAlign='center';g.font='600 12px "Microsoft YaHei", sans-serif';
+  const labelY = Math.min(h-12, y+earthR+23);
+  g.fillStyle='#c3dbe2';g.fillText('地球',L,labelY);
+  g.fillStyle='#ffd1a0';g.fillText('比邻星',R,labelY);
+}
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), allPresets=[...document.querySelectorAll('[data-speed]')];
+const D=4.24, voyageMs=32000, eps=1e-8;
+let mode='ready',beta=.6,t=0,messages=[],prev=performance.now(),lastLog='',lastPhase='';
+const end=()=>P.arrival(beta);
+function horizon(){return messages.reduce((max,m)=>Math.max(max,m.reply),end())}
+function statusOf(m){return t+eps>=m.reply?'已收到回信':t+eps>=m.earth?'地球已收到 · 回信途中':'家书飞向地球'}
+function setTime(value){
+  t=Math.min(Math.max(value,0),horizon());
+  if(t+eps>=end() && mode!=='paused')mode='arrived';
+}
+function tick(ms){if(mode==='flying'||mode==='arrived')setTime(t+ms*end()/voyageMs)}
+function display(){
+  const a=end(), position=P.x(t,beta), fraction=position/D, idle=mode==='ready';
+  const phase={ready:'待发射',flying:'巡航中',paused:'时间已暂停',arrived:'已抵达比邻星'}[mode];
+  if(lastPhase!==phase){el('phase').textContent=phase;lastPhase=phase}
+  el('bar').style.width=(fraction*100)+'%';el('distance').textContent='已飞 '+position.toFixed(2)+' / 4.24 光年';el('pct').textContent=(fraction*100).toFixed(1)+'%';
+  el('earthClock').textContent=t.toFixed(2);el('shipClock').textContent=P.proper(t,beta).toFixed(2);
+  el('speedOut').textContent=beta.toFixed(2)+' c';el('estimate').textContent='预计抵达时：地球经过 '+a.toFixed(2)+' 年，船上经过 '+P.proper(a,beta).toFixed(2)+' 年。';
+  el('speed').disabled=!idle;for(const b of allPresets){b.disabled=!idle;b.setAttribute('aria-pressed',Number(b.dataset.speed)===beta)}
+  el('start').disabled=!idle;el('pause').disabled=idle||(mode==='arrived'&&t+eps>=horizon());el('pause').textContent=mode==='paused'?'继续':'暂停';
+  el('send').disabled=idle||!el('message').value.trim();el('next').disabled=idle||t+eps>=horizon();
+  const won=messages.some(m=>m.sent>0&&m.sent<a&&m.reply<a&&t+eps>=m.reply);
+  el('goal').textContent=won?'挑战完成：飞船抵达前，你已收到来自地球的回信。':mode==='arrived'?'你已抵达比邻星。继续收信，或重新启航，试试更早寄出家书。':'挑战：在途中发一封家书，看看能否在抵达前收到回信。';
+  const key=messages.map(m=>statusOf(m)).join('|');
+  if(key!==lastLog){lastLog=key;const list=el('logs');list.replaceChildren();
+    if(!messages.length){const p=document.createElement('p');p.className='empty';p.textContent='启航后即可发信。地球收到便会回信。';list.append(p)}
+    for(const m of [...messages].reverse()){const row=document.createElement('div'),label=document.createElement('strong'),meta=document.createElement('small'),reply=document.createElement('em');row.className='entry'+(t+eps>=m.reply?' done':'');label.textContent=m.text;meta.textContent=statusOf(m)+' · 寄出 '+m.sent.toFixed(2)+' 年 · 地球收信 '+m.earth.toFixed(2)+' 年 · 飞船收回信 '+m.reply.toFixed(2)+' 年';row.append(label,meta);if(t+eps>=m.reply){reply.textContent='地球回信：“家里一切都好，我们一直在听。”';row.append(reply)}list.append(row)}
+  }
+  el('count').textContent=messages.length+' 封';
+  const pulses=[];for(const m of messages){if(t>=m.sent&&t<m.earth)pulses.push({fraction:(m.earth-t)/D,returning:false});else if(t>=m.earth&&t<m.reply)pulses.push({fraction:(t-m.earth)/D,returning:true})}
+  drawScene(el('scene'),fraction,beta,t,pulses);
+}
+function choose(b){if(mode!=='ready')return;beta=Number(b);el('speed').value=beta;display()}
+el('speed').oninput=e=>choose(e.target.value);allPresets.forEach(b=>b.onclick=()=>choose(b.dataset.speed));
+el('start').onclick=()=>{mode='flying';prev=performance.now();display()};
+el('pause').onclick=()=>{mode=mode==='paused'?(t+eps>=end()?'arrived':'flying'):'paused';prev=performance.now();display()};
+el('reset').onclick=()=>{t=0;messages=[];mode='ready';lastLog='#';prev=performance.now();display()};
+el('compose').onsubmit=e=>{e.preventDefault();const text=el('message').value.trim();if(mode==='ready'||!text)return;messages.push({text,sent:t,...P.signal(t,beta)});display()};
+el('message').oninput=display;
+el('next').onclick=()=>{const events=[end(),...messages.flatMap(m=>[m.earth,m.reply])].filter(e=>e>t+eps);if(events.length)setTime(Math.min(...events));if(t+eps>=end())mode='arrived';prev=performance.now();display()};
+window.advanceTime=ms=>{tick(ms);prev=performance.now();display()};
+window.render_game_to_text=()=>JSON.stringify({mode,beta,t,shipTime:P.proper(t,beta),arrival:end(),position:P.x(t,beta),axis:'地球 0 → 比邻星 4.24 光年',messages:messages.map(m=>({...m,status:statusOf(m)}))});
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&e.target.tagName!=='INPUT'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}});
+window.addEventListener('resize',display);
+function frame(now){const dt=Math.max(0,now-prev);prev=now;if((mode==='flying'||mode==='arrived')&&t+eps<horizon()){tick(dt);display()}requestAnimationFrame(frame)}
+display();requestAnimationFrame(frame);
+</script>
+</html>

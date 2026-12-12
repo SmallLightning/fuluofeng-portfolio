@@ -1,0 +1,287 @@
+#menu .brand {
+  top: 12%;
+}
+#menu .menu-actions {
+  gap: 10px;
+}
+#menu .menu-actions .crystal:not(.assembly-piece) {
+  filter: none;
+  perspective: none;
+  transform: translate(calc(var(--press-x,0)*-2px), calc(var(--press-y,0)*-1px));
+  justify-content: flex-start;
+  padding: 9px 13px 13px 18px;
+  gap: 11px;
+}
+#menu .menu-actions .crystal:not(.assembly-piece)::after {
+  top: 9px;
+  right: -4px;
+  bottom: 1px;
+  left: 14px;
+  border-right-color: #ecc6ed99;
+  border-bottom-color: #abc9ed99;
+  transform: translate(2px, 4px);
+}
+#menu .menu-actions .menu-pressed:not(.assembly-piece) {
+  transform: translate(3px, 3px) scale(.985);
+  filter: none;
+}
+#menu .menu-actions .button-icon {
+  display: block;
+  width: 43px;
+  flex: 0 0 43px;
+  height: 43px;
+  margin-left: 4px;
+  font-size: 0;
+}
+.menu-window-icon {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #ead5ed;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  fill: none;
+}
+#menu .primary .menu-window-icon {
+  color: #424266;
+}
+.menu-window-icon .window-light {
+  fill: #ddc6e534;
+  stroke: #e8ddf3;
+}
+.primary .menu-window-icon .window-light {
+  fill: #8b8bd044;
+  stroke: #64628d;
+}
+#menu .menu-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+#menu .menu-label strong {
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+#menu .menu-label small {
+  font: 8px/1.3 Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: #d9c6e3;
+}
+#menu .primary .menu-label strong {
+  font-size: 24px;
+  color: #272e4b;
+}
+#menu .primary .menu-label small {
+  color: #545275;
+}
+#menu .menu-actions .primary {
+  min-height: 78px;
+}
+#menu .menu-actions .primary .button-icon {
+  width: 49px;
+  height: 52px;
+  flex-basis: 49px;
+}
+#menu .menu-actions .crystal:nth-child(2) {
+  --window-tint:#c3caf2;
+}
+#menu .menu-actions .crystal:nth-child(3) {
+  --window-tint:#dfbce6;
+}
+#menu .menu-actions .crystal:nth-child(4) {
+  --window-tint:#bad4eb;
+}
+#menu .menu-actions .crystal .menu-label::after {
+  content: "";
+  height: 1px;
+  width: 34px;
+  margin-top: 3px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--window-tint,#7b7099),
+      transparent);
+}
+#menu .menu-actions .crystal:focus-visible {
+  outline: 2px solid #f0d8f3;
+  outline-offset: 3px;
+}
+@media (max-width: 350px), (max-height: 650px) {
+  #menu .menu-actions {
+    gap: 7px;
+  }
+  #menu .menu-actions .crystal:not(.assembly-piece) {
+    padding: 7px 10px 11px 12px;
+    gap: 8px;
+    min-height: 54px;
+  }
+  #menu .menu-actions .primary:not(.assembly-piece) {
+    min-height: 70px;
+  }
+  #menu .menu-actions .button-icon {
+    width: 33px;
+    height: 36px;
+    flex-basis: 33px;
+  }
+  #menu .menu-actions .primary .button-icon {
+    width: 40px;
+    height: 45px;
+    flex-basis: 40px;
+  }
+  #menu .menu-label strong {
+    font-size: 16px;
+  }
+  #menu .primary .menu-label strong {
+    font-size: 20px;
+  }
+  #menu .menu-label small {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+}
+.dream-hub .mode-record.has-record {
+  position: relative;
+  gap: 5px;
+  isolation: isolate;
+}
+.record-mark {
+  display: inline-flex;
+  align-items: center;
+  width: 17px;
+  flex: 0 0 17px;
+  align-self: center;
+}
+.record-mark svg {
+  width: 17px;
+  height: 23px;
+  stroke: #e5c5ed;
+  fill: #bfc4ed22;
+  stroke-width: 1;
+}
+.record-value {
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+  font-weight: 700;
+  letter-spacing: .3px;
+  background:
+    linear-gradient(
+      110deg,
+      #d4b8e9 0%,
+      #fff0ff 30%,
+      #cbd7f7 46%,
+      #fff4fa 51%,
+      #d8b5de 70%,
+      #dce5fa 100%);
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #f0dff4;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 8px #c9a9e722;
+  animation: record-facet 6s ease-in-out infinite;
+}
+.dream-hub .mode-record.has-record::after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  bottom: -2px;
+  width: 65px;
+  height: 1px;
+  background:
+    linear-gradient(
+      90deg,
+      #e0c3e688,
+      #d6def377,
+      transparent);
+}
+.dream-hub .mode-record.long-record .record-value {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.dream-hub .mode-record.long-record em {
+  font-size: 9px !important;
+}
+@keyframes record-facet {
+  0%, 15% {
+    background-position: 100% 0;
+  }
+  65%, 100% {
+    background-position: 0 0;
+  }
+}
+.reduced .record-value {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .record-value {
+    animation: none;
+  }
+}
+@media (max-height: 650px) {
+  .record-mark,
+  .record-mark svg {
+    width: 14px;
+    flex-basis: 14px;
+    height: 18px;
+  }
+  .dream-hub .mode-record.has-record {
+    gap: 4px;
+  }
+  .dream-hub .mode-record.long-record .record-value {
+    font-size: 13px;
+  }
+}
+@media (max-width: 350px), (max-height: 650px) {
+  #menu .brand {
+    top: 5%;
+  }
+  #menu .menu-actions .crystal:not(.assembly-piece) {
+    min-height: 48px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  #menu .menu-actions .primary:not(.assembly-piece) {
+    min-height: 62px;
+  }
+  #menu .menu-actions .menu-label::after {
+    display: none;
+  }
+}
+#menu .endless-entry {
+  gap: 9px;
+  background:
+    linear-gradient(
+      115deg,
+      #59618dd6,
+      #8d648ed6);
+  border-top: 1px solid #edd6efbd;
+  border-bottom: 1px solid #bec8e391;
+}
+.endless-window-icon {
+  width: 31px;
+  height: 29px;
+  flex: none;
+  stroke: #edd8f1;
+  fill: #c4c7ec22;
+  stroke-width: 1.1;
+  pointer-events: none;
+}
+#menu .endless-entry::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  bottom: 6px;
+  left: 10px;
+  pointer-events: none;
+  border-block: 1px solid #ebd5ee26;
+  transform: skewX(-10deg);
+}

@@ -1,0 +1,194 @@
+#dream-fire-reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 48;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+#dream-fire-reveal[hidden] {
+  display: none;
+}
+#modal.dream-portal-modal {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: #09122680;
+}
+#modal.dream-portal-modal .dream-hub {
+  animation: none;
+  background:
+    linear-gradient(
+      135deg,
+      #42405aeb,
+      #18243bef 48%,
+      #27213ded);
+  border-top-color: #e2b5dfaa;
+  border-bottom-color: #8bbfd977;
+}
+#modal.dream-portal-modal .endless-mode {
+  border-top-color: #e7c7ed99;
+}
+#modal.dream-portal-modal .endless-mode:focus-visible {
+  outline-color: #f4d2ec;
+}
+#ultimate-frame {
+  border-width: 5px;
+  opacity: var(--ready-level,0);
+  transform: scale(var(--ready-unfold,1));
+  transform-origin: center;
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 69%,
+      #bba0e019 91%,
+      #bfbae92e 100%);
+  animation: none;
+}
+#ultimate-frame .dream-edge-pane {
+  position: absolute;
+  width: 29%;
+  height: 21%;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      130deg,
+      #b3dbee6b,
+      #d8a3db1c,
+      transparent 78%);
+  -webkit-clip-path: polygon(0 0, 100% 0, 48% 12%, 32% 66%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 48% 12%, 32% 66%, 0 100%);
+  animation: dream-edge-flow 2.4s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+.dream-edge-pane:nth-child(1) {
+  left: 0;
+  top: 0;
+}
+.dream-edge-pane:nth-child(2) {
+  right: 0;
+  top: 0;
+  --flip-x:-1;
+  animation-delay: -.6s !important;
+}
+.dream-edge-pane:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  --flip-x:-1;
+  --flip-y:-1;
+  animation-delay: -1.2s !important;
+}
+.dream-edge-pane:nth-child(4) {
+  left: 0;
+  bottom: 0;
+  --flip-y:-1;
+  animation-delay: -1.8s !important;
+}
+@keyframes dream-edge-flow {
+  from {
+    opacity: .42;
+    transform: scale(var(--flip-x,1), var(--flip-y,1)) translate(0, 0);
+  }
+  to {
+    opacity: .95;
+    transform: scale(var(--flip-x,1), var(--flip-y,1)) translate(4px, 6px);
+  }
+}
+@keyframes ultimate-breathe {
+  50% {
+    opacity: .62;
+  }
+}
+#low-heart-overlay.active {
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      transparent 44%,
+      #ae3d661a 72%,
+      #e85d9299 100%);
+}
+#low-heart-overlay.active[data-tier=critical] {
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      transparent 40%,
+      #b7406d38 70%,
+      #ed457dcc 100%);
+}
+#low-heart-overlay:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      30deg,
+      #d2517e4a,
+      transparent 14%,
+      transparent 86%,
+      #d2517e4a);
+  -webkit-clip-path: polygon(0 0, 31% 0, 0 22%, 0 78%, 25% 100%, 100% 100%, 100% 0, 76% 0, 100% 25%, 100% 81%, 72% 100%, 0 100%);
+  clip-path: polygon(0 0, 31% 0, 0 22%, 0 78%, 25% 100%, 100% 100%, 100% 0, 76% 0, 100% 25%, 100% 81%, 72% 100%, 0 100%);
+  opacity: 0;
+}
+#low-heart-overlay.active:after {
+  animation: heart-edge-flow 2.7s ease-in-out infinite alternate;
+}
+@keyframes heart-edge-flow {
+  from {
+    opacity: .25;
+    transform: scale(1);
+  }
+  to {
+    opacity: .8;
+    transform: scale(1.025);
+  }
+}
+.reduced #ultimate-frame,
+.reduced .dream-edge-pane,
+.reduced #low-heart-overlay:after {
+  animation: none !important;
+}
+.reduced #low-heart-overlay.active:after {
+  opacity: .35;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ultimate-frame,
+  .dream-edge-pane,
+  #low-heart-overlay:after {
+    animation: none !important;
+  }
+  #low-heart-overlay.active:after {
+    opacity: .35;
+  }
+}
+.ultimate-ready #ultimate-frame {
+  border-width: 5px;
+}
+#ultimate-guide:not([hidden]) {
+  animation: ultimate-guide-enter .3s ease-out both;
+}
+@keyframes ultimate-guide-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.reduced #ultimate-guide {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ultimate-guide {
+    animation: none !important;
+  }
+}

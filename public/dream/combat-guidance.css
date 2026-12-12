@@ -1,0 +1,396 @@
+#play-action-cues[hidden] {
+  display: none;
+}
+#play-goal.has-action-cues {
+  max-height: none;
+  padding: 9px 12px 10px;
+  background:
+    linear-gradient(
+      110deg,
+      #19263cd9,
+      #28304db0 68%,
+      #252d4760);
+}
+#play-goal.has-action-cues > strong,
+#play-goal.has-action-cues > p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  -webkit-clip-path: inset(50%);
+  clip-path: inset(50%);
+  padding: 0;
+  margin: 0;
+}
+#play-goal.has-action-cues #play-ward-icon {
+  display: none;
+}
+.action-cue-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 1px 0 5px;
+  min-height: 18px;
+}
+.action-cue-heading strong {
+  font: 600 14px "Microsoft YaHei";
+  color: #e7e1ef;
+  letter-spacing: .05em;
+}
+.action-cue-heading small {
+  font: 11px "Microsoft YaHei";
+  color: #c4c9df;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.action-cue-track {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 72px;
+}
+.action-cue {
+  --cue-color:#d0c3eb;
+  --cue-ready:1;
+  position: relative;
+  flex: 0 0 54px;
+  min-width: 48px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cue-color);
+  font-family: "Microsoft YaHei";
+  touch-action: manipulation;
+}
+.action-cue .cue-face {
+  display: block;
+  position: relative;
+  height: 50px;
+  width: 52px;
+  background:
+    linear-gradient(
+      130deg,
+      #cbd9ea24,
+      #635d8438 50%,
+      #172b4140);
+  -webkit-clip-path: polygon(11px 0, 100% 0, calc(100% - 8px) 100%, 0 100%, 0 11px);
+  clip-path: polygon(11px 0, 100% 0, calc(100% - 8px) 100%, 0 100%, 0 11px);
+  border-top: 1px solid #d6d9ec80;
+  border-bottom: 1px solid #a3a8c466;
+  box-shadow: inset 4px 3px 0 #b5d9eb1c, inset -4px -3px 0 #d5b4da16;
+}
+.action-cue .cue-face::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background:
+    linear-gradient(
+      120deg,
+      transparent 12%,
+      #c5e3ed36 42%,
+      #e6c9df41 50%,
+      transparent 73%);
+  transform: translateX(calc(var(--cue-light,0)*17px));
+  pointer-events: none;
+}
+.action-cue svg {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 44px;
+  height: 42px;
+  stroke-width: 1.7;
+  filter: none;
+}
+.action-cue > strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #e5e2ed;
+  white-space: nowrap;
+}
+.action-cue .cue-timer {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  min-width: 15px;
+  padding: 1px 3px;
+  font: 600 12px "Microsoft YaHei";
+  color: #eee6f2;
+  background: #202b46bd;
+}
+.action-cue:disabled {
+  cursor: default;
+  opacity: .65;
+}
+.action-cue:disabled .cue-face {
+  background:
+    linear-gradient(
+      120deg,
+      #2b344b99,
+      #31344c66);
+}
+.action-cue.is-next .cue-face {
+  border-color: #e8d4ec;
+  box-shadow: inset 4px 3px 0 #b5d9eb30, inset -4px -3px 0 #d5b4da20;
+}
+.action-cue.is-next .cue-face::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background:
+    linear-gradient(
+      90deg,
+      #aadbea,
+      #dfb8e4,
+      #f3d3da);
+  transform: scaleX(var(--cue-ready));
+  transform-origin: left;
+}
+.action-cue.is-next svg {
+  color: #e6e6f4;
+}
+.action-cue.is-done .cue-face {
+  opacity: .6;
+}
+.action-cue:active:not(:disabled) .cue-face {
+  transform: translate(1px, 2px);
+}
+.action-cue:focus-visible {
+  outline: 2px solid #d8d7ef;
+  outline-offset: 3px;
+}
+.cue-connector {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1;
+  color: #a9d7e8;
+  transform: skewX(-12deg);
+  flex: 0 0 22px;
+  text-align: center;
+}
+.cue-connector.is-live {
+  color: #f1d7ef;
+  text-shadow: 0 0 9px #bfcae766;
+}
+.cue-side-note {
+  margin-left: 6px;
+  max-width: 150px;
+  font: 13px/1.5 "Microsoft YaHei";
+  color: #ded4e8;
+}
+.cue-side-note b {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  color: #d5e5ef;
+  font-variant-numeric: tabular-nums;
+}
+.action-cue-track.all-spells {
+  gap: 5px;
+  justify-content: space-between;
+}
+.all-spells .action-cue {
+  flex: 0 1 54px;
+}
+.has-action-cues #play-goal-chapter {
+  margin-bottom: 2px;
+}
+.has-action-cues .action-cue-heading .cue-clock {
+  color: #dbe5ed;
+}
+#app[data-combat-impact=hurt] #dream-vital .vital-rail {
+  outline: 1px solid #dba0ba99;
+  outline-offset: 2px;
+}
+#app[data-combat-impact=parry] #blade-guard {
+  border-color: #dfedf1;
+  box-shadow: inset 4px 4px 0 #c4dde82b, 0 0 18px #b3d4e53b;
+}
+@media (max-width: 350px) {
+  #play-goal.has-action-cues {
+    padding: 8px 10px;
+  }
+  .action-cue-track {
+    gap: 3px;
+  }
+  .action-cue {
+    flex-basis: 48px;
+  }
+  .action-cue .cue-face {
+    width: 48px;
+  }
+  .action-cue svg {
+    width: 40px;
+  }
+  .all-spells .action-cue {
+    flex: 0 0 48px;
+  }
+  .action-cue-track.all-spells {
+    gap: 2px;
+  }
+  .action-cue-heading strong {
+    font-size: 13px;
+  }
+  .action-cue-heading small {
+    font-size: 10px;
+  }
+  .cue-side-note {
+    font-size: 12px;
+    max-width: 128px;
+    margin-left: 3px;
+  }
+  .cue-connector {
+    flex-basis: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-cue .cue-face::before {
+    transform: none;
+  }
+  .action-cue:active:not(:disabled) .cue-face {
+    transform: none;
+  }
+}
+#play-goal .action-cue > strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+#play-goal .action-cue-heading strong {
+  font-size: 16px;
+  line-height: 1.25;
+}
+@media (max-width: 350px) {
+  #play-goal .action-cue > strong {
+    font-size: 13px;
+  }
+  #play-goal .action-cue-heading strong {
+    font-size: 14px;
+  }
+}
+#ending .ending-endless {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  margin: 19px 0 22px;
+  padding: 10px 16px;
+  text-align: left;
+  border: 1px solid #e1cbe797;
+  background:
+    linear-gradient(
+      118deg,
+      #bedae62b,
+      #a998ce3c 48%,
+      #e9c6d044);
+  box-shadow:
+    inset 5px 4px 0 #c8e2eb22,
+    inset -5px -4px 0 #c2acd927,
+    5px 6px 0 #111e344d;
+  -webkit-clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+#ending .ending-endless::before {
+  opacity: .7;
+}
+#ending .ending-endless strong {
+  display: block;
+  color: #24304b;
+  font-size: 23px;
+  line-height: 1.4;
+  letter-spacing: .04em;
+}
+#ending .ending-endless small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #454b66;
+}
+#ending .ending-endless .ending-endless-icon {
+  font: 40px Georgia;
+  color: #5b6584;
+}
+#ending .ending-endless > i {
+  font: 27px Georgia;
+  color: #5b6584;
+}
+#ending .ending-endless:focus-visible {
+  outline: 2px solid #f0daef;
+  outline-offset: 3px;
+}
+.post-story-tip {
+  display: none;
+}
+.after-story #endless {
+  outline: 1px solid #e9c9e399;
+  outline-offset: 2px;
+}
+.after-story #endless .post-story-tip {
+  display: block;
+  position: absolute;
+  right: 14px;
+  top: 2px;
+  font: 11px "Microsoft YaHei";
+  color: #efd5ea;
+  letter-spacing: .08em;
+  pointer-events: none;
+}
+@media (max-width: 350px) {
+  #ending .ending-endless {
+    min-height: 72px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  #ending .ending-endless strong {
+    font-size: 20px;
+  }
+  #ending .ending-endless small {
+    font-size: 11px;
+  }
+  #ending .ending-endless .ending-endless-icon {
+    font-size: 32px;
+  }
+}
+.action-cue .cue-timer:empty {
+  display: none;
+}
+#play-action-cues[data-cue-kind=ward] .cue-side-note b {
+  font-size: 18px;
+  white-space: nowrap;
+}
+@media (max-height: 680px) {
+  #play-action-cues[data-cue-kind=chase] .action-cue-heading {
+    display: none;
+  }
+  #play-action-cues[data-cue-kind=chase] .action-cue-track {
+    min-height: 48px;
+  }
+  #play-action-cues[data-cue-kind=chase] .action-cue {
+    height: 48px;
+  }
+  #play-action-cues[data-cue-kind=chase] .cue-face {
+    height: 30px;
+  }
+  #play-action-cues[data-cue-kind=chase] .action-cue svg {
+    height: 24px;
+    top: 2px;
+  }
+  #play-action-cues[data-cue-kind=chase] .cue-side-note {
+    font-size: 11px;
+  }
+}

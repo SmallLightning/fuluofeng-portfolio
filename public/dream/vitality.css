@@ -1,0 +1,235 @@
+#game #dream-vital {
+  width: 180px;
+  height: 41px;
+  top: 9px;
+  right: 12px;
+}
+#dream-vital .vital-caption {
+  font-size: 12px;
+  letter-spacing: 0;
+  color: #ffe5ea;
+  line-height: 1.5;
+}
+#dream-vital .vital-caption b {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff2f5;
+}
+.vital-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.vital-name strong {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.vital-name svg {
+  width: 16px;
+  height: 19px;
+  flex: none;
+  stroke: #f9c0d0;
+  fill: #e98eab;
+  stroke-width: 1.1;
+}
+#dream-vital .vital-rail {
+  height: 13px;
+  margin-top: 4px;
+  background: #251b34dd;
+  box-shadow: inset 0 1px #fff0f299, inset 0 -1px #814b6d99;
+}
+#dream-vital .vital-rail > i {
+  height: 11px;
+}
+#dream-vital .vital-fill {
+  background:
+    linear-gradient(
+      100deg,
+      #ca789a,
+      #eba2b7 58%,
+      #f4c5d1);
+  box-shadow: inset 0 2px #ffe9ed77, inset 0 -2px #a75e8233;
+}
+#dream-vital .vital-trail {
+  background: #f6d6bd;
+}
+#dream-vital .vital-rail .vital-facets {
+  height: 13px;
+  opacity: .4;
+}
+#dream-vital[data-low=true] .vital-fill {
+  background:
+    linear-gradient(
+      100deg,
+      #b53c69,
+      #ed728b,
+      #ffb5bc);
+}
+#dream-vital[data-low=true] .vital-caption {
+  color: #ffb6cb;
+}
+#dream-vital[data-critical=true] .vital-name svg {
+  fill: #ff879e;
+  stroke: #ffe3e9;
+}
+#game #play-goal.has-vital #play-goal-chapter {
+  min-height: 43px;
+  padding-right: 184px;
+}
+#game.endless-active #play-goal {
+  padding-top: 55px;
+}
+#game.endless-active #dream-vital {
+  width: calc(100% - 132px);
+  left: 12px;
+  right: auto;
+}
+#app.endless-boss-bare #play-goal {
+  min-height: 57px;
+  padding-top: 10px;
+}
+#app.endless-boss-bare #dream-vital {
+  width: min(240px, calc(100% - 24px));
+}
+#low-heart-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 86px;
+  left: 0;
+  pointer-events: none;
+  z-index: 32;
+  opacity: 0;
+  transition: opacity .45s ease;
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      transparent 48%,
+      #9d355910 66%,
+      #b334665c 100%);
+}
+#low-heart-overlay[hidden] {
+  display: none;
+}
+#low-heart-overlay.active {
+  opacity: var(--heart-danger,.5);
+}
+#low-heart-overlay:before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  border: 2px solid #f0a0bb66;
+  -webkit-clip-path: polygon(0 0, 24% 0, 24% 2%, 2% 2%, 2% 24%, 0 24%, 0 76%, 2% 76%, 2% 98%, 24% 98%, 24% 100%, 76% 100%, 76% 98%, 98% 98%, 98% 76%, 100% 76%, 100% 24%, 98% 24%, 98% 2%, 76% 2%, 76% 0, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 24% 0, 24% 2%, 2% 2%, 2% 24%, 0 24%, 0 76%, 2% 76%, 2% 98%, 24% 98%, 24% 100%, 76% 100%, 76% 98%, 98% 98%, 98% 76%, 100% 76%, 100% 24%, 98% 24%, 98% 2%, 76% 2%, 76% 0, 100% 0, 100% 100%, 0 100%);
+}
+#low-heart-overlay.active:before {
+  animation: heart-breathe 3s ease-in-out infinite;
+}
+#low-heart-overlay[data-tier=critical] {
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      transparent 43%,
+      #a33e6415 65%,
+      #ad285d88 100%);
+}
+@keyframes heart-breathe {
+  50% {
+    opacity: .35;
+  }
+}
+#blade-resonance .energy-track {
+  position: relative;
+}
+#blade-resonance .energy-track i {
+  background-size: 220% 100% !important;
+}
+#blade-resonance[data-energy=charging] .energy-track i,
+#blade-resonance[data-energy=full] .energy-track i {
+  animation: dream-energy-flow 2.8s ease-in-out infinite alternate;
+}
+#blade-resonance .energy-track:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: clamp(0px, calc(var(--energy,0%) - 3px), calc(100% - 4px));
+  width: 3px;
+  background: #f9eafa;
+  opacity: .8;
+  pointer-events: none;
+}
+#blade-resonance[data-energy=empty] .energy-track:after {
+  display: none;
+}
+#blade-resonance.energy-gain .energy-track {
+  box-shadow: 0 0 8px #c7b1efaa;
+}
+#game.boss #blade-resonance.charged .energy-track {
+  box-shadow: 0 0 5px #bca2eb88;
+}
+#blade-resonance .energy-track {
+  transition: box-shadow .18s ease;
+}
+@keyframes dream-energy-flow {
+  to {
+    background-position: 100% 0;
+  }
+}
+#ultimate-guide {
+  right: auto;
+  max-width: 180px;
+  box-sizing: border-box;
+}
+#ultimate-guide:after {
+  content: "→";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  line-height: 1;
+  font-size: 24px;
+}
+@media (max-width: 350px) {
+  #game #dream-vital {
+    width: 157px;
+  }
+  #dream-vital .vital-caption b {
+    font-size: 13px;
+  }
+  .vital-name strong {
+    font-size: 11px;
+  }
+  .vital-name {
+    gap: 4px;
+  }
+  .vital-name svg {
+    width: 14px;
+  }
+  #game #play-goal.has-vital #play-goal-chapter {
+    padding-right: 161px;
+  }
+}
+.reduced #low-heart-overlay:before,
+.reduced #blade-resonance .energy-track i {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #low-heart-overlay:before,
+  #blade-resonance .energy-track i {
+    animation: none !important;
+  }
+  #low-heart-overlay {
+    transition: none;
+  }
+}
+@media (max-height: 700px) {
+  #play-action-cues[data-cue-kind=counter] .cue-side-note,
+  #play-action-cues[data-cue-kind=wing] .cue-side-note {
+    display: none;
+  }
+}

@@ -1,0 +1,79 @@
+.gesture-training #dream-wheel [data-wheel-skill].locked,
+.gesture-training #dream-wheel [data-wheel-plate].locked {
+  display: none !important;
+}
+.gesture-training #dream-wheel .wheel-node {
+  opacity: .28;
+}
+.gesture-training #dream-wheel [data-wheel-plate] {
+  opacity: .25;
+}
+.gesture-training #dream-wheel .wheel-node.lesson-target {
+  opacity: 1;
+  width: 88px;
+  min-height: 94px;
+  padding: 7px 3px;
+  background:
+    linear-gradient(
+      135deg,
+      #cadcf42e,
+      #d3bce24a 58%,
+      #131c3ee8);
+  border: 1px solid #f5e3fa;
+  box-shadow:
+    3px 4px 0 #bea5d540,
+    inset 0 -3px 0 #e9d3f077,
+    0 0 20px #ceb9eb45;
+  -webkit-clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.gesture-training #dream-wheel .lesson-target strong {
+  font-size: 16px;
+  color: #fff5ff;
+}
+.gesture-training #dream-wheel .lesson-target small {
+  font-size: 13px;
+  color: #efdcfa;
+}
+.gesture-training #dream-wheel [data-wheel-plate].lesson-target {
+  opacity: 1;
+}
+.gesture-training #dream-wheel [data-wheel-plate].lesson-target .wheel-face {
+  fill: #c5b6ed24;
+  stroke: #f4dffa;
+  stroke-width: 2;
+}
+.gesture-training.spell-wheel-open #dream-spell-main {
+  opacity: .65;
+}
+.gesture-training.spell-wheel-open #dream-spell-main > strong {
+  font-size: 14px;
+}
+.gesture-training.spell-wheel-open #dream-spell-main .skill-core {
+  opacity: .4;
+}
+.gesture-training.spell-wheel-open .wheel-status {
+  display: none;
+}
+.gesture-training.spell-wheel-open #lucid-learning .lucid-lesson-card {
+  top: 70px;
+  padding: 8px 14px;
+}
+.gesture-training.spell-wheel-open #lucid-learning .lucid-lesson-card h3 {
+  font-size: 18px;
+  margin: 3px 0 6px;
+}
+.gesture-training.spell-wheel-open #lucid-lesson-copy,
+.gesture-training.spell-wheel-open #lucid-lesson-status {
+  display: none;
+}
+.gesture-training.spell-wheel-open .gesture-steps {
+  margin: 4px 0 0;
+}
+.gesture-training.spell-wheel-open .gesture-steps li {
+  padding: 4px 0;
+}
+#game.qte-focused #dimension-toggle,
+#app.qte-focused #hint-quick {
+  display: none !important;
+}

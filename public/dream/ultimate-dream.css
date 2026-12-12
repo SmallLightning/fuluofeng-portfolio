@@ -1,0 +1,284 @@
+#game.boss #blade-resonance {
+  bottom: calc(max(90px, env(safe-area-inset-bottom)) + 91px);
+  right: 12px;
+  min-width: 148px;
+  min-height: 65px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 10px 15px;
+  background:
+    linear-gradient(
+      115deg,
+      #283550dd,
+      #5a4565dd);
+  border: 1px solid #c6c5e28c;
+  color: #e8deef;
+  text-align: left;
+  -webkit-clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+  clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+}
+#game.boss #blade-resonance[hidden] {
+  display: none;
+}
+#blade-resonance > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+#blade-resonance b {
+  font-size: 11px;
+  font-weight: 400;
+  color: #d5c9e9;
+}
+#game.boss #blade-resonance small {
+  display: block;
+  font-size: 10px;
+  color: #c3cde5;
+}
+#blade-resonance .energy-track {
+  display: block;
+  height: 5px;
+  background: #b7c4df29;
+  transform: skewX(-20deg);
+  overflow: hidden;
+}
+#blade-resonance .energy-track i {
+  display: block;
+  height: 100%;
+  width: var(--energy,0%);
+  background:
+    linear-gradient(
+      90deg,
+      #b4d9ee,
+      #c4b4ee,
+      #efbfdc);
+  transition: width .15s ease;
+}
+#blade-resonance:disabled {
+  opacity: .78;
+}
+#blade-resonance.charged {
+  border-color: #f6d8ef;
+  background:
+    linear-gradient(
+      115deg,
+      #b9d5ed,
+      #e7bfdc);
+  color: #252b47;
+}
+#game.boss #blade-resonance.charged small,
+#blade-resonance.charged b {
+  color: #514e70;
+}
+#ultimate-frame {
+  position: absolute;
+  top: 8px;
+  right: 7px;
+  bottom: 90px;
+  left: 7px;
+  z-index: 36;
+  border: 3px solid transparent;
+  border-image:
+    linear-gradient(
+      135deg,
+      #9bdbefaa,
+      #eaa9dbcc,
+      #c9b4f3aa,
+      #f8e6edcc,
+      #a4d7edaa) 1;
+  pointer-events: none;
+  opacity: .7;
+  animation: ultimate-breathe 2.8s ease-in-out infinite;
+}
+#ultimate-frame[hidden] {
+  display: none;
+}
+@keyframes ultimate-breathe {
+  50% {
+    opacity: .32;
+  }
+}
+#ultimate-guide {
+  position: absolute;
+  right: 13px;
+  bottom: calc(max(90px, env(safe-area-inset-bottom)) + 166px);
+  z-index: 39;
+  max-width: 210px;
+  color: #f2dff4;
+  font-size: 12px;
+  background: #252e49d9;
+  border-left: 2px solid #ebc2e5;
+  padding: 9px 12px;
+  pointer-events: none;
+}
+#ultimate-guide:after {
+  content: "↓";
+  display: block;
+  text-align: right;
+  font-size: 25px;
+  line-height: 1;
+  color: #f2d3ed;
+}
+#ultimate-guide[hidden] {
+  display: none;
+}
+.reduced #ultimate-frame {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ultimate-frame {
+    animation: none;
+  }
+  .energy-track i {
+    transition: none;
+  }
+}
+#menu .endless-entry {
+  -webkit-clip-path: polygon(7% 0, 97% 0, 100% 18%, 94% 43%, 97% 64%, 90% 100%, 0 100%, 3% 72%, 0 54%);
+  clip-path: polygon(7% 0, 97% 0, 100% 18%, 94% 43%, 97% 64%, 90% 100%, 0 100%, 3% 72%, 0 54%);
+  background:
+    linear-gradient(
+      115deg,
+      #363453ee,
+      #6f3c63e8 68%,
+      #a55776df);
+  border-top: 2px solid #f2b5d4;
+  border-bottom: 2px solid #b9c5ec;
+  box-shadow: none;
+  letter-spacing: 1px;
+}
+#menu .endless-entry:before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 12px;
+  bottom: 5px;
+  left: 12px;
+  border-left: 3px solid #e5a7c6;
+  border-right: 1px solid #a7c7ef88;
+  transform: skewX(-14deg);
+  pointer-events: none;
+}
+#menu .endless-entry .endless-window-icon {
+  stroke: #f1bfd9;
+  fill: #e4aacb21;
+}
+#menu .endless-entry small {
+  color: #f0bacd;
+  font-size: 10px;
+}
+.endless-boss-bare #play-goal-title,
+.endless-boss-bare #play-goal-detail,
+.endless-boss-bare #play-action-cues,
+.endless-boss-bare #endless-hint-toggle,
+.endless-boss-bare #hint-quick,
+.endless-boss-bare #tools-endless-hints {
+  display: none !important;
+}
+.endless-boss-bare #play-goal {
+  min-height: 0;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.endless-boss-bare #play-goal-chapter {
+  margin-bottom: 5px;
+}
+#ultimate-guide:after {
+  text-align: center;
+}
+.ultimate-ready #ultimate-frame {
+  border-width: 4px;
+}
+.ultimate-teaching #play-action-cues,
+.ultimate-teaching #play-goal-title,
+.ultimate-teaching #play-goal-detail {
+  display: none !important;
+}
+.ultimate-teaching #play-goal {
+  min-height: 0;
+  padding-bottom: 8px;
+}
+#game.boss #blade-resonance.charged {
+  background:
+    linear-gradient(
+      115deg,
+      #b9d5ed,
+      #e7bfdc);
+  color: #252b47;
+  border-color: #f6d8ef;
+}
+#menu .endless-entry {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+#menu .endless-entry > span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#menu .endless-entry > small {
+  font-size: 8.5px;
+  letter-spacing: .2px;
+}
+@media (max-width: 350px) {
+  #menu .endless-entry > small {
+    display: none;
+  }
+  #menu .endless-entry {
+    gap: 12px;
+  }
+}
+#game.boss #blade-resonance .energy-track {
+  flex: 0 0 7px;
+  min-height: 7px;
+  height: 7px;
+  border: 1px solid #727b9d80;
+  background: #19233d66;
+  box-sizing: content-box;
+}
+#game.boss #blade-resonance .energy-track i {
+  background:
+    linear-gradient(
+      90deg,
+      #678ab5,
+      #9a6bbb,
+      #c96b9d);
+  min-height: 7px;
+}
+#game.boss #blade-resonance {
+  box-sizing: border-box;
+  width: 124px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 5px 12px;
+  gap: 2px;
+  background:
+    linear-gradient(
+      112deg,
+      #182139da,
+      #33314ea8);
+}
+#game.boss #blade-resonance.charged {
+  background:
+    linear-gradient(
+      112deg,
+      #242d48ec,
+      #504265b8);
+  color: #fff2fc;
+  border-color: #efc6e8;
+}
+#game.boss #blade-resonance.charged small,
+#game.boss #blade-resonance.charged b {
+  color: #f0d9f1;
+}
+#game.boss #blade-resonance.charged .energy-track i {
+  background:
+    linear-gradient(
+      90deg,
+      #99dded,
+      #ccb6ef,
+      #ffe2ec);
+}

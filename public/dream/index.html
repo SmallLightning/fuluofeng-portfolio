@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#11182e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23eed4ed' d='M16 1 30 16 16 31 2 16Z'/%3E%3C/svg%3E">
+  <title>梦境修复师 · 遗失的天空</title>
+  <link rel="stylesheet" href="style.css?v=102">
+<link rel="stylesheet" href="combat-guidance.css?v=102"><link rel="stylesheet" href="player-feedback.css?v=102">  <link rel="stylesheet" href="player-followup.css?v=102">
+<link rel="stylesheet" href="guidance-fix.css?v=102">
+<link rel="stylesheet" href="endless-hub.css?v=102">
+<link rel="stylesheet" href="menu-dream-windows.css?v=102">
+<link rel="stylesheet" href="endless-growth.css?v=102">
+<link rel="stylesheet" href="dream-share.css?v=102"><link rel="stylesheet" href="boss-pacts.css?v=102"><link rel="stylesheet" href="ultimate-dream.css?v=102"><link rel="stylesheet" href="vitality.css?v=102"><link rel="stylesheet" href="dream-motion.css?v=102">
+  <link rel="stylesheet" href="interface.css?v=102">
+</head>
+<body>
+  <main id="app" aria-label="梦境修复师">
+    <section id="dream-loading" role="status" aria-live="polite"><div class="load-prism" aria-hidden="true">◇</div><small>DREAM RESTORER</small><h2>拾起第一束梦光</h2><p>正在连接梦境…</p><div class="load-track"><i></i></div><button hidden>继续拼合 · 重试</button></section>
+    <canvas id="world" width="480" height="854" aria-label="梦境场景，在空间中移动浮岛，折叠维度接通道路并传递光"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="utility">
+      <button class="icon-button" id="home" aria-label="返回主菜单" hidden>⌂</button>
+      <span class="spacer"></span>
+      <button id="hint-quick" class="guide-toggle" hidden>✧ 提示</button>
+      <button id="toggle-guides" class="guide-toggle" aria-label="展开操作与提示" aria-expanded="false" aria-controls="game" hidden>◇ 操作</button>
+      <button class="icon-button" id="sound" aria-label="开启声音" aria-pressed="false">♫</button>
+      <button class="icon-button" id="settings" aria-label="系统设置">⚙</button>
+    </header>
+
+    <section id="menu" class="screen menu-screen" hidden>
+      <div class="brand">
+        <div class="brand-overline"><span>✧</span> BEYOND THE LOOKING GLASS</div>
+        <h1>梦境修复师</h1>
+        <div class="english"><span></span>DREAM RESTORER<span></span></div>
+        <p class="tagline">修复破碎的梦，找回遗失的记忆</p>
+      </div>
+      <nav class="menu-actions" aria-label="主菜单">
+        <button id="start" class="crystal primary"><span class="button-icon">▷</span><span>开启新的冒险</span></button>
+        <button id="archive" class="crystal"><span class="button-icon">◈</span><span>梦境图鉴</span></button>
+        <button id="codex" class="crystal"><span class="button-icon">◇</span><span>维度之册</span></button>
+        <button id="menu-settings" class="crystal"><span class="button-icon">⚙</span><span>系统设置</span></button>
+      </nav>
+      <button id="endless" class="endless-entry" aria-label="无尽梦境，选择三种挑战">∞ <span>无尽梦境</span><small>三种挑战</small></button>
+      <div class="menu-footer"><span class="fine-line"></span><span>五场梦境 · 三种无尽</span><span class="fine-line"></span></div>
+    </section>
+
+    <section id="game" class="screen game-screen" hidden>
+      <div class="chapter-heading"><p id="chapter-kicker">CHAPTER I · THE UNREACHABLE LIGHT</p><h2 id="chapter-title">无法抵达的灯塔</h2><div class="chapter-rule"></div></div>
+      <div id="objective" class="objective">前后相隔的浮岛，会在侧面相遇。</div>
+      <nav class="dimension-tabs" aria-label="维度状态" hidden>
+        <button id="dimension-space" class="crystal primary" aria-pressed="true"><span>2.5D <small>布置</small></span></button>
+        <button id="dimension-plane" class="crystal" aria-pressed="false"><span>2D <small>折叠</small></span></button>
+        <button id="dimension-line" class="crystal" aria-pressed="false" aria-disabled="true"><span>1D <small>传光</small></span></button>
+      </nav>
+      <button id="dimension-toggle" class="crystal dimension-toggle" aria-label="当前2.5D，切换维度"><span>2.5D 空间</span><small>⇄ 折梦</small></button>
+      <button id="touch-action" class="touch-action" aria-label="附近互动"><span>✧</span><small>互动</small></button>
+      <div id="qte-panel" class="qte-panel" hidden><div class="qte-warning"><strong id="qte-title"></strong><small id="qte-detail"></small></div><button id="qte-action" class="qte-action"><span id="qte-label"></span><small id="qte-key"></small><i id="qte-progress"></i></button></div>
+      <nav id="spell-bar" class="spell-bar" aria-label="清醒梦招式" hidden><button id="spell-shield"><span>◈</span><strong>环盾</strong><small>1 · 抵挡</small></button><button id="spell-terrain"><span>✦</span><strong>裂岩</strong><small>2 · 砸击</small></button><button id="spell-mirror"><span>◇</span><strong>降维镜</strong><small>3 · 压维</small></button><button id="spell-pulse"><span>◎</span><strong>回梦</strong><small>4 · 打断</small></button></nav>
+      <div id="next-goal" class="next-goal" aria-live="polite"><span>下一步</span><strong id="goal-title"></strong><small id="goal-detail"></small></div>
+      <section id="lucid-upgrades" class="lucid-upgrades" aria-labelledby="upgrade-title" hidden><p class="eyebrow">ONE WISH · ONE NEW POWER</p><h3 id="upgrade-title">让梦境回应你的选择</h3><p id="upgrade-detail">选择一项强化，开启下一波</p><div class="upgrade-grid"><button id="upgrade-shield"><span>◈</span><strong></strong><small></small></button><button id="upgrade-terrain"><span>✦</span><strong></strong><small></small></button><button id="upgrade-mirror"><span>◇</span><strong></strong><small></small></button><button id="upgrade-pulse"><span>◎</span><strong></strong><small></small></button></div></section>
+      <button id="raft-handle" class="world-handle" aria-label="拖动悬浮平台；键盘选择后用方向键移动"><span>◇</span><small>移动浮岛</small></button>
+      <button id="relay-handle" class="world-handle" aria-label="移动第二个晶体" hidden><span>♧</span><small>移动晶体</small></button>
+      <button id="rock-handle" class="world-handle rock-handle" aria-label="拖动石块；键盘选择后用方向键移动"><span>◈</span><small>移动石块</small></button>
+      <button id="memory" class="memory-orb" aria-label="拾取拱门背后的记忆碎片" hidden><span>◇</span><small>拾取记忆</small></button>
+      <button id="scene-interact" class="scene-interact" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path id="interaction-symbol" d="M20 3 35 20 20 37 5 20Z"/></svg><span></span></button>
+      <div class="game-bottom">
+        <p id="narration">拖动浮岛布置道路；点击地面或方向键行走。</p>
+        <div class="travel-controls"><div class="move-buttons"><button id="move-up" aria-label="向前移动">▲</button><button id="move-left" aria-label="向左移动">◀</button><button id="move-down" aria-label="向后移动">▼</button><button id="move-right" aria-label="向右移动">▶</button></div><button id="jump" class="journey-jump" aria-label="跳跃" hidden>跃</button><button id="cross" class="crystal primary"><span class="button-icon">◇</span><span>折叠到侧面</span></button></div>
+        <div id="dimension-status" class="dimension-status" aria-live="polite">第一章 · 无法抵达的灯塔</div>
+        <div class="tiny-actions"><button id="hint">查看线索</button><span id="fragment-count">记忆 0 / 1</span><button id="restart">重新修复</button></div>
+      </div>
+    </section>
+
+    <section id="ending" class="screen ending-screen" hidden>
+      <div class="ending-emblem" aria-hidden="true">✧</div><p class="eyebrow">A DREAM RESTORED</p>
+      <h2 id="ending-title">天空重新有了回声</h2>
+      <p id="ending-copy"></p>
+      <div id="ending-relics" class="ending-relics"></div>
+      <button id="ending-collection" class="text-button">查看梦境图鉴 ›</button>
+      <div id="memory-card" class="memory-card"><span>MEMORY 01</span><h3>留给天空的一盏灯</h3><p id="ending-memory"></p></div>
+      <small class="ending-return-note">稍后自动返回主界面</small>
+      <button id="replay" hidden class="crystal primary">返回主界面</button>
+      <button id="next-chapter" class="crystal">进入下一场梦</button>
+      <button id="ending-home" class="text-button">返回主菜单</button>
+    </section>
+
+    <section id="intro" class="intro" aria-label="维度转换动画">
+      <div class="intro-topline"><span id="intro-dimension">空间 / 2.5D</span><span>RECONSTRUCTING A DREAM</span></div>
+      <div class="intro-story"><p id="intro-label">梦，曾有无数个方向。</p><span id="intro-axis">↑ ↓ ← →</span></div>
+      <button id="skip" class="text-button">跳过动画 ›</button>
+    </section>
+    <canvas id="shatter" width="480" height="854" hidden aria-hidden="true"></canvas>
+    <div id="transition" aria-hidden="true"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="modal" class="modal" hidden>
+      <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button id="close-modal" class="close-button" aria-label="关闭">×</button>
+        <p class="eyebrow" id="modal-kicker">DREAM RESTORER</p><h2 id="modal-title"></h2>
+        <div id="modal-body"></div>
+      </section>
+    </div>
+  </main>
+  <script src="compat.js?v=102"></script>
+  <script src="performance.js?v=102"></script>
+  <script src="scenery.js?v=102"></script>
+  <script src="intro.js?v=102"></script>
+  <script src="effects.js?v=102"></script>
+  <script src="dream-weave.js?v=102"></script>
+  <script src="dream-choice-vfx.js?v=102"></script>
+  <script src="dream-ritual.js?v=102"></script>
+  <script src="menu-snapshot.js?v=102"></script>
+  <script src="renderer.js?v=102"></script>
+  <script src="ui.js?v=102"></script>
+  <script src="relic-loadout.js?v=102"></script>
+  <script src="relic-effects.js?v=102"></script>
+  <script src="action-feedback.js?v=102"></script>
+  <script src="combat-feedback.js?v=102"></script>
+  <script src="dream-airflow.js?v=102"></script>
+  <script src="chase.js?v=102"></script>
+  <script src="endless-flight.js?v=102"></script>
+  <script src="flight-attraction.js?v=102"></script>
+  <script src="flight.js?v=102"></script>
+  <script src="sound-cues.js?v=102"></script>
+  <script src="audio-output.js?v=102"></script>
+  <script src="audio.js?v=102"></script>
+  <script src="score.js?v=102"></script>
+  <script src="ambush-vfx.js?v=102"></script>
+  <script src="dream-story.js?v=102"></script>
+  <script src="dimension-crush.js?v=102"></script>
+  <script src="actor-motion.js?v=102"></script>
+  <script src="lucid-vfx.js?v=102"></script>
+  <script src="lucid-interface.js?v=102"></script>
+  <script src="lucid-learning.js?v=102"></script>
+  <script src="endless-lucid.js?v=102"></script>
+  <script src="lucid.js?v=102"></script>
+  <script src="boss-sprites.js?v=102"></script>
+  <script src="boss-vfx.js?v=102"></script>
+  <script src="boss-grand.js?v=102"></script>
+  <script src="boss-endless-spells.js?v=102"></script>
+  <script src="boss-pacts.js?v=102"></script>
+<script src="boss-duel.js?v=102"></script>
+  <script src="ultimate-dream.js?v=102"></script>
+<script src="dream-blade.js?v=102"></script>
+  <script src="boss-wards.js?v=102"></script>
+  <script src="finale-pursuit.js?v=102"></script>
+  <script src="finale.js?v=102"></script>
+  <script src="level.js?v=102"></script>
+  <script src="onboarding.js?v=102"></script>
+  <script src="skill-wheel.js?v=102"></script>
+  <script src="play-hud.js?v=102"></script>
+  <script src="dream-collection.js?v=102"></script>
+  <script src="menu-polish.js?v=102"></script>
+  <script src="loading.js?v=102"></script>
+  <script src="boss-coach.js?v=102"></script>
+  <script src="endless-art.js?v=102"></script>
+  <script src="dream-share.js?v=102"></script>
+  <script src="endless-growth.js?v=102"></script>
+  <script src="endless.js?v=102"></script>
+  <script src="endless-rhythm.js?v=102"></script>
+  <script src="combat-presentation.js?v=102"></script>
+  <script src="route-entry.js?v=102"></script>
+  <script src="menu-motion.js?v=102"></script>
+  <script src="game.js?v=102"></script>
+</body>
+</html>

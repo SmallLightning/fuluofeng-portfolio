@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>温大通知簿 · 公开预览</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./app.js"></script>
+<script defer src="./date-rules.js"></script>
+<script defer src="./notice-draft.js"></script>
+<script defer src="./personal.js"></script>
+<script defer src="./personal-paste.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="frame top-inner">
+    <a class="brand" href="./" aria-label="温大通知簿首页"><span class="brand-mark" aria-hidden="true">温</span><span>温大通知簿</span></a>
+    <div class="top-actions"><button id="configure" class="button"><span class="ico ico-settings" aria-hidden="true"></span><span>订阅设置</span></button></div>
+  </div>
+</header>
+<main class="frame workspace">
+  <nav class="workspace-nav" aria-label="页面视图">
+    <button type="button" data-view="today" aria-pressed="true" aria-controls="today-view"><span class="ico ico-list" aria-hidden="true"></span><span>今日待办</span></button>
+    <button type="button" data-view="notices" aria-pressed="false" aria-controls="notice-view"><span class="ico ico-inbox" aria-hidden="true"></span><span>通知中心</span></button>
+  </nav>
+  <div class="layout">
+    <div class="main-column">
+      <section class="today-panel" id="today-view" aria-labelledby="deadline-title">
+        <div class="today-panel-head">
+          <div><h1 id="deadline-title">今日待办</h1><p id="todo-scope">请选择学院以查看待办。</p></div>
+          <time class="today" id="today" aria-label="北京时间"></time>
+          <div class="today-controls">
+            <button class="button primary" id="personal-paste-open"><span class="ico ico-clipboard" aria-hidden="true"></span><span>粘贴通知</span></button>
+            <button class="button" id="personal-add"><span class="ico ico-pen" aria-hidden="true"></span><span>手填</span></button>
+            <button class="button" id="calendar" disabled><span class="ico ico-calendar" aria-hidden="true"></span><span>导出到日历</span></button>
+          </div>
+        </div>
+        <div id="deadlines"></div>
+        <details id="reviews" hidden><summary id="review-count"></summary><div id="review-list"></div></details>
+        <details id="personal-history" hidden><summary id="personal-history-count"></summary><div id="personal-completed"></div></details>
+        <details class="urgency-guide">
+          <summary><span class="ico ico-star" aria-hidden="true"></span>星级看时间紧迫度</summary>
+          <p>星级优先按截止时间计算。没有临近截止时，活动星级按开始时间计算。三星为 24 小时内，二星为 3 天内，一星为 3 天后。</p>
+        </details>
+        <p class="task-reminder-note">浏览器提醒在网页打开时生效。</p>
+      </section>
+      <section class="feed" id="notice-view" aria-labelledby="feed-title" hidden>
+        <div class="feed-head"><h1 id="feed-title">通知中心</h1><label class="search"><span class="sr-only">搜索当前范围的通知</span><input id="search" type="search" placeholder="搜索当前范围内的通知"></label></div>
+        <div class="tabs" aria-label="通知范围"><button data-tab="home" aria-pressed="true">本院及全校</button><button data-tab="all" aria-pressed="false">全部学院</button><button data-tab="matches" aria-pressed="false">符合订阅</button><button data-tab="saved" aria-pressed="false">我关注的</button></div>
+        <p class="listing-meta" id="feed-count" aria-live="polite"></p>
+        <div id="feed"><p>正在读取通知…</p></div>
+      </section>
+    </div>
+    <aside class="aside">
+      <section class="sources" aria-labelledby="preview-title">
+        <h2 id="preview-title"><span class="ico ico-globe" aria-hidden="true"></span><span>公开预览</span></h2>
+        <p>官网通知来自发布时的缓存。关注和个人待办仅保存在当前浏览器。</p>
+      </section>
+      <section class="sources" id="website-sources" aria-labelledby="sources-title" hidden>
+        <h2 id="sources-title"><span class="ico ico-link" aria-hidden="true"></span><span>通知来源</span></h2>
+        <p id="source-state" role="status">正在加载…</p>
+        <ul id="source-list"></ul>
+      </section>
+    </aside>
+  </div>
+</main>
+<dialog id="welcome" aria-labelledby="welcome-title">
+  <form id="welcome-form">
+    <h2 id="welcome-title">你是哪个学院的？</h2>
+    <p class="help">首页先显示待办。查看其他学院的公开消息，可在通知中心切到「全部学院」。</p>
+    <label class="field">学院 <select name="college" required autofocus></select></label>
+    <div class="form-actions"><button class="button primary" type="submit">查看通知</button></div>
+  </form>
+</dialog>
+<dialog id="preferences">
+  <form id="settings">
+    <h2>订阅设置</h2>
+    <label class="field">你的学院 <select name="college" required></select></label>
+    <fieldset><legend>通知类别</legend>
+      <label><input type="checkbox" name="category" value="竞赛"> 竞赛</label>
+      <label><input type="checkbox" name="category" value="讲座与活动"> 讲座与活动</label>
+      <label><input type="checkbox" name="category" value="报名与申报"> 报名与申报</label>
+    </fieldset>
+    <label class="field">入学年份 <input name="grade" type="number" min="2000" max="2100" placeholder="例如 2025，留空不限制"></label>
+    <label class="field">专业或关键词 <input name="keyword" maxlength="120" placeholder="例如 计算机，多个用逗号分隔"></label>
+    <p class="help">按标题和受众信息匹配关键词。未标明年级的通知仍可查看。</p>
+    <label class="field">提前提醒 <select name="lead"><option value="24">1 天</option><option value="48">2 天</option><option value="72">3 天</option><option value="168">7 天</option></select></label>
+    <button type="button" class="button" id="notify">开启浏览器提醒</button>
+    <p class="help" id="notification-status" aria-live="polite"></p>
+    <div class="form-actions"><button type="button" class="button" id="cancel">取消</button><button class="button primary" type="submit">保存订阅</button></div>
+  </form>
+</dialog>
+<dialog id="personal-paste" aria-labelledby="personal-paste-title">
+  <h2 id="personal-paste-title"><span class="ico ico-clipboard" aria-hidden="true"></span><span>粘贴通知</span></h2>
+  <p class="help">一次只粘贴一条通知。报名、进行和截止时间会分别显示，原文只留在当前窗口。</p>
+  <label class="field">通知原文
+    <textarea id="personal-paste-text" rows="5" maxlength="16000" placeholder="在这里粘贴一条通知…"></textarea>
+  </label>
+  <p class="help" id="personal-paste-status" role="status">一次只粘贴一条通知，粘贴后自动预览。</p>
+  <div id="personal-previews"></div>
+  <p class="help" id="personal-paste-message" role="status"></p>
+  <div class="form-actions paste-footer">
+    <button class="button" id="personal-paste-cancel" type="button">取消</button>
+    <button class="button" id="personal-paste-manual" type="button">改为手填</button>
+    <button class="button primary" id="personal-paste-save" type="button" disabled>保存这条通知</button>
+  </div>
+</dialog>
+<dialog id="personal-editor" aria-labelledby="personal-title">
+  <form id="personal-form" method="post">
+    <h2 id="personal-title">手动添加待办</h2>
+    <p class="help">仅本机，保存在当前浏览器。</p>
+    <label class="field">标题 <input name="title" maxlength="100" required></label>
+    <label class="field">要做什么 <textarea name="action" rows="3" maxlength="360" required></textarea></label>
+    <div id="personal-date-fields">
+      <div class="class-deadline-fields">
+        <label class="field">截止日期（不明确可留空） <input name="date" type="date"></label>
+        <label class="field">截止时刻（可选） <input name="time" type="time"></label>
+      </div>
+      <label class="field">仅有日期时 <select name="boundary"><option value="inclusive">截至所选日期</option><option value="before">所选日期前</option></select></label>
+    </div>
+    <details class="personal-extra"><summary>适用对象、地点和来源</summary>
+      <label class="field">适用对象（可选） <input name="audience" maxlength="180"></label>
+      <label class="field">地点（可选） <input name="place" maxlength="180"></label>
+      <label class="field">来源或链接（可选） <input name="source" maxlength="300"></label>
+    </details>
+    <details class="personal-schedule" hidden><summary>报名、进行和截止信息</summary>
+      <label class="field">报名时间 <textarea name="schedule-registration" rows="2" maxlength="500"></textarea></label>
+      <label class="field">进行时间 <textarea name="schedule-event" rows="2" maxlength="500"></textarea></label>
+      <label class="field">截止时间（通知文字） <textarea name="schedule-cutoff" rows="2" maxlength="500"></textarea></label>
+      <label class="field">时间用途待核对 <textarea name="schedule-other" rows="2" maxlength="500"></textarea></label>
+    </details>
+    <label class="class-confirm"><input name="remind" type="checkbox"> 提醒（仅本机）</label>
+    <p class="help" id="personal-message" role="status"></p>
+    <div class="form-actions"><button class="button" type="button" id="personal-cancel">取消</button><button class="button primary" type="submit">保存待办</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+#menu .menu-actions .menu-label {
+  border-inline-start: 1px solid #deceec59;
+  padding-inline-start: 9px;
+}
+#menu .primary .menu-label {
+  border-color: #5b527865;
+}
+#menu .endless-entry .menu-label {
+  border-color: #ffc3d2ab;
+}
+#menu .menu-label strong {
+  text-shadow: 0 1px 3px #18203b70;
+}
+#menu .primary .menu-label strong {
+  text-shadow: none;
+}
+.modal-panel #modal-title {
+  text-wrap: balance;
+  line-height: 1.18;
+  padding-right: 26px;
+}
+.modal-panel #close-modal {
+  min-width: 44px;
+  min-height: 44px;
+}
+.modal-panel {
+  scrollbar-color: #8587ad #21283e;
+}
+.modal-panel button:focus-visible,
+#menu button:focus-visible {
+  outline: 2px solid #ffe5ee;
+  outline-offset: -4px;
+}
+.modal-panel button:active {
+  filter: brightness(1.12);
+}
+.dream-hub .endless-mode {
+  border-inline-start: 3px solid #cba9eb;
+}
+.dream-hub .endless-mode:nth-child(2) {
+  border-inline-start-color: #ee9db1;
+}
+.dream-hub .endless-mode:nth-child(3) {
+  border-inline-start-color: #9cdbea;
+}
+.dream-hub .record-value,
+.growth-rank {
+  font-variant-numeric: tabular-nums;
+}
+.endless-upgrades .growth-card {
+  border-inline-start: 2px solid #cab3e6;
+}
+.collection-tabs button,
+.relic-grid .relic-tile {
+  min-height: 44px;
+}
+.relic-grid .relic-tile.owned {
+  border-bottom: 2px solid #c6b6e3;
+}
+.relic-grid .relic-tile[aria-pressed=true] {
+  box-shadow: inset 0 0 0 2px #ead2ec;
+}
+#ending .memory-card {
+  border-inline-start: 3px solid #c7b4dc;
+  background:
+    linear-gradient(
+      110deg,
+      #242e49ec,
+      #39324cd9);
+}
+#ending-relics span {
+  padding: 2px 8px;
+  background: #364058a8;
+  border-bottom: 1px solid #c4b6de73;
+}
+#ending .ending-return-note {
+  color: #e5ddee;
+}
+@media (max-width: 420px) {
+  .endless-active #play-goal-detail {
+    font-size: 13px;
+    line-height: 1.35;
+    margin-block: 2px;
+  }
+  .endless-active #play-goal-title {
+    margin-block: 2px;
+    line-height: 1.22;
+  }
+  .dream-hub .endless-intro {
+    margin-bottom: 6px;
+  }
+  .dream-hub .endless-modes {
+    gap: 8px;
+  }
+  .modal-panel .collection-note {
+    line-height: 1.45;
+  }
+}
+#blade-slash.execution-ready {
+  border-color: #ffe4e2;
+  background:
+    linear-gradient(
+      135deg,
+      #b56aa85c,
+      #758fbb80);
+  box-shadow: 0 0 20px #edb5d98c, inset 0 0 16px #ffd7ed4d;
+}
+#blade-slash.execution-ready svg {
+  filter: drop-shadow(0 0 5px #fff0df);
+  transform: scale(1.14);
+}
+.ending-screen #ending-relics {
+  margin: 10px 0 14px;
+  gap: 6px;
+}
+.ending-screen #ending-relics .relic-art {
+  width: 29px;
+  height: 36px;
+}
+.ending-screen #ending-relics strong {
+  font-size: 14px;
+}

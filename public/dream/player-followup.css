@@ -1,0 +1,487 @@
+#guide-control-link {
+  filter: drop-shadow(0 1px 2px #152036);
+  stroke-dasharray: 8 4;
+  animation: guide-path-flow 1.4s linear infinite;
+}
+.route-panel {
+  width: 94%;
+  max-height: 88%;
+  overflow: auto;
+  padding: 22px 18px;
+  background:
+    linear-gradient(
+      145deg,
+      #1c2b45f7,
+      #342b46f5);
+}
+.route-panel #modal-title {
+  font-size: 27px;
+  line-height: 1.4;
+  margin: 12px 0 22px;
+}
+.route-choices {
+  display: grid;
+  gap: 17px;
+}
+.route-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 20px 16px;
+  min-height: 126px;
+  border: 1px solid #dbd5e99c;
+  -webkit-clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  text-align: left;
+  touch-action: manipulation;
+}
+.route-choice svg {
+  width: 42px;
+  height: 54px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.route-choice > span {
+  flex: 1;
+  min-width: 0;
+}
+.route-choice small,
+.route-choice strong,
+.route-choice em {
+  display: block;
+}
+.route-choice small {
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+.route-choice strong {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.route-choice em {
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+.route-choice > b {
+  font-size: 24px;
+}
+.route-choice.normal {
+  background:
+    linear-gradient(
+      120deg,
+      #caddeb,
+      #e5d4e7);
+  color: #22324b;
+}
+.route-choice.endless {
+  background:
+    linear-gradient(
+      120deg,
+      #39243a,
+      #582739 75%,
+      #b6536b);
+  color: #ffe8ed;
+  border-color: #ec9bb1;
+  box-shadow: inset 3px 0 #e998ae;
+}
+.route-choice.endless::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 11px;
+  bottom: 5px;
+  left: 11px;
+  pointer-events: none;
+  border-block: 1px solid #f3afbf49;
+  transform: skewX(-10deg);
+}
+.route-relic-note {
+  font-size: 13px !important;
+  line-height: 1.8;
+  color: #d2cde0;
+  margin: 18px 0 0;
+}
+.route-choice:active {
+  translate: 2px 2px;
+}
+.modal.route-modal {
+  padding: 18px 12px 86px;
+  align-items: center;
+}
+.modal-panel.route-panel {
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+}
+.route-panel .route-relic-note {
+  font-size: 12px !important;
+  margin-top: 13px;
+}
+.endless-entry {
+  bottom: 90px;
+  min-height: 57px;
+  right: 7%;
+  width: 69%;
+  font-size: 21px;
+  justify-content: center;
+  border: 1px solid #e4c9e787;
+  background:
+    linear-gradient(
+      115deg,
+      #525d88cc,
+      #895e8ac9);
+  box-shadow: 4px 5px 0 #0d193e80;
+}
+.endless-entry > span {
+  font-weight: bold;
+}
+.endless-entry small {
+  font-size: 12px;
+  color: #f2dced;
+}
+.menu-footer {
+  bottom: 59px;
+}
+.menu-actions {
+  bottom: 164px;
+  bottom: max(164px, 20%);
+}
+.loadout-lead {
+  font-size: 17px !important;
+  font-weight: bold;
+  margin: 8px 0 !important;
+}
+.loadout-lead small {
+  display: block;
+  font-size: 12px;
+  font-weight: normal;
+  color: #c2cbe0;
+  margin-top: 5px;
+}
+.run-presets {
+  gap: 10px;
+  margin: 12px 0;
+}
+.run-presets button {
+  min-height: 110px;
+  text-align: center;
+  padding: 9px 6px;
+}
+.run-presets .preset-icons {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  height: 38px;
+}
+.preset-icons .relic-art {
+  width: 30px;
+  height: 37px;
+  filter: none;
+}
+.run-presets strong {
+  font-size: 17px;
+}
+.run-presets small {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.run-style-label {
+  margin: 6px 0 !important;
+  font-size: 13px !important;
+}
+.run-style-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.run-style-label #relic-customize {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 8px;
+  background: #18243c88;
+  color: #eee0f4;
+  font-size: 13px;
+  border: 1px solid #c4cce45c;
+  -webkit-clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+#relic-library:not([open]) {
+  display: none;
+}
+.relic-slots {
+  margin: 11px 0;
+  gap: 5px;
+}
+.relic-slots span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 5px 2px;
+  min-height: 56px;
+  font-size: 12px;
+}
+.relic-slots .relic-art {
+  width: 27px;
+  height: 30px;
+}
+.relic-slots small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+#relic-library {
+  margin: 12px 0;
+}
+#relic-library > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  border-block: 1px solid #bfd1e34a;
+  color: #eee0f3;
+  font-size: 15px;
+  cursor: pointer;
+}
+#relic-library > summary > span {
+  font-size: 12px;
+  color: #c4cde0;
+}
+#relic-library .relic-preview {
+  margin-top: 12px;
+}
+#relic-depart {
+  margin-top: 8px;
+}
+.endless-panel .endless-modes {
+  gap: 11px;
+  margin: 14px 0;
+}
+.endless-mode {
+  min-height: 122px;
+  padding: 13px 14px;
+  gap: 10px;
+}
+.endless-mode strong {
+  font-size: 18px;
+}
+.endless-mode small {
+  font-size: 13px;
+  margin: 3px 0;
+}
+.mode-record {
+  display: block;
+  font-size: 22px;
+  color: #eed9eb;
+  line-height: 1.4;
+}
+.mode-record em {
+  font-size: 11px !important;
+}
+.endless-relic-reminder {
+  font-size: 12px !important;
+  line-height: 1.7;
+  color: #c3cee0;
+}
+#endless-status {
+  top: 8px;
+  bottom: auto;
+  left: 80px;
+  right: 80px;
+  width: auto;
+  height: 70px;
+  min-height: 70px;
+  padding: 4px 6px;
+  flex-wrap: nowrap;
+  overflow: visible;
+  -webkit-clip-path: none;
+  clip-path: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  background:
+    linear-gradient(
+      110deg,
+      #172942b8,
+      #39314ab0);
+  border-left: 0;
+  border-bottom: 1px solid #d2c4e56b;
+  z-index: 29;
+}
+#endless-status small {
+  font-size: 10px;
+  color: #d4dcf1;
+  line-height: 1.3;
+}
+#endless-status strong {
+  font-size: 25px;
+  line-height: 1.2;
+  letter-spacing: .03em;
+  font-variant-numeric: tabular-nums;
+  color: #f3e3ed;
+}
+#endless-status strong em {
+  font-size: 11px;
+  font-style: normal;
+  margin-left: 4px;
+}
+#endless-status span {
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #c5d7e9;
+}
+#endless-status.score-record strong {
+  color: #ffe0da;
+  text-shadow: 0 0 13px #e6b1d56b;
+}
+.new-record-banner {
+  display: block;
+  color: #efc5db;
+  font-size: 18px;
+  margin: 14px 0;
+}
+.endless-active #play-goal {
+  overflow: visible;
+  max-height: 172px;
+  padding-top: 45px;
+}
+.endless-active #play-goal-chapter {
+  display: none !important;
+}
+.endless-active #dream-vital {
+  left: 12px;
+  right: auto;
+  top: 9px;
+  width: 140px;
+}
+.endless-active #play-goal.has-action-cues > strong,
+.endless-active #play-goal.has-action-cues > p {
+  display: none;
+}
+.endless-active #play-goal > strong {
+  font-size: 16px;
+}
+.endless-active #play-goal > p {
+  font-size: 13px;
+  margin-top: 3px;
+}
+#endless-hint-toggle {
+  pointer-events: auto;
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  width: 100px;
+  min-height: 44px;
+  color: #f0e2f3;
+  border: 1px solid #dbcae475;
+  background:
+    linear-gradient(
+      110deg,
+      #3d4d6ad9,
+      #62445ed9);
+  font-size: 14px;
+  font-weight: bold;
+  -webkit-clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.endless-hints-off #play-goal {
+  height: 52px;
+  max-height: 52px;
+  padding-top: 0;
+}
+#app.endless-mode-active #hint-quick {
+  display: none;
+}
+.reduced #guide-control-link {
+  animation: none;
+}
+@media (max-width: 350px) {
+  .route-panel {
+    padding: 17px 14px;
+  }
+  .route-panel #modal-title {
+    font-size: 23px;
+    margin: 8px 0 16px;
+  }
+  .route-choice {
+    min-height: 112px;
+    padding: 14px 10px;
+    gap: 9px;
+  }
+  .route-choice svg {
+    width: 34px;
+  }
+  .route-choice strong {
+    font-size: 18px;
+  }
+  .route-choice small {
+    font-size: 12px;
+  }
+  .route-choice em {
+    font-size: 11px;
+  }
+  .endless-entry {
+    font-size: 18px;
+    min-height: 54px;
+  }
+  .endless-entry small {
+    font-size: 11px;
+  }
+  .endless-mode {
+    min-height: 116px;
+  }
+  .endless-mode i {
+    font-size: 28px;
+    min-width: 30px;
+  }
+  .endless-mode strong {
+    font-size: 16px;
+  }
+  #endless-status {
+    left: 75px;
+    right: 75px;
+  }
+  #endless-status span {
+    font-size: 9px;
+  }
+  .endless-active #dream-vital {
+    width: 124px;
+  }
+  #endless-hint-toggle {
+    width: 94px;
+    font-size: 13px;
+  }
+  .run-presets strong {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #guide-control-link {
+    animation: none;
+  }
+}
+#endless-flight-time {
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  font-size: 16px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: #dce9f5;
+}
+#endless-status span {
+  font-size: 11px;
+}
+@media (max-width: 350px) {
+  #endless-status span {
+    font-size: 10px;
+  }
+}

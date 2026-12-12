@@ -1,0 +1,5 @@
+{
+  "installCommand": "",
+  "buildCommand": "",
+  "assets": { "directory": "./public" }
+}
