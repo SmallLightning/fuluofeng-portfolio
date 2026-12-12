@@ -24,6 +24,6 @@ Personal viewing and play permitted. No additional rights for redistribution, ad
 
 在 `public/work.js` 维护作品信息。主页和介绍在 `public/index.html`，样式在 `public/style.css`。
 
-计划域名为 `fuluofeng.me`。阿里云 ESA Pages 可导入本仓库的 `main` 分支。根目录的 `esa.jsonc` 已指定静态目录 `./public` 并跳过安装和构建。域名和证书单独配置。
+计划域名为 `fuluofeng.me`。阿里云 ESA Pages 可导入本仓库的 `main` 分支。使用 Node.js 22 执行 npm run build，无需安装依赖。构建脚本检查网页入口并将 public 复制至 dist，构建时会重建 dist。ESA 配置文件 esa.jsonc 指定 ./dist 为静态目录。域名和证书单独配置。
 
 仓库用于个人作品展示。各作品和第三方素材保留原有权利与许可，详见对应目录中的说明。

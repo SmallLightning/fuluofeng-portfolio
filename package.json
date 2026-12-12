@@ -1,0 +1,9 @@
+{
+  "name": "fuluofeng-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

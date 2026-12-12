@@ -1,5 +1,5 @@
 {
   "installCommand": "",
-  "buildCommand": "",
-  "assets": { "directory": "./public" }
+  "buildCommand": "npm run build",
+  "assets": { "directory": "./dist" }
 }
