@@ -146,3 +146,5 @@ article{padding:22px 30px 32px}
  .actions>*,.actions .gold{padding-inline:15px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+footer.wrap{gap:12px;flex-wrap:wrap}footer a[href="rights.html"]{color:var(--gold)}@media(max-width:600px){footer.wrap span{flex-basis:100%}}
