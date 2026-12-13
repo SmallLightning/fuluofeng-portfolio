@@ -2,7 +2,7 @@ const projects = [
   {id:"kernel", title:"算子破界", type:"游戏", genre:"动作策略游戏", src:"media/sky.webp", thumb:"media/core.webp", url:"kernel.html",
    hook:"把算法装进战机。在前线突袭，回防时布塔，再升空追击突围的敌人。",
    note:"我选定了计算机算法这个主题，提出让敌人绕后、玩家回援防火墙，再驾驶战机追击的玩法。开发中使用了 AI 辅助编程和音乐生成。",
-   extra:"首次试玩 V35，选「我是老手」，再点「路线设置」。在卷轴上切换防火墙和空中追击，看本局路线逐站点亮，再选三种算法开战。",
+   extra:"V38 试玩版可以点击跳过片头。想先认认对手？打开主菜单的「算法图鉴」，切到「异常 Bug」，看看 11 种敌人的实战造型和分类。",
    video:"media/kernel-v35.mp4", movie:"看 V35 演示"},
   {id:"dream", title:"梦境修复师",type:"游戏",genre:"梦境冒险游戏",src:"media/moon.webp",url:"dream/index.html",
    hook:"换一个维度，让断开的路重新相连。穿过五重梦境，找回遗失的天空。",

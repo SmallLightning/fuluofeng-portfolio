@@ -1065,7 +1065,49 @@ html, body {
   margin-bottom: 4px;
 }
 
+/* One clear silhouette per entry. The whole row still scrolls as a unit. */
+.codex-enemy {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  column-gap: 11px;
+  align-content: center;
+  padding: 10px;
+  background: linear-gradient(112deg, #103348, #081b2bf0 64%);
+  border-color: #93b3ac49;
+  border-radius: 3px;
+}
+
+.codex-enemy canvas {
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  background: radial-gradient(circle, #19384a, #061622 76%);
+  box-shadow: inset 0 0 0 1px #c4a16681, inset 0 0 0 4px #040e177a;
+  clip-path: var(--cut);
+}
+
+.codex-enemy .upgrade-badge {
+  font-size: 11px;
+  color: #efcd92;
+  background: transparent;
+  padding: 0;
+}
+
+@media (max-width: 350px), (max-height: 630px) {
+  .codex-enemy {
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 8px;
+  }
+}
+
 .codex-entry-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   font-weight: 800;
 }
@@ -3334,12 +3376,191 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
 @media(hover:hover){#stage-frame #overlay-upgrade .upgrade-item:hover .relic{scale:1.09}}
 
 @media(prefers-reduced-motion:reduce){.attunement{display:none}}
+
+/* Only the loader is visible while the inline build parses the game bundle. */
+#boot-screen {
+  position:absolute;
+  z-index:100;
+  isolation:isolate;
+  width:min(100vw,450px);
+  height:min(100vh,880px);
+  height:min(100dvh,880px);
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 43%,#13476c 0%,#092949 33%,#04172e 64%,#020d20 95%);
+  color:#faf1d9;
+  text-align:center;
+  user-select:none;
+  touch-action:manipulation;
+}
+@media(max-width:500px){
+  #boot-screen{width:100vw;height:100vh;height:100dvh}
+}
+/* A dim vertical reflection ties the core to the horizon. */
+#boot-screen::before {
+  content:"";position:absolute;top:3%;left:calc(50% - .5px);
+  width:1px;height:36%;opacity:.55;
+  background:linear-gradient(transparent,#4d9dc777 42%,#f9e8b9 73%,transparent);
+}
+.boot-sky {
+  position:absolute;left:0;top:29%;width:100%;height:42%;
+  opacity:.7;mask-image:linear-gradient(transparent,#000 35%,#000 55%,transparent 100%);
+}
+.boot-content {
+  position:absolute;
+  top:40%;left:50%;
+  width:min(70%,34vh);
+  width:min(70%,34dvh);
+  max-width:292px;
+  transform:translate(-50%,0);
+}
+.boot-dial {display:block;width:100%;overflow:visible;transform:translateY(-50%);margin-bottom:-50%}
+.boot-content h1 {
+  font:900 clamp(23px,4vh,36px)/1.2 var(--song,serif);
+  margin:clamp(9px,2vh,20px) 0 0;
+  letter-spacing:.22em;text-indent:.22em;
+  white-space:nowrap;text-shadow:0 1px 6px #001021;
+}
+.boot-content span {
+  display:block;color:#ebcd98;font:500 clamp(8px,1.17vh,11px)/1.4 Arial,sans-serif;
+  letter-spacing:.4em;text-indent:.4em;margin-top:6px;white-space:nowrap;
+}
+.boot-track {
+  position:relative;margin:clamp(18px,4.6vh,41px) auto 0;width:94%;height:2px;
+  background:#82b5c23d;
+}
+.boot-track i {
+  display:block;height:100%;transform:scaleX(.03);transform-origin:left;
+  transition:transform .45s cubic-bezier(.23,.61,.33,1);
+  background:linear-gradient(90deg,#61abc4,#87e2e5 59%,#ffe6a1);
+  box-shadow:0 0 9px #59d2fa66;
+}
+.boot-track i::after{
+  content:'';position:absolute;right:-2px;top:-2px;width:6px;height:6px;
+  background:#ffe8ad;box-shadow:0 0 8px #ffae42;transform:rotate(45deg);
+}
+#boot-label {margin-top:14px;color:#c5e1ec;letter-spacing:.18em;text-indent:.18em;font:500 12px/1.45 "Microsoft YaHei",sans-serif}
+#boot-skip {
+  position:absolute;inset:0 0 max(86px,var(--safe-bottom));display:flex;align-items:flex-end;justify-content:flex-end;
+  padding:0 18px 9px;border:0;cursor:pointer;
+  font:600 12px var(--song,serif);letter-spacing:.18em;color:#ebdfc7;background:transparent;
+}
+#boot-skip[hidden]{display:none}
+#boot-screen.preparing .boot-track i{transform:scaleX(.55)}
+#boot-screen.loaded .boot-track i{transform:scaleX(1);transition-duration:.32s}
+#boot-screen.departing{pointer-events:none;animation:boot-release .32s ease-in both}
+#boot-screen.departing .boot-dial{animation:boot-expand .32s ease-in both}
+#boot-screen.departing :is(h1,span,.boot-track,p,button){opacity:0;transition:opacity .15s}
+@media(prefers-reduced-motion:no-preference){
+  .boot-orbit {animation:boot-turn 13s linear infinite}
+  .boot-left {--dx:-24px;--dy:14px}
+  .boot-right {--dx:24px;--dy:14px}
+  .boot-top {--dx:0px;--dy:-28px}
+  .boot-crystal path{animation:boot-assemble .58s cubic-bezier(.18,.75,.27,1) both}
+  .boot-inside{animation:boot-ignite .28s .33s ease-out both}
+  .boot-heart{animation:boot-ignite .35s .38s ease-out both,boot-pulse 1.6s .74s ease-in-out infinite alternate}
+  .boot-content h1,.boot-content span{animation:boot-caption .45s ease-out both}
+}
+@keyframes boot-assemble {from{transform:translate(var(--dx,0),var(--dy,0));opacity:0}to{transform:none;opacity:1}}
+@keyframes boot-turn {to{transform:rotate(1turn)}}
+@keyframes boot-ignite {from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes boot-pulse {from{transform:scale(1)}to{transform:scale(.8)}}
+@keyframes boot-caption {from{opacity:0;transform:translateY(6px)}}
+@keyframes boot-expand {to{transform:translateY(-50%) scale(2.1);opacity:0}}
+@keyframes boot-release {to{opacity:0}}
+@media(max-height:560px){
+  .boot-content{top:36%;width:min(60%,28vh)}
+  .boot-track{margin-top:10px}
+  #boot-label{margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .boot-track i{transition:none}
+  #boot-screen.departing,#boot-screen.departing .boot-dial{animation:none;opacity:0}
+}
 </style>
 </head>
 <body>
   <div id="app-shell">
+    <!-- 内核载入画面独立于首帧 Canvas，离线包解析脚本时即可显示。 -->
+    <section id="boot-screen" aria-label="算子破界加载界面">
+      <svg class="boot-sky" viewBox="0 0 400 330" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="boot-mist" x2="0" y2="1">
+            <stop stop-color="#629eae" stop-opacity=".5"/><stop offset=".7" stop-color="#275478" stop-opacity=".15"/>
+          </linearGradient>
+          <linearGradient id="boot-steel" x2=".17" y2="1">
+            <stop stop-color="#29516d"/><stop offset=".52" stop-color="#091e36"/><stop offset="1" stop-color="#041021"/>
+          </linearGradient>
+          <g id="boot-spires">
+            <path fill="url(#boot-mist)" d="M0 330V27L30 44V82L44 74V119L63 114V128L72 123V97L86 89V129L90 127V144L114 136V158H124V146L132 143V152L151 155V166L172 165V179L200 180V330Z"/>
+            <path fill="url(#boot-steel)" d="M0 330V93L17 84V166L32 164V132L49 126V187L64 178V195L86 190V169L107 163V207L132 202V217L162 211V229L200 223V330Z"/>
+            <path fill="none" stroke="#66adbf" stroke-opacity=".34" d="M0 93L17 84V147M32 132L49 126V165M86 169L107 163V183M64 178L35 194"/>
+            <path fill="none" stroke="#f5ca79" stroke-dasharray="1 7 3 13 2 5" opacity=".68" d="M12 101v58M39 137v43M100 175v27M76 202v14"/>
+          </g>
+        </defs>
+        <use href="#boot-spires"/><use href="#boot-spires" transform="translate(400 24) scale(-1 .95)"/>
+      </svg>
+      <div class="boot-content">
+        <svg class="boot-dial" viewBox="-130 -130 260 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="boot-brass" x1="0" y1=".25" x2="1" y2=".85">
+              <stop stop-color="#bd8537"/><stop offset=".34" stop-color="#fff5ce"/><stop offset=".6" stop-color="#b67830"/><stop offset="1" stop-color="#f7cc81"/>
+            </linearGradient>
+            <radialGradient id="boot-light">
+              <stop stop-color="#fff"/><stop offset=".09" stop-color="#ffffd4"/><stop offset=".26" stop-color="#ffd259" stop-opacity=".9"/>
+              <stop offset=".51" stop-color="#ff8627" stop-opacity=".46"/><stop offset="1" stop-color="#ff8e21" stop-opacity="0"/>
+            </radialGradient>
+            <path id="boot-hex" d="M0 -49L42.44 -24.5V24.5L0 49L-42.44 24.5V-24.5Z"/>
+            <g id="boot-point" fill="url(#boot-brass)">
+              <path d="M0 -115L3 -106L0 -99L-3 -106Z M-.5 -96h1v13h-1Z"/>
+              <path d="M-9 -92L0 -86L9 -92" stroke="#fcd594" stroke-width=".85" fill="none"/>
+            </g>
+          </defs>
+          <g fill="#b6e2f9" opacity=".58">
+            <circle cx="-89" cy="-145" r=".95"/><circle cx="89" cy="-110" r=".9"/>
+            <circle cx="-114" cy="-69" r=".75"/><circle cx="63" cy="-157" r=".65"/>
+            <circle cx="-54" cy="-126" r=".6"/><circle cx="108" cy="-81" r=".7"/>
+            <path fill="#ffe3a6" d="M0 -163L2 -158L0 -153L-2 -158Z"/>
+          </g>
+          <path d="M0 -130V130M-130 0H130" stroke="#67cbef" opacity=".23" stroke-width=".7"/>
+          <g fill="none" stroke-width=".75">
+            <circle r="106" stroke="#629db4" opacity=".4"/>
+            <circle r="92" stroke="url(#boot-brass)" opacity=".82"/>
+            <circle r="85" stroke="#a0c6cb" stroke-dasharray=".8 4.763" stroke-width="4" opacity=".5"/>
+            <circle r="65" stroke="#d8ab65" opacity=".47"/>
+            <g class="boot-orbit">
+              <circle r="99" stroke="#e7be7a" stroke-dasharray="57 98.51"/>
+              <circle r="76" stroke="#67d5df" stroke-dasharray="54 7 12 46.38" opacity=".8"/>
+              <path fill="#ffedb5" d="M99 -3L102 0L99 3L96 0ZM-99 -3L-96 0L-99 3L-102 0Z"/>
+            </g>
+          </g>
+          <use href="#boot-point"/><use href="#boot-point" transform="rotate(90)"/>
+          <use href="#boot-point" transform="rotate(180)"/><use href="#boot-point" transform="rotate(270)"/>
+          <g class="boot-crystal" stroke="#ffe3a0" stroke-width="1.1" stroke-linejoin="round">
+            <path class="boot-top" d="M-42.44 -24.5L0 -49L42.44 -24.5L0 0Z" fill="#ca862c" fill-opacity=".68"/>
+            <path class="boot-left" d="M-42.44 -24.5L0 0V49L-42.44 24.5Z" fill="#96410d" fill-opacity=".78"/>
+            <path class="boot-right" d="M42.44 -24.5L0 0V49L42.44 24.5Z" fill="#f29e2c" fill-opacity=".62"/>
+            <g fill="none" class="boot-inside">
+              <use href="#boot-hex" transform="scale(1.16)" opacity=".6"/>
+              <use href="#boot-hex" transform="scale(.77)"/>
+              <use href="#boot-hex" transform="scale(.52)" stroke-width="2"/>
+              <path d="M0 -49V0M42.44 24.5L0 0L-42.44 24.5M0 -49L-21.22 12.25L21.22 12.25Z" opacity=".5"/>
+            </g>
+          </g>
+          <g class="boot-heart">
+            <circle r="73" fill="url(#boot-light)"/>
+            <use href="#boot-hex" transform="scale(.27)" stroke="#fff" stroke-width="3" fill="#ffed88" fill-opacity=".42"/>
+            <path fill="#fffee7" d="M0 -30L2 -2L49 0L2 2L0 30L-2 2L-49 0L-2 -2Z"/>
+          </g>
+        </svg>
+        <h1>算子破界</h1>
+        <span lang="en">KERNEL BREAKER</span>
+        <div class="boot-track" aria-hidden="true"><i></i></div>
+        <p role="status" id="boot-label">正在初始化</p>
+      </div>
+      <button type="button" id="boot-skip" hidden>点击跳过</button>
+    </section>
     <!-- 竖屏主舞台 -->
-    <div id="stage-frame" class="at-gate">
+    <div id="stage-frame" class="at-gate" inert>
       <!-- 危机全屏边缘脉冲 -->
       <div id="danger-vignette" aria-hidden="true"></div>
       <!-- 微时停 / GC 静止遮罩 -->
@@ -9375,6 +9596,84 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
       clearBanners,
       hideBanner
     };
+  }
+
+  // src/frontend/boot.js?v=37
+  function prepareCover(cover) {
+    return new Promise((resolve) => {
+      let timer;
+      function finish2() {
+        clearTimeout(timer);
+        cover.removeEventListener("load", finish2);
+        cover.removeEventListener("error", finish2);
+        resolve();
+      }
+      timer = setTimeout(finish2, 3200);
+      if (cover.decode) cover.decode().then(finish2, finish2);
+      else if (cover.complete) finish2();
+      else {
+        cover.addEventListener("load", finish2);
+        cover.addEventListener("error", finish2);
+      }
+    });
+  }
+  function openKernel(view, start) {
+    const overlay = document.getElementById("boot-screen");
+    const stage = document.getElementById("stage-frame");
+    const label2 = document.getElementById("boot-label");
+    const skip = document.getElementById("boot-skip");
+    let skipped = false, waiting = null;
+    function jump() {
+      skipped = true;
+      if (waiting) waiting();
+    }
+    function onKey(event) {
+      if (!["Escape", "Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      if (!event.repeat) jump();
+    }
+    function beat(ms) {
+      if (view.reducedMotion || skipped) return Promise.resolve();
+      return new Promise((resolve) => {
+        const end = () => {
+          clearTimeout(id);
+          waiting = null;
+          resolve();
+        };
+        const id = setTimeout(end, ms);
+        waiting = end;
+      });
+    }
+    skip.hidden = view.reducedMotion;
+    skip.onclick = jump;
+    window.addEventListener("keydown", onKey);
+    const cover = prepareCover(view.cover);
+    requestAnimationFrame(async () => {
+      overlay.classList.add("preparing");
+      label2.textContent = "\u6B63\u5728\u8F7D\u5165\u573A\u666F";
+      await Promise.all([cover, beat(490)]);
+      overlay.classList.add("loaded");
+      label2.textContent = "\u5185\u6838\u5C31\u7EEA";
+      await beat(410);
+      requestAnimationFrame((ts) => {
+        window.removeEventListener("keydown", onKey);
+        const focused = skip === document.activeElement;
+        skip.onclick = null;
+        stage.removeAttribute("inert");
+        if (skipped) document.getElementById("skip-intro").click();
+        start(ts);
+        if (focused) {
+          const intro = document.getElementById("skip-intro");
+          (intro.hidden ? document.getElementById("enter-new") : intro).focus({ preventScroll: true });
+        }
+        if (skipped || view.reducedMotion) overlay.remove();
+        else {
+          overlay.setAttribute("inert", "");
+          overlay.classList.add("departing");
+          setTimeout(() => overlay.remove(), 340);
+        }
+      });
+    });
   }
 
   // src/frontend/avatar.js?v=29
@@ -18241,7 +18540,7 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
     ctx.restore();
   }
 
-  // src/frontend/renderer.js?v=34
+  // src/frontend/renderer.js?v=38
   var LAYER_THEMES = {
     1: { bgTop: "#030c24", bgBot: "#112f67", grid: "rgba(104, 233, 198, 0.2)", node: "rgba(138, 206, 255, 0.45)", accent: "#58bdff", glow: "rgba(104, 233, 198, 0.3)" },
     2: { bgTop: "#070d2a", bgBot: "#132866", grid: "rgba(116, 178, 255, 0.2)", node: "rgba(218, 186, 118, 0.46)", accent: "#fac780", glow: "rgba(116, 178, 255, 0.3)" },
@@ -19939,10 +20238,42 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
         }
       }
     }
+    // Frame the same body as the battlefield. The offsets cancel offsets used
+    // for hovering or tall silhouettes on the grid, not the shapes themselves.
+    drawPortrait(canvas2, enemy) {
+      const ctx = canvas2.getContext("2d");
+      const { type } = enemy;
+      let radius2 = 20, y = 32;
+      switch (type) {
+        case "ddos_heavy":
+          radius2 = 16;
+          y = 44;
+          break;
+        case "ddos_packet":
+          y = 41;
+          break;
+        case "buffer_guard":
+          radius2 = 18;
+          y = 31;
+          break;
+        case "race_condition":
+          y = 44;
+          break;
+        case "deadlock_twin":
+          radius2 = 23;
+          y = 34;
+          break;
+      }
+      ctx.save();
+      ctx.scale(canvas2.width / 64, canvas2.height / 64);
+      ctx.translate(32, y);
+      this.drawEnemyBody(ctx, enemy, { spinTime: 0.74 }, radius2, false, Math.PI / 48);
+      ctx.restore();
+    }
     // Draw fragments with the same geometry and shield as the actual victim.
-    drawEnemyBody(ctx, e, v, baseR, isFlashing) {
+    drawEnemyBody(ctx, e, v, baseR, isFlashing, time = this.time) {
       if (e.isBoss) {
-        drawGuardian(ctx, e, baseR, this.time, isFlashing, v.spinTime, this.reducedMotion);
+        drawGuardian(ctx, e, baseR, time, isFlashing, v.spinTime, this.reducedMotion);
       } else if (e.type === "ddos_heavy") {
         ctx.translate(0, -12);
         const hr = baseR * 1.38;
@@ -19981,7 +20312,7 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
       } else if (e.vanguard) {
         drawVanguard(ctx, baseR, isFlashing);
       } else if (e.type === "race_condition") {
-        const glitchX = Math.sin(this.time * 24 + e.col) * 5;
+        const glitchX = Math.sin(time * 24 + e.col) * 5;
         ctx.translate(0, -9);
         const bodyAlpha = ctx.globalAlpha;
         ctx.globalAlpha = bodyAlpha * 0.48;
@@ -20067,7 +20398,7 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
         ctx.strokeStyle = "#d977ff";
         ctx.lineWidth = 2;
         for (let i = 0; i < 6; i++) {
-          const a = Math.PI * 2 * i / 6 + Math.sin(this.time * 5 + i) * 0.2;
+          const a = Math.PI * 2 * i / 6 + Math.sin(time * 5 + i) * 0.2;
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.lineTo(Math.cos(a) * baseR * 1.18, Math.sin(a) * baseR * 1.18);
@@ -20101,7 +20432,7 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
       } else {
         const isTrueCore = e.isBaseCase;
         const spin = this.reducedMotion ? 0 : recursionAngle(v.spinTime || 0);
-        const pulse2 = this.reducedMotion ? 1 : isTrueCore ? 1 + 0.12 * Math.sin(this.time * 14) : 1 + 0.04 * Math.sin(this.time * 4);
+        const pulse2 = this.reducedMotion ? 1 : isTrueCore ? 1 + 0.12 * Math.sin(time * 14) : 1 + 0.04 * Math.sin(time * 4);
         ctx.scale(pulse2, pulse2);
         ctx.save();
         ctx.rotate(spin);
@@ -20705,7 +21036,7 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
     return null;
   }
 
-  // src/frontend/ui.js?v=35
+  // src/frontend/ui.js?v=38
   var families = {
     binary: { color: "#59e1ff", tower: "\u4E8C\u5206\u5854", weapon: "\u4E8C\u5206\u8D2F\u7A7F", meta: "\u76F4\u7EBF\u7A7F\u900F" },
     bfs: { color: "#4cf3b0", tower: "\u8109\u51B2\u5854", weapon: "\u5E7F\u5EA6\u6563\u5C04", meta: "\u6247\u5F62\u6E05\u7FA4" },
@@ -20913,20 +21244,28 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
     }
     renderCodexList() {
       const data = this.handlers.getCodexData();
-      const list = this.codexTab === "skills" ? data.skills || [] : data.bugs || [];
-      this.el.codexList.innerHTML = list.map((item) => {
-        const iconHtml = this.codexTab === "skills" ? relicIcon(item.id) : `<span style="width:12px;height:12px;border-radius:3px;transform:rotate(45deg);background:#ff5c82;display:inline-block;flex-shrink:0;"></span>`;
+      const bugs = this.codexTab === "bugs";
+      const list = bugs ? data.bugs : data.skills;
+      const container = this.el.codexList;
+      container.innerHTML = list.map((item) => {
+        const spec = bugs && ENEMY_TYPES[item.id];
+        const badge = bugs ? spec.isBoss ? "\u9996\u9886" : spec.tdSpeed ? "\u9632\u706B\u5899" : "\u4E3B\u6218\u573A" : item.badge || item.complexity || item.tag || "DATA";
         return `
-      <div class="codex-entry">
-        <div class="codex-entry-head">
-          <span class="codex-entry-name" style="display:flex;align-items:center;gap:8px;">${iconHtml}${item.name}</span>
-          <span class="upgrade-badge">${item.badge || item.complexity || item.tag || "DATA"}</span>
+        <div class="codex-entry${bugs ? " codex-enemy" : ""}">
+          ${bugs ? `<canvas data-enemy="${item.id}" width="128" height="128" aria-hidden="true"></canvas>` : ""}
+          <div class="codex-entry-head">
+            <span class="codex-entry-name">${bugs ? "" : relicIcon(item.id)}${item.name}</span>
+            <span class="upgrade-badge">${badge}</span>
+          </div>
+          <div class="codex-entry-desc">${item.desc || item.description || ""}</div>
         </div>
-        <div class="codex-entry-desc">${item.desc || item.description || ""}</div>
-      </div>
-    `;
+      `;
       }).join("");
-      this.el.codexList.scrollTop = 0;
+      container.querySelectorAll("canvas[data-enemy]").forEach((canvas2) => {
+        const type = canvas2.dataset.enemy;
+        this.handlers.drawPortrait(canvas2, __spreadProps(__spreadValues({}, ENEMY_TYPES[type]), { type, col: 0, stackHeight: 2 }));
+      });
+      container.scrollTop = 0;
     }
     showFirewallSweepModal() {
       this.fwSweepArmed = false;
@@ -22409,6 +22748,7 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
   var coach = createCoach(canvas.parentElement, renderer, audio);
   var lobby = createLobby(audio, starters, () => engine.getSnapshot());
   renderer.trial = lobby.trial;
+  var loading = true;
   var currentMode = "dive";
   var runOptions = {};
   var newAlgorithm = null;
@@ -22558,7 +22898,8 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
       }
       return res;
     },
-    getCodexData: () => engine.getCodexData()
+    getCodexData: () => engine.getCodexData(),
+    drawPortrait: (canvas2, enemy) => renderer.drawPortrait(canvas2, enemy)
   });
   var entry = createEntry(renderer, audio, lobby.quickBest, () => ui.openRunSetup("endless", true));
   var gyroEnabled = false;
@@ -22946,7 +23287,7 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
   deck.addEventListener("lostpointercapture", commitPipeline);
   window.addEventListener("keydown", (e) => {
     var _a, _b;
-    if (entry.handleKey(e)) return;
+    if (loading || entry.handleKey(e)) return;
     if (lobby.handleKey(e)) return;
     const key2 = /^Digit[123]$/.test(e.code) ? e.code.slice(-1) : e.key.toLowerCase();
     if (rewrite2.active) {
@@ -23277,7 +23618,11 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
     if (!renderer.binaryTransition && fwSweepPhase === "idle") canvas.classList.remove("fx-top");
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  openKernel(renderer, (ts) => {
+    loading = false;
+    lastTs = ts;
+    frame(ts);
+  });
   window.render_game_to_text = () => {
     var _a, _b, _c, _d, _e, _f, _g, _h;
     const state = fwSweepPhase === "idle" ? engine.getSnapshot() : frozenTdSnap;
@@ -23291,7 +23636,7 @@ button:focus-visible { outline: 2px solid #ffe79b; outline-offset: -4px; }
       layers: renderer.effects.map((f) => f.type),
       pending: renderer.queue.map((i) => i.ev.type),
       triple: !!renderer.effects.find((f) => f.type === "algorithm_link" && f.ev.triple),
-      entry: entry.state,
+      entry: loading ? "loading" : entry.state,
       trial: lobby.trial.state,
       link: (_d = renderer.effects.find((f) => f.type === "algorithm_link")) == null ? void 0 : _d.ev.id,
       annihilation: (_f = (_e = renderer.annihilation) == null ? void 0 : _e.t) != null ? _f : null,
