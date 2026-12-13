@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>风眼 · 浮落风</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8f4;color:#183f39;font:14px "Microsoft YaHei",sans-serif}header{background:#fffef9;border-bottom:1px solid #dce7df}main,nav{width:min(1140px,93%);margin:auto}nav,.row,.tabs,button,.name{display:flex;align-items:center;gap:12px}nav{height:75px}nav strong{font-size:22px}nav span{font:italic bold 19px Georgia;color:#05967c}nav small{margin-left:auto}a{color:#087963;text-decoration:none}button,select{background:white;color:inherit;border:1px solid #dae6e2;padding:9px 15px;border-radius:8px;cursor:pointer;font:inherit}button:hover{color:#019678}h1{font-size:27px;margin:0}h2{font-size:17px;margin:0}.row{justify-content:space-between;flex-wrap:wrap}.heading{margin:30px 0 21px}.tabs{gap:2px;background:#e8efea;border-radius:10px;padding:4px}.tabs button{background:none;border:none;padding:7px 15px}.tabs .on{background:white;box-shadow:0 1px 4px #20483414;color:#00866d;font-weight:bold}
+.grid{display:grid;grid-template-columns:2.2fr 1fr;gap:18px}.card{background:#fff;border:1px solid #e1eae4;border-radius:18px;padding:24px;min-width:0}.hero{background:radial-gradient(ellipse at 8% 100%,#127967,transparent 70%),#093f3b;color:#fff;border:none;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;inset:-55% -30% 0 65%;background:repeating-radial-gradient(ellipse,#72edcb22 0px,transparent 1px,transparent 12px);transform:rotate(-32deg);pointer-events:none}.hero small{color:#c4ece1}small,p{color:#638279;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.metrics b{display:block;font:600 36px Georgia;margin:5px 0 15px;font-variant-numeric:lining-nums}.legend{display:flex;gap:16px;margin-bottom:8px}i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.chart{width:100%;display:block;overflow:visible}.ring{width:146px;height:146px;border-radius:50%;display:grid;place-items:center;margin:20px auto}.ring div{border-radius:50%;background:white;width:112px;height:112px;display:grid;place-content:center;text-align:center}.ring strong{font: bold 28px Georgia}.pair{display:flex;justify-content:space-between;padding:8px 0}.art{width:60px;height:38px;object-fit:cover;border-radius:6px}.list{max-height:315px;overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:10px 5px;border-bottom:1px solid #eef2ef}th{position:sticky;top:0;background:white;color:#638279;font-weight:400;font-size:12px}th:first-child{text-align:left}td:last-child{color:#078973;font-weight:bold}.bar{height:7px;background:#f0f3ef;border-radius:10px;overflow:hidden}.bar div{height:100%}.note{line-height:1.85;margin:20px 0}#message{color:#98630d}#launch{background:#007e6a;color:white;padding:10px 16px;border-radius:8px}#launch[hidden]{display:none}.group{margin:17px 0}.group+.group{margin-top:32px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.card{padding:18px}.metrics b{font-size:27px}nav small,nav span{display:none}nav select{margin-left:auto}.heading{margin:18px 0}.name{gap:6px}.art{width:36px;height:28px}td,th{padding:8px 3px;font-size:12px}h1{font-size:22px}header button{padding:8px}.metrics{gap:6px}.metrics small{font-size:11px}nav{gap:6px}nav strong{font-size:18px}nav img{width:33px}.chart{min-height:140px}}
+</style>
+<link rel="stylesheet" href="/admin/sky.css"><link rel="icon" href="/tiny.svg">
+<div id="veil"><canvas id="gust"></canvas><div id="center">
+<div class="orbit">
+<svg viewBox="0 0 220 220" fill="none" stroke="#11997465"><circle cx="110" cy="110" r="102" stroke-dasharray="1 5"/><circle cx="110" cy="110" r="110" stroke-dasharray="92 26 1 7 90 135"/><path fill="#c79840" stroke="none" d="M110 -10 Q110 0 120 0Q110 0 110 10Q110 0 100 0Q110 0 110 -10"/></svg>
+<svg viewBox="0 0 220 220" fill="none" stroke="#c3984566"><circle cx="110" cy="110" r="108" stroke-dasharray="212 50 56 22"/><circle cx="2" cy="110" r="4" fill="#c99740"/></svg>
+<img src="/bolt.svg" alt=""></div><h1><span>风眼</span>WindEye</h1><div class="sub">浮落风 · 作品集数据中心</div>
+<div id="loader" class="wait"><div id="loadfill"></div></div>
+<form id="gate" hidden><input id="password" aria-label="管理密钥" type="password" autocomplete="current-password" required maxlength="128" placeholder="管理密钥"><button>进入风眼　↗</button></form><p id="status" role="status">正在连接风眼</p></div></div>
+<header hidden><nav><img id="logo" width="46"><strong>风眼</strong><span>WindEye</span><small>浮落风 · SmallLightning</small><button id="logout">退出</button><button onclick="render()">↻ 刷新</button></nav></header>
+<main hidden><div class="row heading"><h1>作品集概览</h1><a id="launch" href="/" target="_blank" hidden>打开作品集 ↗</a><div class="tabs"><button>今天</button><button class="on">近 7 天</button><button>近 30 天</button></div></div>
+<p id="message"></p>
+<div class="grid">
+<div class="card hero"><div class="metrics" id="metrics"></div><div class="legend"><small><i style="background:#59efc5"></i>独立访客</small><small><i style="background:#ffd381"></i>首页浏览</small></div><div id="graph"></div></div>
+<div class="card"><h2>设备分布</h2><div id="devices"></div></div>
+<div class="card"><div class="row"><h2>作品热度</h2><small>按入口点击排序</small></div><div class="list"><table><thead><tr><th>作品</th><th>查看详情</th><th>入口点击</th></tr></thead><tbody id="works"></tbody></table></div></div>
+<div class="card"><h2>首页主题</h2><small>按打开首页时的主题统计</small><div id="themes"></div></div>
+</div><p class="note">独立访客按浏览器随机标识去重，无法识别跨设备访客或排除全部机器人。入口点击含试玩、应用、源码链接和短片首次播放，不代表实际游戏时长。<br>仅统计同意参与的浏览器，显示最近 30 天，风眼不保存原始 IP。按北京时间统计，返回此页面自动刷新。</p></main>
+<script src="/admin/geo.js"></script><script src="/admin/extra.js"></script>
+<script>
+const $=id=>document.getElementById(id),offline=location.protocol==='file:',root=offline?'../portfolio-release/public/':'/'
+$('logo').src=root+'bolt.svg'
+const titles={kernel:['算子破界','core.webp'],dream:['梦境修复师','moon.webp'],jinyi:['锦衣听辞','night.webp'],ink:['一川烟雨','wash.webp'],water:['水安智感','water.svg'],notice:['温大通知簿','notice.svg'],proxima:['飞往比邻星','proxima.svg'],geo:['空间智能 Agent','geo.svg']}
+let days=7,seq=0
+const sum=a=>a.reduce((x,y)=>x+y,0)
+function graph(d){
+ const n=d.line.length,m=Math.max(4,Math.ceil(Math.max(...d.pv)/4)*4),x=i=>40+624*i/(n-1),y=v=>155-v*140/m
+ let svg='<svg viewBox="0 0 690 187" class="chart" fill="#cae6dd" font-size="13"><defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#3cf7bd" stop-opacity=".36"/><stop offset="1" stop-color="#3cf7bd" stop-opacity="0"/></linearGradient></defs>'
+ for(let i=0;i<=4;i++)svg+='<text y="'+(159-i*35)+'">'+m*i/4+'</text><path stroke="#ffffff24" stroke-dasharray="4 5" d="M40 '+(155-i*35)+'h625"/>'
+ for(const [a,c] of [[d.pv,'#ffd381'],[d.line,'#59efc5']]){
+ let path='M'+a.map((v,i)=>x(i)+' '+y(v)).join(' L')
+ if(a===d.line)svg+='<path fill="url(#fill)" d="'+path+'V155H40Z"/>'
+ svg+='<path fill="none" stroke="'+c+'" stroke-linejoin="round" stroke-width="3" d="'+path+'"/>'
+ }
+ d.line.forEach((v,i)=>{
+ let label=days===1?i+'时':new Date((d.start+i*86400)*1000).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric',timeZone:'Asia/Shanghai'})
+ if(i%Math.ceil(n/7)===0||i===n-1)svg+='<text text-anchor="middle" x="'+x(i)+'" y="181">'+label+'</text>'
+ svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#7bffda"/><rect x="'+(x(i)-300/n)+'" width="'+600/n+'" height="160" fill="transparent"><title>'+label+' · 访客 '+v+' · 浏览 '+d.pv[i]+'</title></rect>'
+ })
+ $('graph').innerHTML=svg+'</svg>'
+}
+async function render(progress=false){
+ if(!token||busy)return
+ busy=true
+ const at=performance.now()
+ if(progress)showLoader()
+ let d
+ try{ d=await cloud(progress) }
+ catch(e){
+  if(progress||e.message.includes('密钥')){
+    token='';cache.clear()
+    document.querySelector('header').hidden=document.querySelector('main').hidden=true
+    if(veil.classList.contains('out'))showLoader()
+    login(e.message)
+  }else $('message').textContent='刷新失败，当前显示上一次结果。'
+  busy=false;return
+ }
+ if(progress){
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(r=>setTimeout(r,Math.max(250,950-performance.now())))
+   veil.classList.add('out')
+ }
+ document.querySelector('header').hidden=document.querySelector('main').hidden=false
+ busy=false
+ paintExtras(d,true,days)
+ $('message').textContent='已连接风眼 · 仅统计主动同意的访客，数据同步可能略有延迟。'
+ $('launch').hidden=false
+ const s=sum(d.pv),all=Object.values(d.works),pct=v=>s?Math.round((v||0)*100/s)+'%':'—'
+ $('metrics').innerHTML=['独立访客','首页浏览','查看详情','入口点击'].map((k,i)=>'<div><small>'+k+'</small><b>'+[d.uv,s,sum(all.map(a=>a[0])),sum(all.map(a=>a[1]))][i].toLocaleString()+'</b></div>').join('')
+ graph(d)
+ const pair=(k,v,c)=>'<div class="pair"><span><i style="background:'+c+'"></i>'+k+'</span><strong>'+(v||0)+'　'+pct(v)+'</strong></div>'
+ const m=d.devices.mobile||0
+ $('devices').innerHTML='<div class="ring" style="background:'+(s?'conic-gradient(#10b28f '+pct(m)+',#f2bb64 0)':'#edf3ef')+'"><div><strong>'+pct(m)+'</strong><small>触屏设备</small></div></div>'+pair('触屏设备',m,'#10b28f')+pair('其他设备',d.devices.desktop,'#f2bb64')
+ $('themes').innerHTML=[['jade','翡翠','#10b28f'],['night','星夜','#615493'],['dusk','暮霞','#bd8ae9'],['dawn','晨曦','#f2a755']].map(([k,t,c])=>'<div class="group">'+pair(t,d.themes[k],c)+'<div class="bar"><div style="background:'+c+';width:'+(s?pct(d.themes[k]):'0')+'"></div></div></div>').join('')
+ $('works').innerHTML=Object.keys(titles).sort((a,b)=>(d.works[b]?.[1]||0)-(d.works[a]?.[1]||0)).map(k=>'<tr><td><div class="name"><img class="art" src="'+root+'media/'+titles[k][1]+'">'+titles[k][0]+'</div></td><td>'+(d.works[k]?.[0]||0)+'</td><td>'+(d.works[k]?.[1]||0)+'</td></tr>').join('')
+}
+document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{if(busy)return;document.querySelector('.on').classList.remove('on');b.classList.add('on');days=[1,7,30][i];render(true)})
+setInterval(()=>{if(!document.hidden&&token)render()},20000)
+</script><script src="/admin/cloud.js"></script></html>

@@ -1,0 +1,80 @@
+// WindEye. ESA static assets take precedence outside /wind/*.
+const dayMs=86400000, offset=8*3600000, shards=8
+const headers={'Content-Type':'application/json','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
+const reply=(status,body={})=>new Response(JSON.stringify(body),{status,headers})
+const bucket=(day,i)=>'wind_v1_'+(day%30)+'_'+i
+const queues=new Map(), quotas=new Map()
+function limit(key,n){
+ const now=Date.now()
+ if(quotas.size>2048)quotas.clear()
+ let q=quotas.get(key)
+ if(!q||q.end<=now){q={end:now+60000,count:0};quotas.set(key,q)}
+ return ++q.count>n
+}
+function valid(x){
+ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+ return Array.isArray(x)&&x.length===8&&x.slice(0,2).every(s=>typeof s==='string'&&uuid.test(s))&&
+ ['','kernel','dream','jinyi'].includes(x[2])&&Number.isInteger(x[3])&&x[3]>=0&&x[3]<=dayMs&&
+ ['jade','night','dusk','dawn'].includes(x[4])&&['desktop','mobile'].includes(x[5])&&
+ Array.isArray(x[6])&&x[6].length===16&&x[6].every(i=>Number.isInteger(i)&&i>=0&&i<=999)&&
+ Number.isInteger(x[7])&&x[7]>=0&&x[7]<=99999
+}
+async function handle(request){
+ const url=new URL(request.url),path=url.pathname
+ if(path==='/admin')return new Response(null,{status:302,headers:{Location:'/admin/'}})
+ if(!['/wind/day','/wind/collect','/wind/status'].includes(path))return reply(404)
+ const kv=new EdgeKV({namespace:'windeye'})
+ const get=key=>kv.get(key,{type:'text'})
+ const now=Date.now(),today=Math.floor((now+offset)/dayMs)
+ const setup=async()=>{
+   const secret=await get('admin_secret')
+   return typeof secret==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(secret)?secret:null
+ }
+ if(path==='/wind/status')return reply(200,{version:1,ready:!!(await setup())})
+ if(request.method!=='POST'||request.headers.get('Origin')!==url.origin||url.protocol!=='https:')return reply(403)
+ if(path==='/wind/day'){
+   const auth=request.headers.get('Authorization')||''
+   if(!/^Bearer [A-Za-z0-9_-]{32,128}$/.test(auth))return reply(401)
+   if(limit('admin',120))return reply(429)
+   const secret=await setup()
+   if(!secret)return reply(503)
+   let diff=secret.length^(auth.length-7)
+   for(let i=0;i<128;i++)diff|=(secret.charCodeAt(i)||0)^(auth.charCodeAt(i+7)||0)
+   if(diff)return reply(401)
+   const day=Number(url.searchParams.get('d'))
+   if(!Number.isInteger(day)||day>today||day<=today-30)return reply(400)
+   const parts=await Promise.all(Array.from({length:shards},(_,i)=>get(bucket(day,i))))
+   const rows=[]
+   for(const part of parts){
+     const data=part&&JSON.parse(part)
+     if(data&&data.day===day)rows.push(...Object.values(data.tabs))
+   }
+   return reply(200,{day,rows,now})
+ }
+ if(!/^text\/plain\b/i.test(request.headers.get('Content-Type')||'')||Number(request.headers.get('Content-Length'))>512)return reply(400)
+ const raw=await request.text()
+ if(raw.length>512)return reply(400)
+ let x
+ try{x=JSON.parse(raw)}catch{return reply(400)}
+ if(!valid(x))return reply(400)
+ const [id,sid,game,ms,theme,device,counters,seq]=x
+ if(limit('all',600)||limit(id,40))return reply(429)
+ if(!await setup())return reply(503)
+ // Per-instance serialization. KV is eventually consistent across regions.
+ const key=bucket(today,parseInt(sid.slice(0,2),16)%shards)
+ const task=(queues.get(key)||Promise.resolve()).catch(()=>{}).then(async()=>{
+   const value=await get(key)
+   let data=value&&JSON.parse(value)
+   if(!data||data.day!==today)data={day:today,tabs:{}}
+   const prev=data.tabs[sid]
+   if(prev&&prev.seq>=seq)return
+   data.tabs[sid]={id,game,ms,theme,device,counters,seq,t:now,first:prev?prev.first:now}
+   const str=JSON.stringify(data)
+   if(str.length>95000)throw Error('bucket full')
+   await kv.put(key,str)
+ })
+ queues.set(key,task)
+ try{await task}finally{if(queues.get(key)===task)queues.delete(key)}
+ return reply(200,{ok:true})
+}
+export default {async fetch(request){try{return await handle(request)}catch{return reply(503,{error:'unavailable'})}}}

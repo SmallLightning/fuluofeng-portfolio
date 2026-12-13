@@ -1,4 +1,6 @@
 {
+  "entry": "./src/index.js",
+  "edgeFunctionFirst": ["/wind/*"],
   "installCommand": "",
   "buildCommand": "npm run build",
   "assets": { "directory": "./dist" }

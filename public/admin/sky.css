@@ -1,0 +1,24 @@
+[hidden]{display:none!important}
+#veil{position:fixed;inset:0;display:grid;place-items:center;z-index:999;color:#103f36;overflow:auto;background:radial-gradient(ellipse at 22% 0%,#dcf7ec,transparent 53%),radial-gradient(ellipse at 84% 98%,#cef6ed,transparent 53%),#fffdf6;transition:opacity .42s,visibility .42s}
+#veil.out{opacity:0;visibility:hidden;pointer-events:none}
+#gust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#center{text-align:center;position:relative;width:min(340px,90vw);padding:36px 0}
+.orbit{position:relative;width:212px;height:212px;margin:auto;display:grid;place-items:center}
+.orbit svg{position:absolute;width:100%;height:100%;overflow:visible;animation:spin 28s linear infinite}
+.orbit svg:nth-child(2){animation:spin 12s linear reverse infinite;width:83%;height:83%}
+.orbit img{width:118px;filter:drop-shadow(0 10px 12px #19ae832f);animation:strike 1s cubic-bezier(.21,.75,.27,1) both}
+#center h1{font:700 35px Georgia,serif;margin:24px 0 6px;color:#006856;letter-spacing:-1px}
+#center h1 span{letter-spacing:6px;font:600 22px "Microsoft YaHei";margin-right:12px}
+#center .sub{letter-spacing:3px;font-size:12px;color:#658679}
+#gate input,#gate button{width:100%;display:block;font:inherit;border-radius:10px;padding:13px 15px}
+#gate input{border:1px solid #a3cabb;background:#ffffffc9;outline-color:#00ae86}
+#gate button{background:#007960;color:white;margin-top:12px;border:0}
+#status{min-height:21px;font-size:14px;color:#346b5d}
+#gate,#loader{margin:28px 12px 0}
+#loader{height:3px;border-radius:5px;background:#cde8dc;overflow:hidden}
+#loadfill{height:100%;width:0;background:linear-gradient(90deg,#129974,#43e3ba,#d9a344);transition:width .3s}
+#loader.wait #loadfill{width:40%!important;animation:drift 1.5s ease-in-out infinite}
+@keyframes drift{from{transform:translateX(-100%)}to{transform:translateX(270%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes strike{from{clip-path:polygon(0 0,100% 0,100% 0,0 0);transform:translate(12px,-13px) scale(.87)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}}
+@media(prefers-reduced-motion:reduce){#veil *{animation:none!important;transition:none!important}}

@@ -1,4 +1,4 @@
-import { cpSync, existsSync, lstatSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,4 +16,12 @@ if (existsSync(out)) {
   rmSync(out, { recursive: true });
 }
 cpSync(src, out, { recursive: true });
+// Keep the original offline files intact. Only instrument the deployed copy.
+for (const file of ['index.html','kernel.html','dream/index.html','jinyi/index.html']) {
+  const path = join(out,file);
+  const html = readFileSync(path,'utf8');
+  const at = html.lastIndexOf('</body>');
+  if (at < 0) throw new Error('Missing body in '+file);
+  writeFileSync(path, html.slice(0,at)+'<script defer src="/wind.js"></script>'+html.slice(at));
+}
 console.log('Static portfolio ready in dist/');
