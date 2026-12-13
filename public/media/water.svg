@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sea" x2=".34" y2="1"><stop stop-color="#071f40"/><stop offset=".54" stop-color="#116f98"/><stop offset="1" stop-color="#101633"/></linearGradient>
+<linearGradient id="glass" x2=".62" y2=".88"><stop stop-color="#fff"/><stop offset=".46" stop-color="#66f6ff" stop-opacity=".32"/><stop offset=".69" stop-color="#1269ef" stop-opacity=".45"/><stop offset="1" stop-color="#5bffef"/></linearGradient>
+<pattern id="grid" width="106" height="65" patternUnits="userSpaceOnUse" patternTransform="skewX(-46)"><path d="M0 65V0H106" fill="none" stroke="#95ffff" opacity=".21" stroke-width="2"/></pattern>
+<filter id="halo"><feGaussianBlur stdDeviation="9"/></filter>
+<path id="drop" d="M400 50C373 111 308 159 308 219A92 92 0 0 0 492 219C492 159 429 111 400 50Z"/>
+</defs>
+<path d="M0 0H800V500H0z" fill="url(#sea)"/>
+<path d="M0 198H800V500H0z" fill="url(#grid)"/>
+<path d="M0 254Q177 139 400 252T800 233V500H0Z" fill="url(#glass)" opacity=".54"/>
+<path d="M0 239C215 384 632 53 800 231V500H0Z" fill="url(#glass)" opacity=".46"/>
+<path d="M0 253H123L139 231 158 272 170 198 188 300 203 253H612L630 198 643 282 658 232 671 253H800" stroke="#98ffff" stroke-width="2" fill="none"/>
+<g stroke="#8bfffc" fill="none">
+<ellipse cx="400" cy="326" rx="245" ry="65" stroke-dasharray="9 6"/><ellipse cx="400" cy="326" rx="186" ry="48"/><ellipse cx="400" cy="326" rx="139" ry="31" stroke-width="3"/><ellipse cx="400" cy="326" rx="92" ry="20" stroke-width="6" filter="url(#halo)"/>
+</g>
+<use href="#drop" stroke="#5feaff" stroke-width="12" filter="url(#halo)"/>
+<use href="#drop" fill="url(#glass)" stroke="#a6ffff" stroke-width="3"/>
+<path d="M393 96Q300 218 343 237Q358 242 358 205Q359 160 393 96" fill="white" opacity=".85"/>
+<g fill="#a4fff9"><circle cx="231" cy="167" r="6"/><circle cx="518" cy="112" r="4"/><circle cx="551" cy="153" r="9"/><circle cx="270" cy="275" r="3"/></g>
+</svg>

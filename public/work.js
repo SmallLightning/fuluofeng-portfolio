@@ -1,122 +1,299 @@
-const projects = [
-  {id:"kernel", title:"算子破界", type:"游戏", genre:"动作策略游戏", src:"media/kernel.jpg", thumb:"media/keyart.jpg", url:"kernel.html",
-   hook:"把算法装进战机。在前线突袭，回防时布塔，再升空追击突围的敌人。",
-   note:"我选定了计算机算法这个主题，提出让敌人绕后、玩家回援防火墙，再驾驶战机追击的玩法。开发中使用了 AI 辅助编程和音乐生成。",
-   extra:"试玩版为 V21。无尽模式每过五波可以接一次悬赏，试试在十秒内击破下一组首领。下方按钮播放上一版的实机演示。",
-   video:"media/kernel-v20.mp4", movie:"看 V20 演示"},
-  {id:"dream", title:"梦境修复师",type:"游戏",genre:"梦境冒险游戏",src:"dream/assets/echo-grotto-moonlit.jpg",url:"dream/index.html",
-   hook:"换一个维度，让断开的路重新相连。穿过五重梦境，找回遗失的天空。",
-   note:"我负责世界观、玩法设计、H5 可玩版本和演示材料。借助 AI 制作后，我反复调整了触屏操作、新手引导和存档。",
-   extra:"第一关可以试着切换空间维度，观察原本够不到的平台如何连在一起。后面的梦境会从解谜转到追逐、飞行和首领战。",
-   video:"media/dream.mp4",movie:"看试玩录像"},
-  {id:"jinyi",title:"锦衣听辞",type:"游戏",genre:"明代探案游戏",src:"jinyi/assets/menu_hero_bg.png",url:"jinyi/index.html",
-   hook:"一枚玉圭牵出定陵疑案。提灯取证，比对供词，在嫌犯逃走前追上他。",
-   note:"这是两人团队「浮落归尘」为第一届锦衣黑客松创作的游戏。我参与原型制作，跟进定陵案的追逐玩法迭代和演示验证。",
-   extra:"从第一卷开始，留心证物与口供互相矛盾的地方。破案之后还有永陵和宣德宝殿两卷。"},
-  {id:"ink",title:"一川烟雨",type:"影像",genre:"水墨短片",src:"media/ink.png",video:"media/ink.mp4",action:"播放短片",
-   hook:"用一分钟，沿着水墨长卷走过山岚、竹岸与暮色。",
-   note:"山水之间，舟和鹤把视线从近岸带向远处。画面以分层绘制的山水为底，用程序控制水面、烟雨和镜头运动。",
-   extra:"时长约 60 秒。这个版本采用 ACE-Step 辅助制作的《泛舟》配乐。"},
-  {id:"water",title:"水安智感",type:"实验",genre:"水位辨识仿真",src:"media/water.jpg",url:"water.html",action:"进入实验",
-   hook:"传感器读数升高，水位真的上涨了吗？",
-   note:"漂浮物也会改变超声读数。这个实验台把主水槽和小腔连在一起，模拟一次排水后两边水位的变化。",
-   extra:"保持排水量不变，分别试试通畅、半堵和闭阀，观察三条响应曲线。页面展示的是仿真结果，尚不能代替现场测量。"},
-  {id:"notice",title:"温大通知簿",type:"应用",genre:"校园效率工具",url:"notice/index.html",action:"体验原型",
-   hook:"把一条校园通知里的报名截止和活动日期分开，核对后存进待办。",
-   note:"我发起项目并负责需求梳理与交互设计。最容易出错的一步是同一段话中有多个日期，所以把提取结果交给用户核对，并保留原文入口。",
-   extra:"试着粘贴「工作坊 12 月 20 日举行，请在 12 月 15 日前报名」。公开预览使用历史通知快照，个人待办保存在当前浏览器。"},
-  {id:"proxima",title:"飞往比邻星",type:"实验",genre:"相对论交互实验",src:"media/proxima.jpg",url:"proxima.html",action:"开始航行",
-   hook:"飞过 4.24 光年，地球和飞船各自过去了多久？",
-   note:"把地球和飞船的时钟放在同一条航线下方，速度越接近光速，两只钟的差距越明显。",
-   extra:"出发后试着给地球写一封信。改变发信时机，看看能不能在抵达比邻星之前收到回信。"},
-  {id:"geo",title:"空间智能 Agent",type:"应用",genre:"地图检索原型",url:"https://github.com/SmallLightning/geo-agent",action:"查看源码",
-   hook:"从杭州东站出发，步行能到、人均一百元以内的餐厅有哪些？",
-   note:"先把出发地点、预算和出行方式从问句中拆出来，再用高德地图检索候选地点，按条件筛选并给出路线和时间。",
-   extra:"模型不可用时可以用规则解析，没有地图密钥时可用录制的快照复现检索过程。代码仓库中有运行说明。"}
-];
-const $=s=>document.querySelector(s), games=projects.slice(0,3);
-let current=0;
-const dlg=$("dialog");
-const images=p=>p.id==="notice" ? '<div class="paper"><b>温</b><div><strong>今日待办</strong><small>创意编程工作坊</small></div><em>12 / 15</em></div>' :
-p.id==="geo" ? '<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="none" stroke="#41656d" stroke-width="18" d="M-5 180L265 -10M30 0L300 210M260 220L365 66M-5 80L366 115M90 225L190 -10"/><path fill="none" stroke="#569aab" stroke-width="29" d="M-5 27Q145 20 165 125T380 135"/><path fill="none" stroke="#ffd679" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" d="M67 150L147 95L224 100L275 46"/><circle cx="67" cy="150" r="10" fill="#fbf8e9"/><path fill="#ffb760" d="M275 69Q235 22 275 20Q315 22 275 69"/><circle cx="275" cy="37" r="6" fill="#214551"/></svg>' :
-'<img class="bg" loading="lazy" src="'+(p.thumb||p.src)+'" alt="">'+(p.id==="dream"?'<img class="weaver" loading="lazy" src="dream/assets/boss-weaver.png" alt="">':'');
-function selectGame(i){
- current=(i+games.length)%games.length;
- const p=games[current], scene=$("#scene");
- scene.className=p.id+" picture";
- scene.innerHTML=p.id==="kernel"?'<img class="bg" src="'+p.src+'" alt="">':images(p);
- $("#genre").textContent=p.genre; $("h1").textContent=p.title; $("#hook").textContent=p.hook; $("#start").href=p.url;
- [...$("#dots").children].forEach((b,n)=>b.setAttribute("aria-pressed",current===n));
+(() => {
+'use strict';
+const $ = q => document.querySelector(q);
+const root = document.documentElement, stage = $('.stage'), dialog = $('dialog');
+const still = () => root.classList.contains('still');
+const icons = {游戏:'game',应用:'app',实验:'exp',影像:'film'};
+const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const pressed = (el, state) => el.setAttribute('aria-pressed', String(state));
+const image = (p, thumb=false) => '<img class="art" alt="" src="'+
+  ((thumb && p.thumb) || p.src || 'media/'+p.id+'.svg')+'">'+
+  (p.id==='dream'?'<img class="figure" src="media/queen.webp" alt="">':'');
+const cover = (p, thumb) => '<span class="image">'+image(p, thumb)+'</span>';
+const motion = $('#motion');
+function updateMotion(){
+  motion.title=still()?'开启动效':'关闭动效';
+  motion.setAttribute('aria-label', motion.title);
 }
-games.forEach((p,i)=>{
- const b=document.createElement("button");
- b.setAttribute("aria-label","展示"+p.title);
- b.title=p.title; b.onclick=()=>selectGame(i);
- b.setAttribute("aria-pressed",i===0); $("#dots").append(b);
-});
-$("#prev").onclick=()=>selectGame(current-1);
-$("#next").onclick=()=>selectGame(current+1);
-let origin;
-$(".stage").addEventListener("touchstart",e=>origin=e.touches[0],{passive:true});
-$(".stage").addEventListener("touchend",e=>{
- if(!origin)return;
- const t=e.changedTouches[0],d=origin.clientX-t.clientX;
- if(Math.abs(d)>55&&Math.abs(d)>Math.abs(origin.clientY-t.clientY)*1.5)selectGame(current+Math.sign(d));
- origin=null;
-});
-function play(p){
- const v=document.createElement("video");
- v.controls=true;v.playsInline=true;v.src=p.video;
- $("#screen").replaceChildren(v);
- v.play().catch(()=>{});dlg.scrollTop=0;
-}
-let returnHash="";
-function show(p,auto=false){
- const hash="#work-"+p.id;
- if(!dlg.open)returnHash=location.hash.startsWith("#work-")?"":location.hash;
- if(location.hash!==hash)history.replaceState(null,"",hash);
- $("#kind").textContent=p.genre;
- $("#title").textContent=p.title;
- $("#screen").className=p.id+" picture";
- $("#screen").innerHTML=images(p);
- $("#notes").innerHTML="<p>"+p.note+"</p><p>"+p.extra+"</p>";
- const links=$("#links"); links.replaceChildren();
- if(p.url){
- const a=document.createElement("a");a.className="gold";a.href=p.url;a.target="_blank";a.rel="noopener";a.textContent=p.action||"立即试玩";links.append(a);
- }
- if(p.video){
- const b=document.createElement("button");b.textContent=p.movie||p.action;if(!p.url)b.className="gold";
- b.onclick=()=>play(p);links.append(b);
- }
- dlg.showModal(); dlg.scrollTop=0;
- if(auto)play(p);
-}
-$("#read").onclick=()=>show(games[current]);
-$(".close").onclick=()=>dlg.close();
-dlg.addEventListener("click",e=>{if(e.target===dlg&&(e.clientX<dlg.getBoundingClientRect().left||e.clientX>dlg.getBoundingClientRect().right||e.clientY<dlg.getBoundingClientRect().top||e.clientY>dlg.getBoundingClientRect().bottom))dlg.close()});
-dlg.onclose=()=>{
- $("#screen").replaceChildren();
- if(location.hash.startsWith("#work-"))history.replaceState(null,"",returnHash||location.pathname+location.search);
+updateMotion();
+motion.onclick=()=>{
+  root.classList.toggle('still');
+  try {localStorage.setItem('flf-cycle-motion',still()?'off':'on')}catch{}
+  if(still())document.getAnimations().forEach(a=>a.cancel());
+  updateMotion();
+  dustState();
 };
-function openLink(){
- const p=projects.find(item=>location.hash==="#work-"+item.id);
- if(p)show(p);
- else if(dlg.open)dlg.close();
+function arrive(el, x=0, y=18, delay=0, duration=520){
+  if(still()||!el.animate)return;
+  el.getAnimations().filter(a=>a.id==='arrive').forEach(a=>a.cancel());
+  el.animate([{opacity:0,translate:x+'px '+y+'px'},{opacity:1,translate:'0px 0px'}],
+    {id:'arrive',duration,delay,fill:'backwards',easing:'cubic-bezier(.2,.77,.24,1)'});
 }
-window.addEventListener("hashchange",openLink);
-projects.forEach(p=>{
- const el=document.createElement("section");
- el.dataset.type=p.type;
- el.innerHTML='<button class="card"><span class="picture '+p.id+'">'+images(p)+'</span><strong>'+p.title+'</strong><span class="desc">'+p.hook+'</span></button><div class="bottom"><button>项目详情</button>'+(p.url?'<a href="'+p.url+'" rel="noopener" target="_blank">'+(p.action||"立即试玩")+' ↗</a>':'<button>播放短片 ▷</button>')+'</div>';
- el.querySelector(".card").onclick=el.querySelector(".bottom button").onclick=()=>show(p);
- if(!p.url)el.querySelector(".bottom button:last-child").onclick=()=>show(p,true);
- $("#grid").append(el);
+
+// Featured games
+let current=0;
+stage.dataset.art="kernel";
+const games=projects.filter(p=>p.type==='游戏');
+const roman=['Kernel Breaker','Dream Restorer','Jinyi Tingci'];
+const strip=$('#strip');
+games.forEach((p,i)=>{
+  if(i)$('#scene').insertAdjacentHTML('beforeend','<div class="view '+p.id+'">'+image(p)+'</div>');
+  const b=document.createElement('button');
+  b.innerHTML=cover(p);
+  b.setAttribute('aria-label',p.title);
+  pressed(b,!i);
+  b.onclick=()=>select(i);
+  strip.append(b);
 });
-["全部","游戏","应用","实验","影像"].forEach((label,i)=>{
- const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",!i);
- b.onclick=()=>{
- for(const x of $("#filters").children)x.setAttribute("aria-pressed",x===b);
- for(const x of $("#grid").children)x.hidden=!!i&&x.dataset.type!==label;
- };$("#filters").append(b);
+function entrance(dir){
+  [...$('.copy').children].forEach((el,i)=>arrive(el,dir*23,dir?5:18,i*52,620));
+}
+function select(index){
+  const dir=Math.sign(index-current);
+  if(!dir)return;
+  current=(index+games.length)%games.length;
+  const p=games[current];
+  stage.dataset.focus=p.id;stage.dataset.art=p.id;
+  [...strip.children].forEach((b,i)=>{
+    pressed(b,i===current);
+    $('#scene').children[i].classList.toggle('active',i===current);
+  });
+  $('#genre').textContent=p.genre;
+  $('h1').textContent=p.title;
+  $('.roman span').textContent=roman[current];
+  $('#hook').textContent=p.hook;
+  $('#start').href=p.url;
+  $('#number').textContent=String(current+1).padStart(2,'0');
+  stage.style.setProperty('--amount',100*(current+1)/games.length+'%');
+  entrance(dir);
+}
+if ($('#storm').hidden) entrance(0);
+else {
+  const observer=new MutationObserver(()=>{
+    if($('#storm').classList.contains('leaving')){
+      observer.disconnect();
+      entrance(0);
+    }
+  });
+  observer.observe($('#storm'),{attributes:true,attributeFilter:['class']});
+}
+$('#read').onclick=()=>show(games[current],false,$('#read'));
+$('#prev').onclick=()=>select(current-1);
+$('#next').onclick=()=>select(current+1);
+document.addEventListener('keydown', e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||dialog.open||!$('#storm').hidden||stage.getBoundingClientRect().bottom<innerHeight*.35)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();select(current+(e.key==='ArrowLeft'?-1:1));
+  }
 });
-openLink();
+let origin;
+stage.addEventListener('touchstart', e=>{
+  origin=e.touches.length===1?e.touches[0]:null;
+},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(!origin)return;
+  const dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY;
+  if(Math.abs(dx)>Math.max(46,Math.abs(dy)*1.6))select(current-Math.sign(dx));
+  origin=null;
+},{passive:true});
+
+// Atmospheric motes run only while the feature is visible.
+const canvas=$('#dust'), ctx=canvas.getContext('2d');
+const motes=Array.from({length:84},()=>[Math.random(),Math.random(),Math.random(),Math.random()*6.28]);
+let frame,visible=false,w,h,wind=0,drift=0,last=-100;
+stage.onpointermove=e=>{wind=e.clientX/innerWidth-.5};
+stage.onpointerleave=()=>{wind=0};
+function fit(){
+  w=canvas.width=stage.clientWidth;
+  h=canvas.height=stage.clientHeight;
+}
+function float(t){
+  frame=requestAnimationFrame(float);
+  if(t-last<30)return;
+  last=t;
+  drift+=(wind-drift)*.048;
+  ctx.clearRect(0,0,w,h);
+  const colors=getComputedStyle(stage),bright=colors.getPropertyValue('--flare').trim(),light=colors.getPropertyValue('--sparkle').trim();
+  ctx.fillStyle=bright;
+  ctx.shadowColor=ctx.fillStyle;
+  ctx.shadowBlur=5;
+  for(const [u,v,z,a] of motes.slice(0,w<700?36:84)){
+    const x=w*u+Math.sin(t*.00056+a)*16+drift*z*56;
+    const y=h*(1-(v+t*.000036*(.35+z))%1);
+    ctx.globalAlpha=(.48+.35*Math.sin(a+t*.002))*Math.sin(Math.PI*y/h);
+    ctx.fillStyle=z>.55?bright:light;
+    ctx.beginPath();ctx.ellipse(x,y,.55+z*1.8,.45+z*.65,-.77,0,Math.PI*2);ctx.fill();
+  }
+}
+function dustState(){
+  cancelAnimationFrame(frame);
+  if(!ctx)return;
+  if(!still()&&visible&&!document.hidden&&!dialog.open&&!document.body.classList.contains('locked'))frame=requestAnimationFrame(float);
+  else ctx.clearRect(0,0,w,h);
+}
+fit();
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dustState()}).observe(stage);
+new MutationObserver(dustState).observe(document.body,{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',dustState);
+
+// Gallery
+const grid=$('#grid'), filters=$('#filters');
+const order=[1,2,3,0,4,5,6,7].map(i=>projects[i]);
+const action=p=>p.action||'立即试玩';
+const external=p=>'href="'+p.url+'" target="_blank" rel="noopener"';
+function tile(p){
+  const el=document.createElement('div');
+  el.className='tile';
+  el.dataset.type=p.type;
+  el.dataset.art=p.id;
+  const tag=p.url?'a':'button';
+  const label=action(p)+' · '+p.title;
+  el.innerHTML='<button class="card" aria-haspopup="dialog">'+cover(p,true)+
+    '<span class="tag">'+icon(icons[p.type])+p.genre+'</span><span class="tilecap"><strong>'+p.title+'</strong>'+icon('arrow')+
+    '</span></button><div class="meta"><p>'+p.hook+'</p><'+tag+' class="go" aria-label="'+label+'" title="'+label+'" '+
+    (p.url?external(p):'')+'>'+icon(p.type==='游戏'||p.video?'play':'ext')+'</'+tag+'></div>';
+  const card=el.querySelector('.card');
+  portfolioArt.decorate(card,p.id);
+  card.onclick=()=>show(p,false,card);
+  if(!p.url)el.querySelector('.go').onclick=()=>show(p,true);
+  card.onpointermove=e=>{
+    if(still()||e.pointerType!=='mouse')return;
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--x',e.clientX-r.left+'px');
+    card.style.setProperty('--y',e.clientY-r.top+'px');
+  };
+  return el;
+}
+const reveal=new IntersectionObserver(entries=>{
+  for(const item of entries)if(item.isIntersecting){
+    reveal.unobserve(item.target);arrive(item.target,0,26,Math.min(145,item.boundingClientRect.left/innerWidth*210),610);
+  }
+},{threshold:.06});
+const cards=order.map(tile);
+grid.append(...cards);
+grid.dataset.all='';
+[...cards,$('.profile')].forEach(el=>reveal.observe(el));
+function line(){
+  const b=filters.querySelector('[aria-pressed=true]');
+  const style=filters.firstElementChild.style;
+  style.width=b.offsetWidth+'px';
+  style.transform='translateX('+b.offsetLeft+'px)';
+}
+let active='全部';
+function filter(type,btn){
+  if(active===type)return;
+  active=type;
+  filters.querySelectorAll('button').forEach(b=>pressed(b,b===btn));
+  line();
+  const previous=cards.map(c=>c.hidden?null:c.getBoundingClientRect());
+  const shown=cards.filter(c=>type==='全部'||c.dataset.type===type);
+  grid.toggleAttribute('data-all',type==='全部');
+  grid.toggleAttribute('data-pair',shown.length===2);
+  cards.forEach(c=>{reveal.unobserve(c);c.hidden=!shown.includes(c)});
+  shown.forEach((c,i)=>{
+    const before=previous[cards.indexOf(c)], after=c.getBoundingClientRect();
+    arrive(c,before?(before.left-after.left)*.24:0,before?Math.min(62,Math.abs(before.top-after.top)*.23):21,i*35,420);
+  });
+  highlight();
+}
+['全部',...Object.keys(icons)].forEach((type,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML=(i?icon(icons[type]):'')+type;
+  pressed(b,i===0);
+  b.onclick=()=>filter(type,b);
+  filters.append(b);
+});
+const header=$('header'), nav=document.querySelectorAll('nav a');
+function highlight(){
+  header.classList.toggle('pinned',scrollY>25);
+  const about=$('#about').getBoundingClientRect().top<innerHeight*.45||scrollY+innerHeight>=root.scrollHeight-2;
+  const index=about?2:$('#works').getBoundingClientRect().top<innerHeight*.4?1:0;
+  nav.forEach((a,i)=>{
+    a.classList.toggle('current',i===index);
+    if(i===index)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+  });
+}
+addEventListener('resize',()=>{fit();line();highlight()});
+addEventListener('scroll',highlight,{passive:true});
+line();highlight();
+
+// Deep-linked project reader and inline video
+const reset=portfolioArt.reset;
+let previousHash='',closing=false;
+const screen=$('#screen'),links=$('#links'),inside=$('.inside');
+function stopVideo(){
+  const v=screen.querySelector('video');
+  if(v){v.pause();v.removeAttribute('src');v.load()}
+}
+function show(p, play=false, source=null){
+  if(closing)return;
+  if(!dialog.open)previousHash=location.hash.startsWith('#work-')?'':location.hash;
+  const target='#work-'+p.id;
+  if(location.hash!==target)history.replaceState(null,'',target);
+  const switching=dialog.open && dialog.dataset.art!==p.id;
+  reset();stopVideo();
+  dialog.dataset.art=p.id;
+  screen.innerHTML=cover(p);
+  portfolioArt.decorate(screen,p.id);
+  $('#kind').textContent=p.genre;
+  $('#title').textContent=p.title;
+  $('#notes').innerHTML='<p>'+p.note+'</p><p>'+p.extra+'</p>';
+  links.innerHTML=p.url?'<a class="primary" '+external(p)+'>'+icon(p.type==='游戏'?'play':'ext')+action(p)+'</a>':'';
+  if(p.video){
+    const b=document.createElement('button');
+    if(!p.url)b.className='primary';
+    b.innerHTML=icon('film')+(p.movie||p.action);
+    links.append(b);
+    b.onclick=()=>{
+      reset();if(screen.querySelector('video')){show(p);return}
+      screen.innerHTML='<video playsinline controls aria-label="'+p.title+'" poster="'+p.src+'" src="'+p.video+'"></video>';
+      b.innerHTML=icon('doc')+'返回封面';
+      inside.scrollTop=0;
+      const v=screen.firstElementChild;
+      v.play().catch(()=>{});
+      v.focus({preventScroll:true});
+    };
+    if(play)b.click();
+  }
+  const next=order[(order.indexOf(p)+1)%order.length];
+  $('#following').innerHTML='下一件作品<b>'+next.title+icon('arrow')+'</b>';
+  $('#following').onclick=()=>show(next);
+  const launch=!dialog.open;
+  if(launch){dialog.showModal();dustState()}
+  if(!play && (launch||switching))portfolioArt.open(p,source,cover(p,true),switching);
+  else if(!play)arrive(screen,0,12);
+  inside.scrollTop=0;
+  if(!play)$('.close').focus({preventScroll:true});
+}
+async function dismiss(){
+  if(closing||!dialog.open)return;
+  closing=true;reset();
+  stopVideo();
+  if(location.hash.startsWith('#work-'))history.replaceState(null,'',previousHash||location.pathname+location.search);
+  if(!still()&&dialog.animate){
+    dialog.classList.add('exiting');
+    await dialog.animate([{opacity:1},{opacity:0,translate:'0 12px'}],{duration:190}).finished.catch(()=>{});
+  }
+  dialog.close();delete dialog.dataset.art;dialog.classList.remove('exiting');screen.replaceChildren();
+  closing=false;dustState();
+}
+$('.close').onclick=dismiss;
+dialog.oncancel=e=>{e.preventDefault();dismiss()};
+dialog.onclick=e=>{if(e.target===dialog)dismiss()};
+function resolveLink(){
+  const p=projects.find(item=>location.hash==='#work-'+item.id);
+  if(p)show(p);else dismiss();
+}
+addEventListener('hashchange',resolveLink);
+resolveLink();
+
+const retry=$('#retry');
+const broken=img=>img.complete&&!img.naturalWidth;
+function checkImages(){retry.hidden=![...document.images].some(broken)}
+document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)retry.hidden=false},true);
+retry.onclick=()=>{
+  retry.hidden=true;
+  [...document.images].filter(broken).forEach(img=>{img.src=img.getAttribute('src')});
+};
+checkImages();
+})();

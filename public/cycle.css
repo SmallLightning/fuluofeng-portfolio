@@ -1,0 +1,78 @@
+:root{
+  --bg:#fffefa;--deep:#093e34;--accent:#00684f;--stream:#008566;
+  --mote:#58ccad;--mist:#cdeee1;--text:#476059;--shine:#fffefa;
+ --heading:linear-gradient(115deg,#07896e 0%,#009b7c 48%,#0ba183 85%,#099079);
+}
+.stage[data-focus] h1{background-image:var(--heading)}
+#tone-status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+::view-transition-old(root){animation:out .7s both}
+::view-transition-new(root){animation:reveal .72s cubic-bezier(.22,.68,.23,1) both}
+@keyframes reveal{from{clip-path:circle(0 at 86% 4%)}to{clip-path:circle(150vmax at 86% 4%)}}
+@keyframes out{to{opacity:1}}
+
+[data-tone=dawn]{
+ --bg:#fffbf4;--deep:#502719;--text:#715045;--accent:#ac371b;--gold:#c67b21;
+ --glint:#ffac39;--mote:#ef8352;--stream:#e87745;--mist:#ffe0b7;--shine:#fffefa;--hint:#98551b;
+ --heading:linear-gradient(113deg,#b3371c 9%,#d74d21 58%,#dc6725 100%);
+ --cta:linear-gradient(110deg,#ac3117,#d44819);--cream:#fff3e3;--air:#ffe6c8;
+}
+[data-tone=dusk]{
+ --bg:#fbf9ff;--deep:#3e2758;--text:#61536e;--accent:#7543b8;--gold:#a062aa;
+ --glint:#ffc181;--mote:#e098eb;--stream:#b591ea;--mist:#e9defd;--shine:white;--hint:#935078;
+ --heading:linear-gradient(116deg,#6844ad 4%,#8954cc 48%,#b75a9d 100%);
+ --cta:linear-gradient(110deg,#7041b6,#9451ba);--cream:#f2eaff;--air:#ffdfef;
+}
+[data-tone=night]{
+ color-scheme:dark;--bg:#141419;--deep:#f3f1fc;--text:#c7c6d3;--accent:#ccbafa;--gold:#bdb4f9;
+ --glint:#befaea;--mote:#e6ccff;--stream:#9c88e8;--mist:#30283e;--shine:#292333;--hint:#acdcd5;
+ --heading:linear-gradient(127deg,#fffcff 10%,#dac5ff 53%,#ade9e2 96%);
+ --cta:linear-gradient(110deg,#cbadff,#baeade);--cream:#1d1a25;--air:#3f3452;
+ --glass:#302d3ca6;
+}
+:root:not([data-tone=jade]){
+ --line:color-mix(in srgb,var(--deep) 15%,transparent);
+ --rim:color-mix(in srgb,var(--accent) 32%,transparent);
+ --diffuse:color-mix(in srgb,var(--accent) 13%,transparent);
+}
+:root:not([data-tone=jade]) :is(header,header.pinned){background:color-mix(in srgb,var(--bg) 93%,transparent);border-color:var(--line)}
+:root:not([data-tone=jade]) :is(.brand,.brand small,nav a.current,nav a:hover,.github:hover,footer a:hover,.caption,#kind,.contact,#following:hover,#replay:hover,#number,.genre,#skip,.meter,#filters button:is(:hover,[aria-pressed=true])){color:var(--accent)}
+:root:not([data-tone=jade]) :is(#motion,.transport button,.go,.close,#replay,#skip){background:var(--glass);border-color:var(--rim);color:var(--accent)}
+:root:not([data-tone=jade]) :is(.transport button,.go,.close):hover{background:var(--accent);color:var(--shine)}
+:root:not([data-tone=jade]) .stage[data-focus]{
+ --accent:inherit;
+ background:radial-gradient(ellipse at 27% 15%,var(--air),transparent 26%),linear-gradient(120deg,var(--cream),var(--bg) 30%,var(--mist) 74%,var(--air));
+}
+:root:not([data-tone=jade]) .view:after{background:radial-gradient(ellipse at left bottom,var(--bg) 3%,transparent 61%)}
+:root:not([data-tone=jade]) :is(#hook,.meta p,.profile p,#notes p,#filters button,.transport,footer,#following){color:var(--text);text-shadow:none}
+:root:not([data-tone=jade]) :is(.roman,.identity span,.meter b){color:var(--hint)}
+:root:not([data-tone=jade]) .actions>*{color:var(--accent);border-color:var(--rim);box-shadow:0 6px 18px var(--diffuse)}
+:root:not([data-tone=jade]) .actions .primary{background:var(--cta);color:var(--shine);border-color:transparent}
+:root:not([data-tone=jade]) :is(#filters i,.track i){background:linear-gradient(90deg,var(--accent),var(--glint))}
+:root:not([data-tone=jade]) .transport i{background:var(--rim)}
+:root:not([data-tone=jade]) :is(.transport i:before,#strip button[aria-pressed=true]:after){background:var(--gold)}
+:root:not([data-tone=jade]) #strip button{border-color:var(--bg)}
+:root:not([data-tone=jade]) #strip button:is(:hover,[aria-pressed=true]){box-shadow:0 0 0 2px var(--gold),0 6px 20px var(--diffuse)}
+:root:not([data-tone=jade]) #mist stop{stop-color:var(--stream)}
+:root:not([data-tone=jade]) #wire stop{stop-color:var(--gold)}
+:root:not([data-tone=jade]) #wire stop:nth-child(3){stop-color:var(--glint)}
+:root:not([data-tone=jade]) .currents{color:var(--gold)}
+:root:not([data-tone=jade]) #about{background:radial-gradient(ellipse at left bottom,var(--mist),transparent 56%),linear-gradient(125deg,var(--cream),var(--bg))}
+:root:not([data-tone=jade]) .crest div:before{border-color:var(--rim)}
+:root:not([data-tone=jade]) .crest div:after{background:radial-gradient(circle 5px at 50% 0%,var(--gold) 85%,transparent),radial-gradient(circle 5px at 50% 100%,var(--stream) 85%,transparent)}
+:root:not([data-tone=jade]) dialog{background:var(--bg);border-color:var(--rim)}
+:root:not([data-tone=jade]) dialog::backdrop{background:color-mix(in srgb,var(--shine) 6%,#0c070c69)}
+:root:not([data-tone=jade]) .inside{scrollbar-color:var(--stream) transparent}
+:root:not([data-tone=jade]) #storm{background:radial-gradient(ellipse 68% 68% at 50% 42%,var(--bg),var(--cream),var(--mist));color:var(--deep)}
+:root:not([data-tone=jade]) .track{background:var(--line)}
+[data-tone=night] #scene{filter:brightness(.83)}
+[data-tone=night] .thread{stroke:#c7fff2}
+[data-tone=night] .sky-trace{position:absolute;inset:0;z-index:-3;background:radial-gradient(1.4px 1.4px at 25px 29px,#dcc7ffbb,transparent) 0 0/129px 173px,radial-gradient(1px 1px at 15px 37px,#e0fefa,transparent) 0 0/83px 123px;mask-image:linear-gradient(125deg,black,transparent 56%)}
+@media(max-width:650px){
+ :root:not([data-tone=jade]) .stage[data-focus]{background:linear-gradient(var(--air),var(--cream) 58%,var(--bg))}
+ :root:not([data-tone=jade]) .view:after{background:none}
+}
+.rights{background:linear-gradient(120deg,var(--mist),transparent 42%) no-repeat 0 0/100% 460px,var(--bg)}
+.rights main{color:var(--text)}
+.rights main :is(h1,h2,a,a:first-child,a:first-child:hover){color:var(--accent)}
+.rights footer{border-color:var(--line)}
+

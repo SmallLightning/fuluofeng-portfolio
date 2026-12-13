@@ -2,46 +2,106 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09141b">
-<title>浮落风 · SmallLightning｜个人作品集</title>
-<meta name="description" content="浮落风（SmallLightning）的个人作品集。在线试玩《算子破界》《梦境修复师》《锦衣听辞》，体验水安智感和温大通知簿，观看水墨短片《一川烟雨》。">
-<link rel="icon" href="bolt.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="work.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffef9">
+<title>浮落风 · SmallLightning｜游戏、影像与交互作品</title>
+<meta name="description" content="浮落风的个人作品集。在线试玩算子破界、梦境修复师、锦衣听辞，浏览校园应用、交互实验与水墨短片。">
+<link rel="icon" href="tiny.svg"><link rel="preload" href="media/sky.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="jade.css"><link rel="stylesheet" href="cycle.css"><link rel="stylesheet" href="prism.css">
+<link rel="stylesheet" href="reader.css">
+<script src="cycle.js"></script>
+<script src="projects.js" defer></script><script src="art.js" defer></script><script src="work.js" defer></script>
 </head>
 <body id="top">
-<header class="wrap">
-<a class="brand" href="#top"><img src="bolt.svg" width="37" height="37" alt=""><span>浮落风<small>SmallLightning</small></span></a>
-<nav aria-label="主导航"><a href="#works">全部作品</a><a href="#about">关于我</a><a class="github" href="https://github.com/SmallLightning" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></nav>
-</header>
+<div id="storm" hidden role="dialog" aria-label="浮落风开场">
+<canvas aria-hidden="true"></canvas>
+<div class="identity"><img data-logo src="bolt.svg" alt=""><strong>浮落风</strong><span>SmallLightning</span></div>
+<div class="meter"><div><span id="loadstate" role="status">正在载入封面</span><b id="pct">0%</b></div><div class="track"><i></i></div></div>
+<button id="skip" type="button">跳过开场　»</button>
+</div>
+<script src="storm.js"></script>
+<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="spark" viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M14 0Q15 13 28 14 15 15 14 28 13 15 0 14 13 13 14 0"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12 13 19"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5H19V18"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4Q5 1.8 7 3L21 11Q23 12 21 13L7 21Q5 22.2 5 20Z"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M3 5Q8 3 12 6Q16 3 21 5V19Q16 17 12 20Q8 17 3 19ZM12 6V20"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19 19 5"/></symbol>
+<symbol id="game" viewBox="0 0 24 24"><path d="M8 5H16Q20 5 21 10L22 16Q22 21 18 18L15 15H9L6 18Q2 21 2 16L3 10Q4 5 8 5ZM8 9V13M6 11H10M15 12h.5M17 10h.5"/></symbol>
+<symbol id="app" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 14h7v7h-7zM3 14h7v7H3zM17.5 2v9M13 6.5h9"/></symbol>
+<symbol id="exp" viewBox="0 0 24 24"><path d="M8 3h8M10 3v7l-6 9q-1 2 1 2h14q2 0 1-2l-6-9V3M8 14h8"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+</svg>
+<header><div class="bar wrap">
+<a class="brand" href="#top"><img data-logo src="bolt.svg" alt=""><span>浮落风<small>SmallLightning</small></span></a>
+<nav aria-label="主导航"><a href="#top" class="current">精选</a><a href="#works">作品集</a><a href="#about">关于我</a></nav>
+<div class="utilities"><a class="github" href="https://github.com/SmallLightning" target="_blank" rel="noopener">GitHub <svg><use href="#ext"/></svg></a>
+<div class="settings">
+<button id="appearance" aria-expanded="false" aria-controls="options" aria-label="主题与配色">
+<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.6-3.2c-1-1.4-.5-3 1.6-3H18a3 3 0 0 0 3-3C21 6.6 17 3 12 3Z"/><path stroke-width="2.8" d="M7 13h.1M9 8.6h.1M14 7.6h.1M17.3 10.5h.1"/></svg>
+<span>主题</span><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></button>
+<section id="options" hidden aria-label="主题与配色">
+<div class="opt-top"><strong>网站主题</strong><button id="done" aria-label="关闭设置"><svg><use href="#close"/></svg></button></div>
+<div id="themes" role="group" aria-label="手动选择主题"></div>
+<button role="switch" id="automatic" aria-checked="false"><span>按当地时间自动切换网站主题</span><i></i></button>
+<p id="schedule">05:00 晨曦 · 09:00 翡翠 · 17:00 暮霞 · 20:00 星夜</p>
+<p id="notice-mode"></p>
+<button role="switch" id="unify" aria-checked="false"><span>作品特效和详情窗跟随网站配色</span><i></i></button>
+<p id="explain"></p>
+</section></div><span id="tone-status" role="status"></span>
+<button id="motion"  aria-label="关闭动效" title="关闭动效"><i></i><i></i><i></i><i></i><i></i></button></div>
+</div></header>
 <main>
-<section class="stage" aria-label="精选游戏">
-<div id="scene" class="kernel picture"><img class="bg" src="media/kernel.jpg" alt="" fetchpriority="high"></div>
-<div class="wrap hero">
-<div class="intro" aria-live="polite">
-<div class="category"><i></i><span id="genre">动作策略游戏</span></div>
+<section class="stage" data-focus="kernel" aria-label="精选游戏">
+<div class="sky-trace" aria-hidden="true"></div><div id="scene"><div class="view kernel active"><img class="art" src="media/sky.webp" alt="" fetchpriority="high"></div></div>
+<svg class="currents" viewBox="0 0 1600 760" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="mist"><stop stop-color="#b8eddb" stop-opacity=".1"/><stop offset=".46" stop-color="#62d2ac" stop-opacity=".55"/><stop offset=".73" stop-color="#e5fff1" stop-opacity=".02"/><stop offset="1" stop-color="#90e6bc" stop-opacity=".6"/></linearGradient>
+<linearGradient id="wire"><stop stop-color="#ba943f" stop-opacity="0"/><stop offset=".34" stop-color="#c09a46"/><stop offset=".63" stop-color="#fff6bc"/><stop offset=".92" stop-color="#c59942"/><stop offset="1" stop-color="#f7dc91"/></linearGradient>
+</defs>
+<g class="sway" stroke="none">
+<path fill="url(#mist)" d="M-60 528 C410 744 517 576 820 662 S1430 696 1680 392 C1430 755 1200 772 798 683 S183 748 -60 528"/>
+<path fill="url(#mist)" opacity=".62" d="M-75 459 Q24 706 644 662 T1680 486 Q1380 804 672 686 T-75 459"/>
+</g>
+<g stroke="url(#wire)" fill="none" stroke-width="1.15">
+<path d="M-80 513 C349 813 517 511 871 647 S1454 669 1680 351"/>
+<path d="M-60 590 C246 767 530 583 880 676 S1420 714 1690 370"/>
+<path d="M-22 185 C304 217 520 -27 772 128" opacity=".55"/>
+</g>
+<path class="thread" d="M-80 513 C349 813 517 511 871 647 S1454 669 1680 351" fill="none" stroke="white" stroke-width="3"/>
+<g stroke="none" fill="#d4a441"><use href="#spark" x="513" y="612" width="21" height="21"/><use href="#spark" x="544" y="598" width="10" height="10"/><use href="#spark" x="78" y="157" width="17" height="17"/><use href="#spark" x="604" y="92" width="14" height="14"/></g></svg><canvas id="dust" aria-hidden="true"></canvas>
+<div class="hero wrap">
+<div class="copy" aria-live="polite">
+<div class="genre"><svg><use href="#game"/></svg><span id="genre">动作策略游戏</span><i></i></div>
 <h1>算子破界</h1>
+<div class="roman"><span>Kernel Breaker</span><i></i><svg><use href="#spark"/></svg></div>
 <p id="hook">把算法装进战机。在前线突袭，回防时布塔，再升空追击突围的敌人。</p>
-<div class="actions"><a id="start" class="gold" href="kernel.html" target="_blank" rel="noopener"><span class="play"></span>立即试玩</a><button id="read">项目详情</button></div>
+<div class="actions"><a id="start" class="primary" href="kernel.html" target="_blank" rel="noopener"><svg><use href="#play"/></svg>立即试玩</a><button id="read"><svg><use href="#doc"/></svg>项目详情</button></div>
 </div>
-<div class="switch"><button id="prev" aria-label="上一款游戏">‹</button><div id="dots"></div><button id="next" aria-label="下一款游戏">›</button></div>
-</div>
+<div class="deck">
+<div class="transport"><button id="prev" aria-label="上一款游戏"><svg><use href="#arrow"/></svg></button><span id="number">01</span><i></i><span>03</span><button id="next" aria-label="下一款游戏"><svg><use href="#arrow"/></svg></button></div>
+<div id="strip" role="group" aria-label="切换精选作品"></div>
+</div></div></section>
+<section class="collection wrap" id="works">
+<div class="row"><h2>作品集<svg><use href="#spark"/></svg></h2>
+<div id="filters" role="group" aria-label="按类型筛选"><i></i></div></div>
+<button id="retry" hidden>部分图片加载失败，点击重试</button>
+<div class="wings" aria-hidden="true"></div><div id="grid"></div>
+<noscript><a href="dream/index.html">梦境修复师</a> · <a href="jinyi/index.html">锦衣听辞</a></noscript>
 </section>
-<section class="wrap collection" id="works" aria-labelledby="collection">
-<div class="row"><h2 id="collection">作品集</h2><div id="filters" role="group" aria-label="按类型筛选"></div></div>
-<div id="grid"></div>
-<noscript><p>开启 JavaScript 后可浏览全部项目。也可直接打开 <a href="dream/index.html">梦境修复师</a> 和 <a href="jinyi/index.html">锦衣听辞</a>。</p></noscript>
-</section>
-<section class="wrap about" id="about">
-<div><h2>关于我</h2><a href="https://github.com/SmallLightning" rel="noopener" target="_blank">GitHub @SmallLightning ↗</a></div>
-<div><h3>你好，我是浮落风。</h3>
-<p>我在 GitHub 上用 SmallLightning 这个名字。我在温州大学读人工智能。我做游戏，也做校园工具和交互实验。在《算子破界》里，我把算法变成能组合的招式。在温大通知簿里，我关心的是一条通知写了好几个日期，究竟哪天之前要报名。</p>
-<p>我也参与过 OceanBase 数据库大赛，在团队里负责技术统筹，协调三人分工，梳理向量检索、持久化与事务恢复之间的接口。</p>
-</div>
+<section id="about">
+<div class="wrap profile">
+<div class="crest"><div></div><img data-logo src="bolt.svg" alt="风驰闪电标志"><button id="replay"><svg><use href="#play"/></svg>播放开场</button></div>
+<div><span class="caption">关于我</span><h2>你好，我是浮落风。</h2>
+<p>我在温州大学读人工智能，在 GitHub 上叫 SmallLightning。我喜欢把抽象的想法做成可以亲手试一试的东西。</p>
+<p>做《算子破界》时，我把算法变成了能组合的招式。做温大通知簿时，我想解决一个小麻烦。一条通知里有好几个日期，到底哪天之前要报名？</p>
+<p>我也参与过 OceanBase 数据库大赛，负责团队的技术统筹，协调三人分工，梳理向量检索、持久化与事务恢复之间的接口。</p>
+<a class="contact" href="https://github.com/SmallLightning" target="_blank" rel="noopener">GitHub @SmallLightning <svg><use href="#ext"/></svg></a></div></div>
 </section>
 </main>
 <footer class="wrap"><span>© 2026 浮落风 · SmallLightning</span><a href="rights.html">版权与使用许可</a><a href="#top">回到顶部 ↑</a></footer>
-<dialog aria-labelledby="title"><button class="close" aria-label="关闭">×</button>
-<div id="screen"></div><article><div id="kind"></div><h2 id="title"></h2><div id="notes"></div><div class="actions" id="links"></div></article></dialog>
+<dialog aria-labelledby="title"><div class="curtain" hidden><div class="half"></div><div class="half"></div>
+<svg class="edge" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M61 -1 L43 45 L56 42 L34 101" fill="none" stroke="#fff9d2" stroke-width=".57" pathLength="1"/></svg></div>
+<div class="shards"></div><div class="inside"><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
+<div id="screen"></div><article><div class="motif" aria-hidden="true"></div><div id="kind"></div><h2 id="title"></h2><div id="links" class="actions"></div><div id="notes"></div><button id="following"></button></article></div></dialog>
 </body></html>

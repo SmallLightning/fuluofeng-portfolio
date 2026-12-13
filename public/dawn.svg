@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 120" fill="none">
+<title>浮落风 · 风驰</title>
+<defs>
+<linearGradient id="sun" x1="30" y1="10" x2="75" y2="106" gradientUnits="userSpaceOnUse"><stop stop-color="#fffbee"/><stop offset=".27" stop-color="#fff2ac"/><stop offset=".57" stop-color="#c7421b"/><stop offset=".76" stop-color="#f8ad30"/><stop offset="1" stop-color="#fff8d4"/></linearGradient>
+<linearGradient id="wind" x1="22" y1="18" x2="113" y2="79" gradientUnits="userSpaceOnUse"><stop stop-color="#f5ffff"/><stop offset=".42" stop-color="#f8ad30"/><stop offset="1" stop-color="#c7421b"/></linearGradient>
+</defs>
+<path fill="url(#sun)" d="M110 4C98 18 82 38 65 51L98 46Q66 84 20 116L54 68 23 74 44 50Q49 44 39 41C24 36 13 29 5 15 31 32 67 29 110 4Z"/>
+<path fill="#fff6c9" d="M5 15C37 34 71 25 110 4 79 26 64 30 46 32 30 33 17 26 5 15Z"/>
+<path fill="#f8ad30" d="M23 74Q40 58 56 54L110 4 65 51 98 46 55 61Z"/>
+<path fill="#c7421b" d="M23 74L55 61 98 46 61 65 20 116 54 68Z"/>
+<path fill="#fff1b0" d="M20 116 98 46Q66 84 20 116Z"/>
+<path fill="url(#wind)" d="M38 48C26 44 16 41 7 33C4 46 20 49 25 55Q19 55 12 51Q16 61 22 66C42 52 20 51 15 43Q25 48 38 48ZM119 26Q98 60 59 95Q81 90 96 77L78 84Q112 57 119 26ZM78 95Q105 79 121 55Q112 84 78 95Z"/>
+<path fill="#c7421b" d="M46 2Q47 15 60 16 47 18 46 29 44 18 32 16 44 15 46 2Z"/>
+</svg>

@@ -1,0 +1,47 @@
+/* Project reader */
+:root[data-tone] dialog[open]{
+ --panel:color-mix(in srgb,var(--paint) 6%,#fff);
+ --body-ink:color-mix(in srgb,var(--pigment) 26%,#33313c);
+ --hot:linear-gradient(114deg,var(--pigment),color-mix(in srgb,var(--pigment) 83%,#151326));
+ --on-hot:white;
+ --rim-art:color-mix(in srgb,var(--paint) 38%,transparent);
+ color:var(--paint);border-color:var(--rim-art);
+ background:radial-gradient(ellipse at 98% 63%,color-mix(in srgb,var(--flare) 21%,transparent),transparent 55%),var(--panel);
+ box-shadow:0 28px 100px #0a091c5e,0 0 0 5px color-mix(in srgb,var(--flare) 13%,transparent)
+}
+:root[data-tone=night] dialog[open]{--panel:color-mix(in srgb,var(--paint) 9%,#121116);--body-ink:#e1dfec;--hot:linear-gradient(120deg,var(--flare),color-mix(in srgb,var(--sparkle) 44%,var(--flare)));--on-hot:#24202a}
+:root[data-tone][data-unify] dialog[open]{--panel:var(--bg);--body-ink:var(--text);--hot:var(--cta);--on-hot:var(--shine)}
+:root[data-tone] dialog[open]::backdrop{background:color-mix(in srgb,var(--paint) 28%,#0d0b1d5e);backdrop-filter:blur(16px) saturate(115%)}
+:root[data-tone] dialog[open] .inside{scrollbar-color:var(--rim-art) transparent}
+:root[data-tone] dialog[open] :is(#kind,#following,#title,#links>*,.close){color:var(--paint)}
+:root[data-tone] dialog[open] #notes p{color:var(--body-ink)}
+:root[data-tone] dialog[open] :is(#links>*,.close){background:var(--panel);border:1px solid var(--rim-art);box-shadow:0 3px 15px color-mix(in srgb,var(--paint) 12%,transparent)}
+:root[data-tone] dialog[open] #links .primary,:root[data-tone] dialog[open] .close:hover{background:var(--hot);color:var(--on-hot);border-color:transparent}
+:root[data-tone] dialog[open] :focus-visible{outline-color:var(--paint)}
+:root[data-tone] dialog[open] #following{border-color:var(--rim-art)}
+#title{font-weight:750}
+#kind{font-size:13px;font-weight:600}
+article{position:relative}
+article:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--flare),var(--sparkle),var(--flare));background-size:200%;animation:shimmer 5s linear infinite}
+@keyframes shimmer{to{background-position:200%}}
+.motif{position:absolute;right:6%;top:24px;opacity:.25;pointer-events:none}
+.motif svg{width:58px;height:58px;stroke-width:1.1;transform:rotate(10deg)}
+.opening #screen .ambience{visibility:hidden}
+#screen .ambience{transition:opacity .35s}
+.fragment,.strike,.travel{display:block;position:absolute;inset:0;overflow:hidden}
+.shards{color:var(--flare);--glint:var(--sparkle)}
+.edge{stroke:currentColor;filter:drop-shadow(0 0 6px currentColor) drop-shadow(0 0 18px var(--sparkle))}
+.burst,.ripple,.lantern,.crane,.jet{position:absolute;left:50%;top:44%;pointer-events:none}
+.burst:nth-child(2n),.jet:nth-child(3n){color:var(--sparkle)}
+.shards :is(.crane,.burst,.lantern) svg{width:var(--s);height:var(--s);filter:drop-shadow(0 0 5px currentColor)}
+.ripple{width:100%;aspect-ratio:1;translate:-50% -50%;border:3px solid var(--flare);border-radius:50%;box-shadow:inset 0 0 25px var(--sparkle),0 0 16px var(--sparkle)}
+.scroll-rod{position:absolute;width:10px;height:100%;background:linear-gradient(90deg,var(--sparkle),#fff6d5,var(--flare));box-shadow:0 0 12px var(--flare)}
+.crane{left:0;color:var(--paint)}
+.crane svg{filter:none!important}
+.jet{height:2px;background:linear-gradient(90deg,transparent,currentColor);transform-origin:left;box-shadow:0 0 7px currentColor}
+.sheet{position:absolute;inset:21% 8%;border:1px solid var(--rim-art);box-shadow:0 8px 30px #0f1b4333;background:linear-gradient(155deg,var(--panel),color-mix(in srgb,var(--flare) 38%,var(--panel)));border-radius:17px;display:grid;align-content:center;justify-items:center;gap:5%;color:var(--paint);transform-origin:50% 15%}
+.sheet svg{width:20%;height:auto}
+.sheet b{height:5px;background:currentColor;width:70%;border-radius:10px;opacity:.32}
+.sheet b:last-child{width:36%}
+@media(max-width:650px){.motif svg{width:38px;height:38px}.motif{top:17px}#title{font-size:clamp(23px,6.8vw,31px)}}
+

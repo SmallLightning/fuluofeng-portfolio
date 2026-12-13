@@ -10,11 +10,15 @@ Personal viewing and play permitted. No additional rights for redistribution, ad
 
 ## 本地预览
 
+在右上角「主题」选择晨曦、翡翠、暮霞、星夜，或按访客设备时间自动切换。自动切换分界为 05:00、09:00、17:00 和 20:00。关闭自动切换恢复默认翡翠，直接选色会固定为所选主题。作品默认使用各自的颜色，开启「作品特效和详情窗跟随网站配色」后使用网站主题色。访客的设置保存在当前浏览器中。
+
+主题切换见 public/cycle.js，项目动效见 public/art.js，外观样式见 public/prism.css 与 public/reader.css。
+
 用浏览器打开 `public/index.html`。也可在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1 --directory public` 后访问 http://127.0.0.1:8080/ 。
 
 ## 作品
 
-- 《算子破界》V21 试玩，附 V20 录像
+- 《算子破界》V31 试玩，附 V30 录像
 - 《梦境修复师》V102 试玩与录像
 - 《锦衣听辞》团队作品，三卷探案
 - 《一川烟雨》水墨短片，配乐《泛舟》
@@ -22,7 +26,7 @@ Personal viewing and play permitted. No additional rights for redistribution, ad
 
 ## 维护与部署
 
-在 `public/work.js` 维护作品信息。主页和介绍在 `public/index.html`，样式在 `public/style.css`。
+在 public/projects.js 维护作品信息。public/work.js 负责交互，public/storm.js 负责开场。标志原稿为 public/bolt.svg，标签页使用简化版 public/tiny.svg。主页和介绍在 `public/index.html`，样式在 `public/style.css`。
 
 计划域名为 `fuluofeng.me`。阿里云 ESA Pages 可导入本仓库的 `main` 分支。使用 Node.js 22 执行 npm run build，无需安装依赖。构建脚本检查网页入口并将 public 复制至 dist，构建时会重建 dist。ESA 配置文件 esa.jsonc 指定 ./dist 为静态目录。域名和证书单独配置。
 

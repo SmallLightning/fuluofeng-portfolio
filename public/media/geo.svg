@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 510" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="sea"><stop stop-color="#21677a"/><stop offset="1" stop-color="#082538"/></radialGradient>
+<linearGradient id="pin" x2=".61" y2="1"><stop stop-color="#ffffde"/><stop offset=".53" stop-color="#ffe098"/><stop offset="1" stop-color="#ef842e"/></linearGradient>
+<pattern id="blocks" width="190" height="124" patternUnits="userSpaceOnUse" patternTransform="rotate(28) skewX(-22)"><path fill="#45a6a6" opacity=".32" stroke="#7dd2c7" stroke-width="1.5" d="M6 5h116v56H6zM6 70h45v47H6zM60 70h62v47H60zM131 5h53v112h-53z"/></pattern>
+<filter id="halo"><feGaussianBlur stdDeviation="8"/></filter>
+<path id="route" d="m147 329 131-110 102 50 83-72 66 35"/>
+</defs>
+<path fill="url(#sea)" d="M0 0H800V510H0z"/>
+<path fill="url(#blocks)" d="M0 0H800V510H0z"/>
+<g transform="translate(0 46)"><path d="M-30 102C171 135 189 58 320 66S534 147 660 62L825-38M460 548C539 380 669 354 860 328" stroke="#072138" stroke-width="80" fill="none"/>
+<g transform="translate(529 232) scale(1 .52)" fill="none" stroke="#99ffea">
+<circle r="74"/><circle r="103" opacity=".6"/><circle r="132" opacity=".45"/><circle r="160" opacity=".3"/>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#ffda76">
+<use href="#route" stroke-width="23" filter="url(#halo)"/><use href="#route" stroke-width="7"/>
+<circle cx="147" cy="329" r="15" fill="#14b9b7" stroke="white" stroke-width="6"/>
+</g>
+<path fill="url(#pin)" fill-rule="evenodd" d="M529 232C513 207 462 160 462 121A67 67 0 1 1 596 121C596 160 546 208 529 232M501 121a28 28 0 1 0 56 0 28 28 0 1 0-56 0"/>
+</g></svg>

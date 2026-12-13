@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="sky" cx=".71" cy=".45" r=".68"><stop stop-color="#df7238"/><stop offset=".18" stop-color="#783448"/><stop offset=".47" stop-color="#282042"/><stop offset="1" stop-color="#071527"/></radialGradient>
+<radialGradient id="planet" cx=".23" cy=".72" r=".78"><stop stop-color="#020c18"/><stop offset=".76" stop-color="#0f2846"/><stop offset=".94" stop-color="#216197"/><stop offset=".982" stop-color="#91d8ff"/><stop offset="1" stop-color="#fffbdd"/></radialGradient>
+<radialGradient id="sun"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ffedbd"/><stop offset=".24" stop-color="#ffbc54"/><stop offset=".32" stop-color="#ff9359" stop-opacity=".6"/><stop offset="1" stop-color="#ff5050" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam"><stop stop-color="#84c5ff" stop-opacity="0"/><stop offset="1" stop-color="#e0ffff"/></linearGradient>
+<pattern width="145" height="103" id="stars" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+<path d="M6 9h2m32 11h1m34 77h1m29-52h1m-39 23h2m47 26h1M12 33h1m13 24h1" stroke="#fff4ed" stroke-width="1.7" stroke-linecap="round" opacity=".65"/>
+</pattern>
+<filter id="halo"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V500H0z"/>
+<path fill="url(#stars)" d="M0 0H800V500H0z"/>
+<g fill="none" stroke="#ffc581" stroke-opacity=".46" transform="rotate(-13 570 218)">
+<ellipse cx="570" cy="218" rx="290" ry="78"/><ellipse cx="570" cy="218" rx="363" ry="101" stroke-dasharray="8 10"/>
+</g>
+<circle cx="570" cy="218" r="168" fill="url(#sun)"/>
+<ellipse cx="568" cy="218" rx="210" ry="1.6" fill="#ffecae" opacity=".62"/>
+<circle cx="570" cy="218" r="32" fill="#fff8d1"/>
+<circle cx="149" cy="459" r="266" fill="#79bfff" filter="url(#halo)"/>
+<circle cx="149" cy="459" r="266" fill="url(#planet)"/>
+<circle cx="677" cy="187" r="21" fill="url(#planet)" transform="rotate(172 677 187)"/>
+<g transform="translate(437 251) rotate(-15)">
+<path d="M-309 2 0-7V6Z" fill="url(#beam)" filter="url(#halo)"/>
+<path d="M-280 2 0-3V2Z" fill="url(#beam)"/>
+<path d="M-23-25 54 0-26 21-6 0Z" fill="#f4e7cf"/><path d="M54 0-26 21-6 0Z" fill="#4995bb"/><path d="M-6 0-15-10 54 0Z" fill="#24345f"/>
+</g></svg>
