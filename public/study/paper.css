@@ -109,3 +109,24 @@ button:active:not(:disabled){transform:scale(.98)}
 @media(max-width:480px){.top .brand{font-size:0;gap:0}.top .brand img{width:29px}#reading{padding:5px}.controls{gap:4px}.reward{padding:16px 13px;gap:12px}.reward strong{font-size:17px}}
 @media(max-width:359px){.top .brand{display:none}.controls{width:100%}}
 [data-tone=night]{background:var(--bg)}
+
+
+.rail{height:6px;margin:14px 0 20px}
+.track progress{margin:0}
+.rail:has(.earned) ~ article>section{scroll-margin-top:calc(92px + env(safe-area-inset-top))}
+.track.earned{display:flex;flex-direction:column;overflow-x:clip;position:fixed;inset:calc(12px + env(safe-area-inset-top)) 0 auto;z-index:50;width:min(440px,93vw);margin:auto;padding:0 0 4px;background:var(--paper);color:var(--accent);border-radius:14px;box-shadow:0 6px 26px #10092029,0 0 0 1px var(--line);pointer-events:none}
+.earned strong{order:-1;display:block;text-align:center;font-size:14px;line-height:40px}
+.earned progress{width:86%;margin:0 auto;height:7px}
+.comet,.burst{position:absolute;top:43px;left:7%;width:86%;height:0;color:var(--accent)}
+.comet{font-size:23px;line-height:0;text-indent:-.5em;filter:drop-shadow(0 0 5px currentColor);padding-left:0;opacity:0}
+.burst i{position:absolute;left:var(--at);font-style:normal;font-size:13px;line-height:0;opacity:0;text-shadow:0 0 6px var(--paper)}
+.burst i:nth-child(odd){color:var(--gold);font-size:17px}
+@keyframes collect{0%{transform:translateY(-110%);opacity:0}13%,83%{transform:none;opacity:1}100%{transform:translateY(-12px);opacity:0}}
+@keyframes glide{0%{transform:translateX(100%);opacity:0}20%{opacity:1}85%{transform:translateX(var(--at));opacity:1}100%{transform:translateX(var(--at));opacity:0}}
+@keyframes scatter{0%{opacity:0;transform:translateX(-50%) scale(.3)}35%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x) - 50%),var(--y)) rotate(90deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .track.earned{animation:collect 2.4s both}
+ .comet{animation:glide .74s .26s cubic-bezier(.24,.61,.42,1) both}
+ .burst i{animation:scatter .87s .82s both}
+ .burst i:nth-child(odd){animation-delay:.96s}
+}

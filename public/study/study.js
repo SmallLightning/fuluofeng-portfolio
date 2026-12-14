@@ -57,10 +57,27 @@ function overview(){
  list.onclick=e=>{let b=e.target.closest('button');if(b)draw(+b.dataset.i)}
  input.oninput=sel.onchange=fill;fill()
 }
+function rewardProgress(){
+ const done=s.a.filter(Boolean).length,total=s.ids.length
+ if(done%5 && done!==total)return
+ const bar=app.querySelector('.track')
+ const label=done===total?'本轮完成，辛苦啦！':(s.round>1?'已复习 ':'已完成 ')+done+' 题 · '+['稳稳前进！','继续保持！','又前进了五题！','眼睛也歇一会吧'][done/5%4]
+ bar.style.setProperty('--at',100*done/total+'%')
+ const sparks=Array.from({length:12},(_,i)=>{
+  const angle=i*Math.PI/6,r=i%2?22:32
+  return '<i style="--x:'+Math.round(r*Math.cos(angle))+'px;--y:'+Math.round(r*Math.sin(angle))+'px">✦</i>'
+ }).join('')
+ bar.insertAdjacentHTML('beforeend','<strong role="status">✦ '+label+'</strong><div class="comet" aria-hidden="true">✦</div><div class="burst" aria-hidden="true">'+sparks+'</div>')
+ bar.classList.add('earned')
+ setTimeout(()=>{
+  bar.classList.remove('earned')
+  bar.querySelectorAll('strong,.comet,.burst').forEach(el=>el.remove())
+ },2400)
+}
 function draw(at){
  let t=s.ids.length,done=s.a.filter(Boolean).length,w=wrong(),k=at??s.pos??pending()
  s.pos=k;s.drafts??={};pick=s.a[k]||s.drafts[k]||'';saveState()
- app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题重做 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><progress value="'+done+'" max="'+t+'"></progress><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
+ app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题重做 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><div class="rail"><div class="track"><progress aria-label="本轮进度" value="'+done+'" max="'+t+'"></progress></div></div><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
  scrollTo(0,0)
  app.querySelector('#prev').onclick=()=>draw(k-1)
  app.querySelector('#all').onclick=overview
@@ -95,6 +112,7 @@ function celebrate(q,answer){
   (hits&&!extras?'方向对了，还差 '+misses+' 项':hits&&!misses?'正确项都找到了，多选了 '+extras+' 项':hits?'已经选对了 '+hits+' 项':'别急，这题可以再练')
  const tip=ok?'这题记下了，继续保持。':(q.title.match(/不正确|不属于|不包括|错误|不是/)?'留意题干中的否定词，再看选项。':hits?'对照下面的解析，看看哪一项容易混淆。':'先看题眼，稍后在错题轮再试一次。')
  const icon=ok?'<circle cx="24" cy="24" r="19"/><path d="M14 24l7 7 14-15"/>':'<path d="M24 40V26C24 15 12 14 6 14Q8 29 24 27M24 23C24 11 35 7 42 7Q42 23 24 23M13 41Q24 35 35 41"/>'
+ rewardProgress()
  const section=app.querySelector('article>section')
  const stars=Array.from({length:ok?9:4},(_,i)=>'<i style="--x:'+Math.round(Math.cos(i*2.4)*44)+'px;--y:'+Math.round(Math.sin(i*2.4)*32)+'px;--delay:'+i*36+'ms">✦</i>').join('')
  section.insertAdjacentHTML('afterbegin','<div role="status" class="reward '+(ok?'win':'grow')+'"><div class="emblem"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>'+stars+'</div><div><strong>'+label+'</strong><div>'+tip+'</div></div></div>')
