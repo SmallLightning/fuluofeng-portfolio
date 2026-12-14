@@ -41,7 +41,9 @@ button{transition:transform .2s,background-color .25s,box-shadow .2s}
 button:active:not(:disabled){transform:scale(.98)}
 @media(hover:hover){.subject:hover{transform:translateY(-4px);box-shadow:0 16px 35px #2221}.opt:hover:not(:disabled){transform:translateX(3px)}}
 @keyframes turn{from{opacity:.1;transform:translateY(9px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:no-preference){.room,.welcome,article,.hint{animation:turn .28s ease-out}}
+/* Question cards already have a transition. A generic article animation would
+   restart when the temporary turn or chapter styles are removed. */
+@media(prefers-reduced-motion:no-preference){.room,.welcome,article:has(.tools),.hint{animation:turn .28s ease-out}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:650px){.courses{grid-template-columns:1fr;gap:14px}.land{height:100px;padding:14px 20px}.land strong{font-size:32px}.subjectbody{padding:14px 18px}.subjectbody>div:first-child{min-height:0;font-size:14px}.subject progress{margin:12px 0}.profile{padding:0 0 12px}#rename{bottom:20px}#theme,.top button{font-size:12px;padding:6px}#panel,.controls{gap:5px}#sync{font-size:11px;padding:1px}.top{gap:5px}.type{display:block;width:fit-content;font-size:15px}.question h2{margin-top:6px}.brand{font-size:15px}article button.opt{padding:11px;gap:8px}}
 .brand,.top #sync{color:var(--accent)}
@@ -277,8 +279,10 @@ footer:has(.grow){background:color-mix(in srgb,var(--gold) 9%,var(--paper))}
 @keyframes seal{0%{transform:scale(.74) rotate(-12deg)}55%{transform:scale(1.16) rotate(4deg)}100%{transform:none}}
 @keyframes inscribe{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes surface{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-@keyframes curlIn{from{opacity:0;transform:translateX(calc(var(--dir) * 50px))}to{opacity:1;transform:none}}
-@keyframes curlOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(calc(var(--dir) * -38px))}}
+/* Move both opaque sheets together so there is no empty frame between them. */
+@keyframes sheetLeft{to{transform:translateX(calc(-100% - 14px))}}
+@keyframes sheetRight{from{transform:translateX(calc(100% + 14px))}}
+@keyframes replacePage{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
  .opt.on .letter,.submitted .opt:is(.yes,.no) .letter{animation:seal .64s var(--ease)}
  html:not(.still) .submitted .opt:is(.yes,.no):after,html:not(.still) .opt.on:after{content:"";opacity:0;pointer-events:none;position:absolute;inset:0;border-radius:inherit;background:currentColor;z-index:-1;animation:inkWave .88s cubic-bezier(.2,.6,.32,1) both}
@@ -291,16 +295,19 @@ footer:has(.grow){background:color-mix(in srgb,var(--gold) 9%,var(--paper))}
  .submitted footer .main{animation:surface .54s .28s var(--ease) both}
  .submitted section>:not(.reward){animation:surface .72s calc(.4s + var(--step,6)*75ms) var(--ease) both}
  .patterns[open] p{animation:surface .42s var(--ease) both}
- [data-turn]{--dir:1}
- [data-turn=back]{--dir:-1}
- [data-turn] .question{animation:none}
- [data-turn] .question .opt{animation:surface .42s calc(70ms + var(--order)*45ms) var(--ease) backwards}
  .turnCard .question{view-transition-name:sheet}
- .turnCard::view-transition-group(sheet){animation:none}
+ .turnCard::view-transition-group(sheet){animation:none;clip-path:inset(-100vmax -12px)}
  .turnCard::view-transition-old(root){animation:none;opacity:0}
  .turnCard::view-transition-new(root){animation:none}
- [data-turn]:not(.turnCard)::view-transition-old(root),.turnCard::view-transition-old(sheet){animation:curlOut .22s ease-in both;mix-blend-mode:normal;object-position:top}
- [data-turn]:not(.turnCard)::view-transition-new(root),.turnCard::view-transition-new(sheet){animation:curlIn .5s .16s cubic-bezier(.18,.8,.24,1) both;mix-blend-mode:normal;object-position:top}
+ .turnCard::view-transition-old(sheet),.turnCard::view-transition-new(sheet){
+  animation:sheetLeft .46s cubic-bezier(.36,.04,.24,1) both;mix-blend-mode:normal;object-position:top
+ }
+ .turnCard::view-transition-new(sheet){animation-name:sheetRight}
+ [data-turn=back]::view-transition-old(sheet){animation-name:sheetRight;animation-direction:reverse}
+ [data-turn=back]::view-transition-new(sheet){animation-name:sheetLeft;animation-direction:reverse}
+ /* From a scrolled explanation, keep the old viewport behind the new one. */
+ [data-turn]:not(.turnCard)::view-transition-old(root){animation:none;mix-blend-mode:normal}
+ [data-turn]:not(.turnCard)::view-transition-new(root){animation:replacePage .32s ease-in-out both;mix-blend-mode:normal}
 }
 .still *:before,.still *:after{animation:none!important;transition:none!important}
 
@@ -519,7 +526,6 @@ body .top{background:transparent}
  .chapter::view-transition-old(chapter),.chapter::view-transition-new(chapter){mix-blend-mode:normal;object-position:top left}
  .chapter::view-transition-old(chapter){animation:foldCover .67s var(--ease) both}
  .chapter::view-transition-new(chapter){animation:openPage .51s .16s var(--ease) both}
- .chapter.passage main>article{animation:none}
  main>article.openingPage{animation:openPage .68s var(--ease) backwards}
  .chapter .question .type{animation-delay:.27s}
  .chapter .question:not(.submitted) .opt{animation:surface .32s calc(.22s + var(--order)*45ms) var(--ease) backwards}

@@ -137,8 +137,8 @@ function turnPage(at,direction=1){
   transition.finished.finally(()=>{delete root.dataset.turn;root.classList.remove('turnCard')})
  }else{
   draw(at)
-  app.animate([{opacity:0,transform:'translateX('+direction*28+'px)'},{opacity:1,transform:'none'}],
-   {duration:480,easing:'cubic-bezier(.16,.76,.2,1)'})
+  app.querySelector('article')?.animate?.([{transform:'translateX('+direction*12+'px)'},{transform:'none'}],
+   {duration:320,easing:'cubic-bezier(.16,.76,.2,1)'})
  }
 }
 function optionMarkup(text,i){
