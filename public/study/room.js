@@ -1,14 +1,31 @@
 const subjects={mg:['毛概',511,'毛泽东思想和中国特色社会主义理论体系概论'],xg:['习概',532,'习近平新时代中国特色社会主义思想概论']}
 let info,course='',hint,opening=false
 const session=new Map()
-function theme(t){
- document.documentElement.dataset.theme=t
- $('theme').value=t
- document.querySelector('.brand img').src='/'+({sand:'dawn',jade:'bolt',purple:'dusk',night:'night'})[t]+'.svg'
- try{localStorage.setItem('study-theme',t)}catch{}
+const pref='flf-appearance-v2'
+function readPrefs(){
+ try{return JSON.parse(localStorage.getItem(pref))||{}}catch{return {}}
 }
-$('theme').onchange=e=>theme(e.target.value)
-try{theme(localStorage.getItem('study-theme')||'sand')}catch{}
+function theme(){
+ const data=readPrefs(),hour=new Date().getHours()
+ const manual=['jade','dawn','dusk','night'].includes(data.manual)?data.manual:'jade'
+ const t=data.follow?(hour<5||hour>=20?'night':hour<9?'dawn':hour<17?'jade':'dusk'):manual
+ const root=document.documentElement
+ root.dataset.tone=t
+ try{root.classList.toggle('still',localStorage.getItem('flf-cycle-motion')==='off')}catch{}
+ $('theme').value=data.follow?'auto':t
+ const logo=t==='jade'?'bolt':t
+ document.querySelector('.brand img').src='/'+logo+'.svg'
+ document.querySelector('link[rel=icon]').href='/'+(t==='jade'?'tiny':t+'-tiny')+'.svg'
+}
+$('theme').onchange=e=>{
+ const v=e.target.value
+ try{localStorage.setItem(pref,JSON.stringify({...readPrefs(),follow:v==='auto',manual:v==='auto'?'jade':v}))}catch{}
+ if(document.startViewTransition&&!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(theme).ready.catch(()=>{})
+ else theme()
+}
+theme()
+setInterval(theme,60000)
+window.addEventListener('storage',theme)
 gate.onsubmit=async e=>{
  e.preventDefault()
  const tip=$('tip'),button=gate.querySelector('button')

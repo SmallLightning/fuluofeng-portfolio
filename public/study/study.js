@@ -68,7 +68,7 @@ function draw(at){
  if(k<t)app.querySelector('#jump').onclick=()=>draw(pending(k+1))
  if(k===t&&done===t){app.insertAdjacentHTML('beforeend','<article><h2>正确率 '+Math.round(100*(t-w.length)/t)+'%　·　错题 '+w.length+'</h2>'+(w.length?'<button class=main onclick="redo(false)">重做这 '+w.length+' 道错题</button> ':'全部答对了！ ')+'<button onclick="redo(true)">重新随机练习</button>'+w.map(i=>'<details><summary>'+esc(Q[i].title)+'</summary>'+explain(Q[i],s.a[s.ids.indexOf(i)])+'</details>').join('')+'</article>');return}
 let q=Q[s.ids[k]],m=q.answer.length>1
-app.insertAdjacentHTML('beforeend','<article class="question '+(m?'multi':'single')+'"><div class="type">'+(m?'多选题　·　至少选两项':'单选题　·　只选一项')+'</div><small>第 '+(k+1)+' 题 · 原卷第 '+q.page+' 页　/　'+q.num+' 题</small><h2>'+esc(q.title)+'</h2>'+q.opts.map((o,j)=>'<button class=opt>'+('ABCDEFG'[j])+'　'+esc(o)+'</button>').join('')+'<section></section><footer><small>'+(m?'可多选，选全得分':'请选择一项')+'</small><button class=main disabled>提交答案</button></footer></article>')
+app.insertAdjacentHTML('beforeend','<article class="question '+(m?'multi':'single')+'"><div class="type">'+'<span class="mark" aria-hidden="true"></span><strong>'+(m?'多选题':'单选题')+'</strong><span class="rule">'+(m?'至少选 2 项':'只选 1 项')+'</span>'+'</div><small>第 '+(k+1)+' 题 · 原卷第 '+q.page+' 页　/　'+q.num+' 题</small><h2>'+esc(q.title)+'</h2>'+q.opts.map((o,j)=>'<button class=opt>'+('ABCDEFG'[j])+'　'+esc(o)+'</button>').join('')+'<section></section><footer><small>'+(m?'可多选，选全得分':'请选择一项')+'</small><button class=main disabled>提交答案</button></footer></article>')
 let bs=[...app.querySelectorAll('.opt')],go=app.querySelector('footer button')
 
 if(s.a[k]){
