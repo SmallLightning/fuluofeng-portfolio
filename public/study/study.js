@@ -63,28 +63,28 @@ function overview(){
 }
 function rewardProgress(){
  const done=s.a.filter(Boolean).length,total=s.ids.length
- const combo=s.streak>0&&s.streak%5===0
- if(!combo && done%5 && done!==total)return
+ if(done%5 && done!==total)return
+ const tier=done===total?4:Math.min(4,done/5)
+ const cheer=done===total?'本轮完成！':done<=20?
+  ['','星火初燃','双星交映','星河流转','繁星满纸'][tier]:
+  ['稳稳前进！','继续保持！','又前进了五题！','眼睛也歇一会吧'][done/5%4]
+ const label=(s.round>1?'已复习 ':'已完成 ')+done+' 题 · '+cheer
  const bar=app.querySelector('.track')
- const tier=combo?Math.min(4,s.streak/5):0
- const label=combo?s.streak+' 连对  ·  '+(done===total?'本轮完成！':['','星火初燃','双星交映','星河流转','繁星满纸'][tier]):done===total?'本轮完成，辛苦啦！':(s.round>1?'已复习 ':'已完成 ')+done+' 题 · '+['稳稳前进！','继续保持！','又前进了五题！','眼睛也歇一会吧'][done/5%4]
  bar.style.setProperty('--at',100*done/total+'%')
  const sparks=Array.from({length:12},(_,i)=>{
   const angle=i*Math.PI/6,r=i%2?22:32
   return '<i style="--x:'+Math.round(r*Math.cos(angle))+'px;--y:'+Math.round(r*Math.sin(angle))+'px">✦</i>'
  }).join('')
  bar.insertAdjacentHTML('beforeend','<strong role="status">✦ '+label+'</strong><div class="comet" aria-hidden="true">✦</div><div class="burst" aria-hidden="true">'+sparks+'</div>')
- if(combo){
-  bar.dataset.tier=tier
-  for(let j=0;j<tier;j++){
-   const arc=document.createElement('div')
-   arc.className='orbit'
-   arc.setAttribute('aria-hidden','true')
-   arc.style.setProperty('--angle',(j%2?-1:1)*(5+4*j)+'deg')
-   arc.style.setProperty('--lag',(.14*j)+'s')
-   arc.innerHTML='<b>✦</b><b>✦</b>'
-   bar.append(arc)
-  }
+ bar.dataset.tier=tier
+ for(let j=0;j<tier;j++){
+  const arc=document.createElement('div')
+  arc.className='orbit'
+  arc.setAttribute('aria-hidden','true')
+  arc.style.setProperty('--angle',(j%2?-1:1)*(5+4*j)+'deg')
+  arc.style.setProperty('--lag',(.14*j)+'s')
+  arc.innerHTML='<b>✦</b><b>✦</b>'
+  bar.append(arc)
  }
  bar.classList.add('earned')
  setTimeout(()=>{
@@ -128,7 +128,6 @@ bs.forEach((b,i)=>{
 go.onclick=()=>{
  s.a[k]=pick
  delete s.drafts[k]
- s.streak=pick===q.answer?(s.streak||0)+1:0
  saveState()
  flush()
  done++
@@ -157,5 +156,5 @@ function celebrate(q,answer){
  const note=article.querySelector('footer small')
  note.className=ok?'verdict win':'verdict grow'
  note.setAttribute('role','status')
- note.textContent=ok?'✓ '+(s.streak>1?s.streak+' 连对！':'答对了！'):'再接再厉'
+ note.textContent=ok?'✓ 答对了！':'再接再厉'
 }

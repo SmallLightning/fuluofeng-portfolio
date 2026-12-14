@@ -106,7 +106,7 @@ async function classroom(request,url){
     !s.ids.every(n=>Number.isInteger(n)&&n>=0&&n<size)||!Array.isArray(s.a)||s.a.length>s.ids.length||
     !Number.isInteger(s.round)||s.round<1||!Number.isInteger(s.pos)||s.pos<0||s.pos>s.ids.length||
     !s.drafts||typeof s.drafts!=='object'||![...s.a,...Object.values(s.drafts)].every(v=>v===null||typeof v==='string'&&/^[A-G]{0,7}$/.test(v)))return reply(400)
- await kv.put('mg1_'+key,JSON.stringify({ids:s.ids,a:s.a,drafts:s.drafts,round:s.round,pos:s.pos,streak:Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.a.filter(Boolean).length?s.streak:0}))
+ await kv.put('mg1_'+key,JSON.stringify({ids:s.ids,a:s.a,drafts:s.drafts,round:s.round,pos:s.pos}))
  return reply(200,{ok:true})
 }
 async function handle(request){
