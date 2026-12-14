@@ -2,16 +2,16 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<title>毛概自习室 · 浮落风</title>
-<link rel="icon" href="/dawn-tiny.svg"><link rel="stylesheet" href="paper.css">
-<script defer src="study.js"></script></head>
+<title>期末自习室 · 浮落风</title>
+<link rel="icon" href="/dawn-tiny.svg"><link rel="stylesheet" href="paper.css?v=2">
+<script defer src="tricks.js"></script><script defer src="study.js?v=2"></script><script defer src="room.js"></script></head>
 <body><header class="top"><div class="brand"><img width="38" src="/dawn.svg" alt="">浮落风 <span>自习室</span></div>
-<div id="panel" hidden><button id="sync" aria-live="polite">正在同步</button><button id="exit">退出</button></div></header>
+<div class="controls"><select id="theme" aria-label="切换主题"><option value="sand">朱砂</option><option value="jade">翡翠</option><option value="purple">藤紫</option><option value="night">星夜</option></select><div id="panel" hidden><button id="switch" hidden>换科</button><button id="sync" aria-live="polite">正在同步</button><button id="exit">退出</button></div></div></header>
 <div class="welcome">
-<section class="scene"><div class="stamp">温故<br>知新</div><h1>毛概自习室</h1><p>期末复习 · 95 页参考题库</p></section>
-<form id="gate"><h2>凭个人码进入</h2><p>第一次随机排题，以后用同一个码就能接着练。</p>
+<section class="scene"><div class="stamp">温故<br>知新</div><h1>期末自习室</h1><p>毛概 · 习概　｜　双科独立存档</p></section>
+<form id="gate"><h2>凭个人码进入</h2><p>粘贴整条邀请也可以。两科共用一个个人码。</p>
 <label for="code">个人邀请码</label>
-<input id="code" type="password" required autocomplete="off" placeholder="粘贴你的 32 位个人码" maxlength="80" spellcheck="false">
+<input id="code" type="password" required autocomplete="off" placeholder="粘贴你的 32 位个人码" maxlength="180" spellcheck="false">
 <button class="main">进入自习室　→</button>
 <div id="tip" role="status">每人一码，请勿转发。共用设备请在练习后退出。</div></form></div>
 <main id="app"></main>
