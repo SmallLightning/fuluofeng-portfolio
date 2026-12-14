@@ -85,5 +85,20 @@ bs.forEach((b,i)=>{
  pick=bs.map((x,j)=>x.classList.contains('on')?'ABCDEFG'[j]:'').join('')
  s.drafts[k]=pick;saveState();go.disabled=pick.length<(m?2:1);go.previousElementSibling.textContent='已选 '+pick.length+' 项';bs.forEach(x=>x.setAttribute('aria-pressed',x.classList.contains('on')))}
 })
-go.onclick=()=>{s.a[k]=pick;delete s.drafts[k];draw(k);flush();app.querySelector('section').scrollIntoView({block:'start'})}
+go.onclick=()=>{s.a[k]=pick;delete s.drafts[k];draw(k);flush();celebrate(q,pick)}
+}
+function celebrate(q,answer){
+ const ok=q.answer===answer
+ const hits=[...answer].filter(x=>q.answer.includes(x)).length
+ const misses=q.answer.length-hits,extras=answer.length-hits
+ const label=ok?(s.round>1?'这道错题，拿下了！':q.answer.length>1?'全部选对！':'答对了！'):
+  (hits&&!extras?'方向对了，还差 '+misses+' 项':hits&&!misses?'正确项都找到了，多选了 '+extras+' 项':hits?'已经选对了 '+hits+' 项':'别急，这题可以再练')
+ const tip=ok?'这题记下了，继续保持。':(q.title.match(/不正确|不属于|不包括|错误|不是/)?'留意题干中的否定词，再看选项。':hits?'对照下面的解析，看看哪一项容易混淆。':'先看题眼，稍后在错题轮再试一次。')
+ const icon=ok?'<circle cx="24" cy="24" r="19"/><path d="M14 24l7 7 14-15"/>':'<path d="M24 40V26C24 15 12 14 6 14Q8 29 24 27M24 23C24 11 35 7 42 7Q42 23 24 23M13 41Q24 35 35 41"/>'
+ const section=app.querySelector('article>section')
+ const stars=Array.from({length:ok?9:4},(_,i)=>'<i style="--x:'+Math.round(Math.cos(i*2.4)*44)+'px;--y:'+Math.round(Math.sin(i*2.4)*32)+'px;--delay:'+i*36+'ms">✦</i>').join('')
+ section.insertAdjacentHTML('afterbegin','<div role="status" class="reward '+(ok?'win':'grow')+'"><div class="emblem"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>'+stars+'</div><div><strong>'+label+'</strong><div>'+tip+'</div></div></div>')
+ const article=section.closest('article')
+ article.classList.add('submitted')
+ section.scrollIntoView({block:'start',behavior:document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }

@@ -85,3 +85,12 @@ $('switch').onclick=async()=>{
  session.get(course).state=s
  lobby()
 }
+const moon=$('reading')
+function reading(on){
+ document.documentElement.classList.toggle('reading',on)
+ moon.setAttribute('aria-pressed',String(on))
+ moon.title=on?'关闭夜间阅读，恢复原主题':'夜间阅读'
+ try{localStorage.setItem('study-reading',on?'on':'off')}catch{}
+}
+reading(document.documentElement.classList.contains('reading'))
+moon.onclick=()=>reading(moon.getAttribute('aria-pressed')!=='true')
