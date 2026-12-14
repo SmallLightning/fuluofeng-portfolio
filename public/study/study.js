@@ -1,8 +1,12 @@
 const $=id=>document.getElementById(id),app=$('app'),gate=$('gate'),sync=$('sync')
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let Q,s,pick,who='毛概',token='',timer,busy=false,dirty=false
+let loginName='',handle=''
 async function api(route,body){
- const r=await fetch('/study-api/'+route,{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body,keepalive:true,signal:AbortSignal.timeout(18000)})
+ const r=await fetch('/study-api/'+route,{method:'POST',cache:'no-store',headers:{Authorization:handle?'Device '+handle:'Bearer '+token,'X-Study-Name':encodeURIComponent(loginName),'Content-Type':'application/json'},body,keepalive:true,signal:AbortSignal.timeout(18000)})
+ if(r.status===409)throw Error('该邀请码已有人占用。如是本人更换设备，请用昵称和邀请码重新登录。')
+ if(r.status===429)throw Error('操作比较频繁，请稍等一分钟再试。')
+ if(r.status===401&&handle)throw Error('快捷登录已失效，请用昵称和邀请码重新登录。')
  if(!r.ok)throw Error(r.status===401?'个人码无效或已停用，请联系分享人。':'未能连接自习室，请稍后重试。')
  return r.json()
 }
@@ -59,19 +63,34 @@ function overview(){
 }
 function rewardProgress(){
  const done=s.a.filter(Boolean).length,total=s.ids.length
- if(done%5 && done!==total)return
+ const combo=s.streak>0&&s.streak%5===0
+ if(!combo && done%5 && done!==total)return
  const bar=app.querySelector('.track')
- const label=done===total?'本轮完成，辛苦啦！':(s.round>1?'已复习 ':'已完成 ')+done+' 题 · '+['稳稳前进！','继续保持！','又前进了五题！','眼睛也歇一会吧'][done/5%4]
+ const tier=combo?Math.min(4,s.streak/5):0
+ const label=combo?s.streak+' 连对  ·  '+(done===total?'本轮完成！':['','星火初燃','双星交映','星河流转','繁星满纸'][tier]):done===total?'本轮完成，辛苦啦！':(s.round>1?'已复习 ':'已完成 ')+done+' 题 · '+['稳稳前进！','继续保持！','又前进了五题！','眼睛也歇一会吧'][done/5%4]
  bar.style.setProperty('--at',100*done/total+'%')
  const sparks=Array.from({length:12},(_,i)=>{
   const angle=i*Math.PI/6,r=i%2?22:32
   return '<i style="--x:'+Math.round(r*Math.cos(angle))+'px;--y:'+Math.round(r*Math.sin(angle))+'px">✦</i>'
  }).join('')
  bar.insertAdjacentHTML('beforeend','<strong role="status">✦ '+label+'</strong><div class="comet" aria-hidden="true">✦</div><div class="burst" aria-hidden="true">'+sparks+'</div>')
+ if(combo){
+  bar.dataset.tier=tier
+  for(let j=0;j<tier;j++){
+   const arc=document.createElement('div')
+   arc.className='orbit'
+   arc.setAttribute('aria-hidden','true')
+   arc.style.setProperty('--angle',(j%2?-1:1)*(5+4*j)+'deg')
+   arc.style.setProperty('--lag',(.14*j)+'s')
+   arc.innerHTML='<b>✦</b><b>✦</b>'
+   bar.append(arc)
+  }
+ }
  bar.classList.add('earned')
  setTimeout(()=>{
   bar.classList.remove('earned')
-  bar.querySelectorAll('strong,.comet,.burst').forEach(el=>el.remove())
+  delete bar.dataset.tier
+  bar.querySelectorAll('strong,.comet,.burst,.orbit').forEach(el=>el.remove())
  },2400)
 }
 function draw(at){
@@ -85,16 +104,20 @@ function draw(at){
  if(k<t)app.querySelector('#jump').onclick=()=>draw(pending(k+1))
  if(k===t&&done===t){app.insertAdjacentHTML('beforeend','<article><h2>正确率 '+Math.round(100*(t-w.length)/t)+'%　·　错题 '+w.length+'</h2>'+(w.length?'<button class=main onclick="redo(false)">重做这 '+w.length+' 道错题</button> ':'全部答对了！ ')+'<button onclick="redo(true)">重新随机练习</button>'+w.map(i=>'<details><summary>'+esc(Q[i].title)+'</summary>'+explain(Q[i],s.a[s.ids.indexOf(i)])+'</details>').join('')+'</article>');return}
 let q=Q[s.ids[k]],m=q.answer.length>1
-app.insertAdjacentHTML('beforeend','<article class="question '+(m?'multi':'single')+'"><div class="type">'+'<span class="mark" aria-hidden="true"></span><strong>'+(m?'多选题':'单选题')+'</strong><span class="rule">'+(m?'至少选 2 项':'只选 1 项')+'</span>'+'</div><small>第 '+(k+1)+' 题 · 原卷第 '+q.page+' 页　/　'+q.num+' 题</small><h2>'+esc(q.title)+'</h2>'+q.opts.map((o,j)=>'<button class=opt>'+('ABCDEFG'[j])+'　'+esc(o)+'</button>').join('')+'<section></section><footer><small>'+(m?'可多选，选全得分':'请选择一项')+'</small><button class=main disabled>提交答案</button></footer></article>')
+app.insertAdjacentHTML('beforeend','<article class="question '+(m?'multi':'single')+'"><div class="type">'+'<span class="mark" aria-hidden="true"></span><strong>'+(m?'多选题':'单选题')+'</strong><span class="rule">'+(m?'至少选 2 项':'只选 1 项')+'</span>'+'</div><small>第 '+(k+1)+' 题 · 原卷第 '+q.page+' 页　/　'+q.num+' 题</small><h2>'+esc(q.title)+'</h2>'+q.opts.map((o,j)=>'<button class=opt>'+('ABCDEFG'[j])+'　'+esc(o)+'</button>').join('')+'<footer><small>'+(m?'可多选，选全得分':'请选择一项')+'</small><button class=main disabled>提交答案</button></footer><section></section></article>')
 let bs=[...app.querySelectorAll('.opt')],go=app.querySelector('footer button')
 
-if(s.a[k]){
+function reveal(){
  bs.forEach((b,j)=>{b.disabled=true;b.className='opt '+(q.answer.includes('ABCDEFG'[j])?'yes':pick.includes('ABCDEFG'[j])?'no':'')})
  app.querySelector('section').innerHTML=explain(q,pick)
  go.previousElementSibling.textContent='已作答'
  go.disabled=false;go.textContent=done===t?'查看总结':'下一道未答'
- go.onclick=()=>draw(pending(k+1));return
+ go.onclick=()=>draw(pending(k+1))
+ const bottom=go.cloneNode(true)
+ bottom.onclick=go.onclick
+ app.querySelector('section').append(bottom)
 }
+if(s.a[k]){reveal();return}
 go.disabled=pick.length<(m?2:1)
 bs.forEach((b,i)=>{
  b.classList.toggle('on',pick.includes('ABCDEFG'[i]));b.setAttribute('aria-pressed',b.classList.contains('on'))
@@ -102,7 +125,20 @@ bs.forEach((b,i)=>{
  pick=bs.map((x,j)=>x.classList.contains('on')?'ABCDEFG'[j]:'').join('')
  s.drafts[k]=pick;saveState();go.disabled=pick.length<(m?2:1);go.previousElementSibling.textContent='已选 '+pick.length+' 项';bs.forEach(x=>x.setAttribute('aria-pressed',x.classList.contains('on')))}
 })
-go.onclick=()=>{s.a[k]=pick;delete s.drafts[k];draw(k);flush();celebrate(q,pick)}
+go.onclick=()=>{
+ s.a[k]=pick
+ delete s.drafts[k]
+ s.streak=pick===q.answer?(s.streak||0)+1:0
+ saveState()
+ flush()
+ done++
+ const stats=app.querySelector('p')
+ stats.textContent=stats.textContent.split('已答')[0]+'已答 '+done+' / '+t+'　正确率 '+Math.round(100*(done-wrong().length)/done)+'%'
+ app.querySelector('progress').value=done
+ if(done===t)app.querySelector('#jump').textContent='查看总结'
+ reveal()
+ celebrate(q,pick)
+}
 }
 function celebrate(q,answer){
  const ok=q.answer===answer
@@ -118,5 +154,8 @@ function celebrate(q,answer){
  section.insertAdjacentHTML('afterbegin','<div role="status" class="reward '+(ok?'win':'grow')+'"><div class="emblem"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>'+stars+'</div><div><strong>'+label+'</strong><div>'+tip+'</div></div></div>')
  const article=section.closest('article')
  article.classList.add('submitted')
- section.scrollIntoView({block:'start',behavior:document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ const note=article.querySelector('footer small')
+ note.className=ok?'verdict win':'verdict grow'
+ note.setAttribute('role','status')
+ note.textContent=ok?'✓ '+(s.streak>1?s.streak+' 连对！':'答对了！'):'再接再厉'
 }

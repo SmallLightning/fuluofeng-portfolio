@@ -22,7 +22,7 @@ function valid(x){
 async function classroom(request,url){
  const path=url.pathname
  if(request.method!=='POST'||url.protocol!=='https:'||request.headers.get('Origin')!==url.origin)return reply(403)
- if(!['/study-api/setup','/study-api/open','/study-api/save','/study-api/room','/study-api/name'].includes(path))return reply(404)
+ if(!['/study-api/setup','/study-api/remember','/study-api/forget','/study-api/open','/study-api/save','/study-api/room','/study-api/name'].includes(path))return reply(404)
  const kv=new EdgeKV({namespace:'windeye'})
  const read=k=>kv.get('mg1_'+k,{type:'text'})
  const auth=request.headers.get('Authorization')||''
@@ -37,26 +37,56 @@ async function classroom(request,url){
    await kv.put('mg1_'+k,value)
    return reply(200,{ok:true})
  }
- if(!/^Bearer [a-f0-9]{32}$/.test(auth))return reply(401)
- const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(auth.slice(7)))
- const id=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')
+ const digest=async value=>{
+   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))
+   return Array.from(new Uint8Array(buf),v=>v.toString(16).padStart(2,'0')).join('')
+ }
+ const device=(request.headers.get('Cookie')||'').match(/(?:^|; *)__Secure-study=([a-f0-9]{64})(?:;|$)/)?.[1]
+ const cookie=(value,age,body)=>new Response(JSON.stringify(body),{headers:{...headers,
+   'Set-Cookie':'__Secure-study='+value+'; Path=/study-api/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Strict'}})
+ if(path==='/study-api/forget'){
+   if(device)await kv.put('mg1_d'+await digest(device),'{}')
+   return cookie('',0,{ok:true})
+ }
+ const shortcut=/^Device [a-f0-9]{32}$/.test(auth)
+ let id,record
+ if(shortcut&&device){
+   record=JSON.parse(await read('d'+await digest(device))||'{}')
+   if(record.handle!==auth.slice(7)||!(record.exp>Date.now()))return reply(401)
+   id=record.id
+ }else if(/^Bearer [a-f0-9]{32}$/.test(auth))id=await digest(auth.slice(7))
+ else return reply(401)
+ if(limit('study'+id,150))return reply(429)
  const codes=JSON.parse(await read('codes')||'[]')
  if(!codes.includes(id))return reply(401)
- if(limit('study'+id,150))return reply(429)
+ const current=await read('n'+id)||''
+ if(shortcut&&record.name!==current)return reply(401)
+ if(current&&!shortcut&&request.headers.get('X-Study-Name')!==encodeURIComponent(current)){
+   if(limit('nick'+id,8))return reply(429)
+   return reply(409)
+ }
+ if(path==='/study-api/remember'){
+   if(!current||shortcut)return reply(400)
+   const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('')
+   const secret=random(32),handle=random(16)
+   await kv.put('mg1_d'+await digest(secret),JSON.stringify({id,handle,name:current,exp:Date.now()+30*dayMs}))
+   return cookie(secret,2592000,{handle})
+ }
  if(path==='/study-api/name'){
    const name=(await request.text()).trim()
    if(!/^[\p{L}\p{N}_· -]{1,16}$/u.test(name))return reply(400)
+   if(shortcut)return reply(403)
    await kv.put('mg1_n'+id,name)
    return reply(200,{ok:true})
  }
  if(path==='/study-api/room'){
-   const [name,mg,xg]=await Promise.all(['n','s','xs'].map(k=>read(k+id)))
+   const [mg,xg]=await Promise.all(['s','xs'].map(k=>read(k+id)))
    function progress(raw){
      if(!raw)return null
      const {a,ids,round}=JSON.parse(raw)
      return {done:a.filter(Boolean).length,total:ids.length,round}
    }
-   return reply(200,{name:name||'',tag:id.slice(0,6).toUpperCase(),mg:progress(mg),xg:progress(xg)})
+   return reply(200,{name:current,tag:id.slice(0,6).toUpperCase(),mg:progress(mg),xg:progress(xg)})
  }
  const subject=url.searchParams.get('course')??'mg'
  if(!['mg','xg'].includes(subject))return reply(400)
@@ -76,7 +106,7 @@ async function classroom(request,url){
     !s.ids.every(n=>Number.isInteger(n)&&n>=0&&n<size)||!Array.isArray(s.a)||s.a.length>s.ids.length||
     !Number.isInteger(s.round)||s.round<1||!Number.isInteger(s.pos)||s.pos<0||s.pos>s.ids.length||
     !s.drafts||typeof s.drafts!=='object'||![...s.a,...Object.values(s.drafts)].every(v=>v===null||typeof v==='string'&&/^[A-G]{0,7}$/.test(v)))return reply(400)
- await kv.put('mg1_'+key,JSON.stringify({ids:s.ids,a:s.a,drafts:s.drafts,round:s.round,pos:s.pos}))
+ await kv.put('mg1_'+key,JSON.stringify({ids:s.ids,a:s.a,drafts:s.drafts,round:s.round,pos:s.pos,streak:Number.isInteger(s.streak)&&s.streak>=0&&s.streak<=s.a.filter(Boolean).length?s.streak:0}))
  return reply(200,{ok:true})
 }
 async function handle(request){
