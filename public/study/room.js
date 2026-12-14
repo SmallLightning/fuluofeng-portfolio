@@ -14,18 +14,39 @@ function theme(){
  moon.querySelector('span').textContent=reading?'晨曦':'星夜'
  const root=document.documentElement
  root.dataset.tone=reading?'night':'dawn'
- try{root.classList.toggle('still',localStorage.getItem('flf-cycle-motion')==='off')}catch{}
  const logo=reading?'night':'dawn'
  document.querySelector('.brand img').src='/'+logo+'.svg'
  document.querySelector('link[rel=icon]').href='/'+logo+'-tiny.svg'
 }
 moon.onclick=()=>{setReading(!reading);changeTheme()}
 function changeTheme(){
- if(document.startViewTransition&&!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(theme).ready.catch(()=>{})
+ if(document.startViewTransition&&motionAllowed())document.startViewTransition(theme).ready.catch(()=>{})
  else theme()
 }
 theme()
-window.addEventListener('storage',theme)
+const motionButton=$('studyMotion')
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function showMotion(){
+ const on=motionAllowed()
+ motionButton.setAttribute('aria-pressed',String(on))
+ motionButton.disabled=reduceMotion.matches
+ motionButton.title=reduceMotion.matches?'系统已开启减少动态效果':(on?'关闭':'开启')+'自习室动效'
+}
+function setMotion(on){
+ document.documentElement.classList.toggle('still',!on)
+ showMotion()
+}
+motionButton.onclick=()=>{
+ const on=!motionAllowed()
+ setMotion(on)
+ try{localStorage.setItem('study-motion',on?'on':'off')}catch{}
+}
+showMotion()
+reduceMotion.addEventListener?.('change',showMotion)
+window.addEventListener('storage',e=>{
+ if(e.key==='study-motion'||!e.key)setMotion(e.newValue!=='off')
+ if(e.key==='study-reading'||!e.key)theme()
+})
 const savedKey='study-device-v1'
 let recent
 try{recent=JSON.parse(localStorage.getItem(savedKey))}catch{}
@@ -82,15 +103,23 @@ async function enter(quick){
 const hills='<svg class="range" aria-hidden="true" viewBox="0 0 640 235" fill="currentColor" preserveAspectRatio="none"><path opacity=".13" d="M0 210L92 176 145 166 195 174 251 137 277 143 322 115 370 138 455 112 496 131 570 86 640 93V235H0Z"/><path opacity=".18" d="M0 220L128 191 192 203 271 169 307 174 361 142 414 158 465 147 530 167 640 121V235H0Z"/><path opacity=".31" d="M15 235L284 215 367 193 400 198 466 182 489 190 574 155 640 156V235Z"/></svg>'
 const birds='<svg class="birds" viewBox="0 0 178 68" fill="currentColor" aria-hidden="true"><path d="M0 33q14-4 22 5 4-10 20-13-14 5-18 19Q15 34 0 33M70 10q11-3 19 4 5-8 16-9-11 4-15 14Q82 11 70 10M56 56q7-2 12 3 4-7 11-8-8 5-10 11-6-5-13-6M130 26q9 0 11 4 4-6 14-6-9 3-13 10-4-6-12-8"/></svg>'
 let changing=false
-async function passage(fn){
+async function passage(fn,chapter=false){
  if(changing)return
  changing=true
+ const root=document.documentElement
  try{
-  if(motionAllowed()&&document.startViewTransition){
-   document.documentElement.classList.add('passage')
-   await document.startViewTransition(fn).finished
-  }else fn()
- }finally{changing=false;document.documentElement.classList.remove('passage')}
+  if(!motionAllowed())return fn()
+  if(document.startViewTransition){
+   if(chapter)root.classList.add('chapter')
+   root.classList.add('passage')
+   const transition=document.startViewTransition(fn)
+   transition.ready.catch(()=>{})
+   await transition.finished
+  }else{
+   fn()
+   if(chapter)app.querySelector('article')?.classList.add('openingPage')
+  }
+ }finally{changing=false;root.classList.remove('passage','chapter')}
 }
 function lobby(){
  document.body.classList.add("home")
@@ -138,7 +167,7 @@ function lobby(){
     <div class="pair"><small>${progressText}</small><strong>${action}　→</strong></div>
    </div>`
   b.onclick=async()=>{
-    if(opening)return
+    if(opening||changing)return
     b.classList.add('entering')
     opening=true;$('feedback').textContent='正在打开'+label+'…'
     try{
@@ -152,7 +181,7 @@ function lobby(){
        sync.hidden=false;$('switch').hidden=false
        draw(p&&p.done===p.total?s.ids.length:s.pos)
        if(restored){clearTimeout(timer);dirty=false;sync.textContent='已同步 ✓'}
-      })
+      },true)
     }catch(err){$('feedback').textContent=err.message}
     finally{opening=false;b.classList.remove('entering')}
   }

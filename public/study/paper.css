@@ -281,7 +281,7 @@ footer:has(.grow){background:color-mix(in srgb,var(--gold) 9%,var(--paper))}
 @keyframes curlOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(calc(var(--dir) * -38px))}}
 @media(prefers-reduced-motion:no-preference){
  .opt.on .letter,.submitted .opt:is(.yes,.no) .letter{animation:seal .64s var(--ease)}
- .submitted .opt:is(.yes,.no):after,.opt.on:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;background:currentColor;z-index:-1;animation:inkWave .88s cubic-bezier(.2,.6,.32,1) both}
+ html:not(.still) .submitted .opt:is(.yes,.no):after,html:not(.still) .opt.on:after{content:"";opacity:0;pointer-events:none;position:absolute;inset:0;border-radius:inherit;background:currentColor;z-index:-1;animation:inkWave .88s cubic-bezier(.2,.6,.32,1) both}
  .submitted .opt:is(.yes,.no) .answer-icon>*{stroke-dasharray:1;animation:inscribe .49s .09s ease-out both}
  .submitted .opt:is(.yes,.no) .answer-icon path{animation-delay:.41s;animation-duration:.42s}
 
@@ -350,7 +350,8 @@ html body .question .type strong{padding:3px 10px;background:var(--badge);color:
 html body .question .opt:not(.on,.yes,.no) .letter{background:none;color:var(--text);border:0;border-radius:0;border-right:1px solid var(--line);font-size:15px;flex-basis:27px;height:16px;padding-right:11px}
 .question button.opt{padding:14px 16px;gap:15px}
 [data-tone=dawn] .question button.opt:not(.yes,.no,.on):not(:hover){background:#fff9f2;border:1px solid transparent}
-body{--wash:url(/media/wash.webp);--ease:cubic-bezier(.18,.79,.2,1)}
+:root{--ease:cubic-bezier(.18,.79,.2,1)}
+body{--wash:url(/media/wash.webp)}
 .home #app{max-width:970px;margin:0 auto}
 .greeting{position:relative;min-height:clamp(218px,30vh,296px);display:flex;align-items:center;isolation:isolate;margin-bottom:20px}
 .hello{padding:16px 0 0 8px}
@@ -422,8 +423,8 @@ header.top{max-width:1060px}
  .hello p{font-size:13px}
 }
 @media(max-width:620px){
- .home .brand{font-size:16px;display:flex;gap:7px}
- .home .brand span{display:inline;font-size:13px;padding-left:8px}
+ body:has(#panel[hidden]) .brand,.home .top .brand{font-size:16px;display:flex;gap:7px}
+ body:has(#panel[hidden]) .brand span,.home .top .brand span{display:inline;font-size:13px;padding-left:8px}
  .home .top{flex-wrap:nowrap}
  .home .controls{width:auto}
  .greeting{min-height:157px;margin-bottom:8px}
@@ -444,7 +445,10 @@ header.top{max-width:1060px}
 
  .book{border-radius:16px}
 }
-@media(max-width:350px){.home .brand span{display:none}}
+@media(max-width:369px){
+ .home .top .brand span{display:none}
+ body:has(#panel[hidden]) .controls{width:auto}
+}
 [data-tone=night] body .question .type{background:transparent}
 [data-tone=night] .question .type .rule{color:var(--text)}
 body .top{background:transparent}
@@ -457,5 +461,66 @@ body .top{background:transparent}
 .account small{overflow-wrap:anywhere}
 .home #feedback{font-size:12px;margin:6px auto 18px}
 .home #nick{max-width:400px;margin:12px auto 0;padding:0}
-.book.entering{opacity:.75}
+.book.entering{cursor:progress}
 @media(max-width:650px){.home .top{height:auto;min-height:64px}}
+
+#studyMotion{display:flex;align-items:center;gap:5px;border-radius:20px;color:var(--gray);white-space:nowrap}
+#studyMotion[aria-pressed=true]{color:var(--accent)}
+#studyMotion[aria-pressed=true] .slash{display:none}
+@media(max-width:600px){
+ #studyMotion{padding:7px}
+ #studyMotion span{display:none}
+}
+@media(max-width:400px){
+ body:not(.home):has(#panel:not([hidden])) #reading span{display:none}
+}
+
+/* The landscape opens first, then the title and its seal. */
+@keyframes spreadWash{
+ from{clip-path:ellipse(6% 12% at 12% 62%);opacity:.2}
+ to{clip-path:ellipse(140% 138% at 12% 62%);opacity:1}
+}
+@keyframes setSeal{
+ from{opacity:0;transform:rotate(-14deg) scale(1.45)}
+ 58%{opacity:1;transform:rotate(-4deg) scale(.93)}
+ to{transform:rotate(-5deg)}
+}
+@keyframes openTitle{
+ from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-8px)}
+ to{opacity:1;clip-path:inset(0);transform:none}
+}
+@keyframes foldCover{
+ 0%,24%{clip-path:inset(0);opacity:1}
+ to{clip-path:inset(0 0 0 100%);opacity:0}
+}
+@keyframes openPage{
+ from{clip-path:inset(0 100% 0 0 round 18px);opacity:.6}
+ to{clip-path:inset(0 0 0 0 round 18px);opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ .welcome{animation:ink .56s var(--ease) backwards}
+ .scene{animation:spreadWash 1.05s var(--ease) backwards}
+ .scene h1{animation:openTitle .72s .12s var(--ease) backwards}
+ .scene p{animation:surface .58s .26s var(--ease) backwards}
+ .stamp{animation:setSeal .42s .39s ease-out backwards}
+ #gate{animation:surface .62s .12s var(--ease) backwards}
+ .vista .range path{animation:enterRoom .94s var(--ease) backwards}
+ .vista .range path:nth-child(2){animation-delay:.11s}
+ .vista .range path:last-child{animation-delay:.22s}
+ .vista .ink{animation:spreadWash 1.25s var(--ease) backwards}
+ .hello h1{animation:openTitle .8s var(--ease) backwards}
+ .hello p{animation:surface .65s .16s var(--ease) backwards}
+ .book.entering .print{transform:scale(1.16)}
+ .book.entering .seal{transition:transform .36s var(--ease);transform:rotate(0) scale(1.15)}
+
+ /* The selected book and the first sheet share a moving frame. */
+ .chapter.passage :is(.book.entering,main>article){view-transition-name:chapter}
+ .chapter::view-transition-group(chapter){animation-duration:.76s;animation-timing-function:cubic-bezier(.22,.74,.18,1);overflow:hidden;border-radius:18px;background:var(--bg)}
+ .chapter::view-transition-old(chapter),.chapter::view-transition-new(chapter){mix-blend-mode:normal;object-position:top left}
+ .chapter::view-transition-old(chapter){animation:foldCover .67s var(--ease) both}
+ .chapter::view-transition-new(chapter){animation:openPage .51s .16s var(--ease) both}
+ .chapter.passage main>article{animation:none}
+ main>article.openingPage{animation:openPage .68s var(--ease) backwards}
+ .chapter .question .type{animation-delay:.27s}
+ .chapter .question:not(.submitted) .opt{animation:surface .32s calc(.22s + var(--order)*45ms) var(--ease) backwards}
+}
