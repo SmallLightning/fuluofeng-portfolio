@@ -36,20 +36,28 @@ function makeHints(bank){
   const stem=q.title.replace(/[（(][\s　]*[)）]|[，。、：；？“”]/g,'').replace(/(是|指|包括|有|为|的|在|体现了|主要有)+$/,'')
   const reverse=q.title.match(/不属于|错误|不正确|不包括|不符合|不是|有误/)
   const clue=reverse?reverse[0]:anchors.find(w=>stem.includes(w))||stem.slice(-10)
-  const traps=q.opts.filter(x=>!right.includes(x))
-  function distinguish(x){
-   const v=clean(x)
-   if(v.length<=12)return v
-   let start=0
-   while(start<v.length-1&&q.opts.some(o=>o!==x&&clean(o).startsWith(v.slice(0,start+1))))start++
-   if(start>2)return '…'+v.slice(Math.max(start-2,0),start+7)+(start+7<v.length?'…':'')
-   return v.slice(0,6)+'…'+v.slice(-5)
-  }
-  let lines=[(reverse?'先圈反问词「'+clue+'」，这里要挑例外。':'抓题眼「'+clue+'」。')+(single?'对照':'把这 '+right.length+' 项串起来记：')+right.map(x=>'「'+distinguish(x)+'」').join('、')]
-  if(traps.length&&right.length>1&&traps.length<=2)lines.push('反向排除更快，划掉'+traps.map(x=>'「'+distinguish(x)+'」').join('、')+'。')
+  const traps=q.opts.map((x,i)=>({x,i})).filter(({i})=>!q.answer.includes(letters[i]))
+  const focus=reverse?'题干问「'+clue+'」，要找例外。':stem.includes(clue)&&clue.length>=2&&anchors.includes(clue)?'题眼是「'+clue+'」。':''
+  const summary='选 '+[...q.answer].join('、')+'　'+q.note.trim()
+  const reasons=[]
+  if(single)reasons.push(focus+'记住「'+right[0]+'」。')
+  else if(right.join('').length<55)reasons.push(focus+'把「'+right.join('」「')+'」放在一起记。')
+  else if(focus)reasons.push(focus)
+  if(traps.length){
+   const chars=new Set(right.join(''))
+   const overlap=x=>[...new Set(clean(x))].filter(c=>chars.has(c)).length
+   const ordered=traps.sort((a,b)=>overlap(b.x)-overlap(a.x))
+   for(const {i} of ordered.slice(0,!single&&traps.length<=2?2:1)){
+    const reason=q.why[i].split('结合题干判断')[0].replace(/^关联考点[：:]/,'')
+    if(single&&reason.includes('题库采用')){
+     let a=right[0],b=q.opts[i]
+     while(a.length>3&&b.length>3&&a.at(-1)===b.at(-1)){a=a.slice(0,-1);b=b.slice(0,-1)}
+     reasons.push('易混点在 '+letters[i]+' 项。分清「'+a+'」和「'+b+'」。')
+    }else reasons.push('排除 '+letters[i]+' 项。'+reason)
+   }
+  }else if(!single)reasons.push('这道题的选项全部符合题意，别漏选。')
+  const lines=[]
   if(single){
-   const rivals=traps.map(x=>[x,[...new Set(clean(x))].filter(c=>right[0].includes(c)).length]).sort((a,b)=>b[1]-a[1])
-   if(rivals[0]?.[1]>=2)lines.push('易混对照：本题选「'+distinguish(right[0])+'」，别和「'+distinguish(rivals[0][0])+'」混记。')
    for(const [k,f] of [Math.max,Math.min].entries()){
     const j=edge(q,f),[a,n]=lengths[k]
     if(j<0||n<10)continue
@@ -74,7 +82,11 @@ function makeHints(bank){
    }
   }
   if(short(q))lines.push('短题别押字母。按原选项顺序，题干不超过 15 字的四选一共 '+shortBank.length+' 题，答案分布为 '+split+'。')
-  const html='<aside class="hint"><b>✦ 邪修速记</b>'+lines.map(x=>'<p>'+esc(x)+'</p>').join('')+'<small>仅据本题库归纳，含本题。长度忽略标点和空格，不能预测新题。</small></aside>'
+  const data=lines.length?'<details class="patterns"><summary>题库规律与命中率</summary>'+
+   lines.map(x=>'<p>'+esc(x)+'</p>').join('')+'<small>仅据本题库归纳，含本题。长度忽略标点和空格，不能预测新题。</small></details>':''
+  const html='<aside class="hint"><div class="hint-title">邪修速记</div>'+
+   '<strong class="takeaway">'+esc(summary)+'</strong>'+
+   reasons.map(x=>'<p>'+esc(x)+'</p>').join('')+data+'</aside>'
   cache.set(q,html);return html
  }
  return hint

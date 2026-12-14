@@ -38,18 +38,29 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function wrong(){return s.ids.filter((i,k)=>s.a[k]&&s.a[k]!=Q[i].answer)}
 function redo(all){if(all&&!confirm("这将清空本轮进度并重新随机排题，确定吗？"))return;s={ids:shuffle(all?Q.map((_,i)=>i):wrong()),a:[],round:all?1:s.round+1};draw()}
-function explain(q,v){return '<p class="'+(v==q.answer?'yes':'no')+'">'+(v==q.answer?'回答正确':'需要复习')+'　你的答案 '+v+'　正确答案 '+q.answer+'</p>'+hint(q)+q.opts.map((o,j)=>{let l='ABCDEFG'[j];return '<p><b>'+l+' · '+(q.answer.includes(l)?'正确':'错误')+'</b>　'+esc(o)+'<br>'+esc(q.why[j])+'</p>'}).join('')+'<aside><b>相关知识</b><br>'+esc(q.note)+'</aside>'}
-
+function explain(q,v){
+ const answer='<p class="resultLine '+(v===q.answer?'yes':'no')+'">'+
+  (v===q.answer?'你选的 '+v+' 完全正确':'你的答案 '+v+'　正确答案 '+q.answer)+'</p>'
+ return answer+hint(q)+q.opts.map((o,j)=>{
+  const l='ABCDEFG'[j],hit=q.answer.includes(l)
+  const explanation=q.why[j].trim()
+  const suffix='结合题干判断：'+q.note.trim()
+  const why=explanation.endsWith(suffix)&&explanation.length>suffix.length?explanation.slice(0,-suffix.length):explanation
+  const chosen=v.includes(l)
+  const status=hit?(chosen||q.answer.length===1?'正确':'漏选'):chosen?'误选':'排除'
+  return '<div class="analysis '+(hit?'correct':chosen?'mistake':'excluded')+'"><strong>'+l+' · '+status+'</strong><span>'+esc(o)+'</span><div>'+esc(why)+'</div></div>'
+ }).join('')
+}
 function statusAt(i){return !s.a[i]?'未答':s.a[i]===Q[s.ids[i]].answer?'答对':'答错'}
 function pending(from=0){let t=s.ids.length;for(let j=0;j<t;j++){let i=(from+j)%t;if(!s.a[i])return i}return t}
 function overview(){
  let pos=s.pos
  app.innerHTML='<article><h2>题目总览 · '+s.ids.length+' 题</h2><div class=tools><header><button id=back>返回原位</button><select aria-label="答题状态"><option>全部</option><option>未答</option><option>答错</option><option>答对</option></select><button id=resume>继续练习</button></header><input type=search placeholder="搜索练习序号、原题号或题干" aria-label="搜索题目"><small id=count></small></div><div id=list></div></article>'
  let input=app.querySelector('input'),sel=app.querySelector('select'),list=app.querySelector('#list')
- app.querySelector('#back').onclick=()=>draw(pos)
+ app.querySelector('#back').onclick=()=>turnPage(pos,-1)
  let resume=app.querySelector('#resume')
  if(pending()===s.ids.length)resume.textContent='查看总结'
- resume.onclick=()=>draw(pending(pos))
+ resume.onclick=()=>turnPage(pending(pos))
  function fill(){
  let v=input.value.trim(),n=0
  list.innerHTML=s.ids.map((id,i)=>{let q=Q[id],a=statusAt(i)
@@ -58,15 +69,32 @@ function overview(){
  return '<button class="entry '+(a==='答对'?'yes':a==='答错'?'no':'')+(pos===i?' active':'')+'" data-i="'+i+'"><small>第 '+(i+1)+' 题 · '+a+' · '+q.type+' · 原卷第 '+q.page+' 页 / '+q.num+' 题</small><br>'+esc(q.title)+'</button>'}).join('')
  app.querySelector('#count').textContent=n?'共 '+n+' 题，点击题干跳转':'没有匹配的题目'
  scrollTo(0,0)}
- list.onclick=e=>{let b=e.target.closest('button');if(b)draw(+b.dataset.i)}
+ list.onclick=e=>{let b=e.target.closest('button');if(b)turnPage(+b.dataset.i,+b.dataset.i<pos?-1:1)}
  input.oninput=sel.onchange=fill;fill()
+}
+// Keep the overall progress bar readable even for a 500+ question bank.
+function light(done){
+ const rail=app.querySelector('.rail')
+ let stops=rail.querySelector('.stops')
+ if(!stops){
+  stops=document.createElement('div')
+  stops.className='stops'
+  stops.setAttribute('aria-hidden','true')
+  rail.append(stops)
+ }
+ const total=s.ids.length, divisions=Math.min(total,10)
+ stops.innerHTML=Array.from({length:divisions},(_,i)=>{
+  const lit=done*divisions>=(i+1)*total
+  const star=(i+1)%5===0||i+1===divisions
+  return '<span class="'+(lit?'lit':'')+'">'+(star?'✦':'')+'</span>'
+ }).join('')
 }
 function rewardProgress(){
  const done=s.a.filter(Boolean).length,total=s.ids.length
  if(done%5 && done!==total)return
  const tier=done===total?4:Math.min(4,done/5)
- const cheer=done===total?'本轮完成！':done<=20?
-  ['','星火初燃','双星交映','星河流转','繁星满纸'][tier]:
+ const cheer=done===total?'这一轮，走完啦！':done<=20?
+  ['','好开头，休息一下也可以','双星交映','星河流转','繁星满纸'][tier]:
   ['稳稳前进！','继续保持！','又前进了五题！','眼睛也歇一会吧'][done/5%4]
  const label=(s.round>1?'已复习 ':'已完成 ')+done+' 题 · '+cheer
  const bar=app.querySelector('.track')
@@ -93,39 +121,90 @@ function rewardProgress(){
   bar.querySelectorAll('strong,.comet,.burst,.orbit').forEach(el=>el.remove())
  },2400)
 }
+let instant=true
+try{instant=localStorage.getItem('study-instant')!=='off'}catch{}
+const motionAllowed=()=>!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+function turnPage(at,direction=1){
+ if(!motionAllowed()){draw(at);return}
+ const root=document.documentElement
+ if(document.startViewTransition){
+  if(root.hasAttribute('data-turn'))return
+  root.dataset.turn=direction>0?'forward':'back'
+  // At the top only the question moves. From a scrolled explanation,
+  // change the viewport behind the outgoing snapshot instead of scrolling it.
+  root.classList.toggle('turnCard',scrollY<2&&!!app.querySelector('.question')&&at<s.ids.length)
+  const transition=document.startViewTransition(()=>draw(at))
+  transition.finished.finally(()=>{delete root.dataset.turn;root.classList.remove('turnCard')})
+ }else{
+  draw(at)
+  app.animate([{opacity:0,transform:'translateX('+direction*28+'px)'},{opacity:1,transform:'none'}],
+   {duration:480,easing:'cubic-bezier(.16,.76,.2,1)'})
+ }
+}
+function optionMarkup(text,i){
+ const icon='<svg class="answer-icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" pathLength="1"/><path pathLength="1"/></svg>'
+ return '<button class="opt" style="--order:'+i+'"><span class="letter">'+'ABCDEFG'[i]+'</span><span class="choice">'+esc(text)+'</span>'+icon+'</button>'
+}
 function draw(at){
  let t=s.ids.length,done=s.a.filter(Boolean).length,w=wrong(),k=at??s.pos??pending()
  s.pos=k;s.drafts??={};pick=s.a[k]||s.drafts[k]||'';saveState()
  app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题重做 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><div class="rail"><div class="track"><progress aria-label="本轮进度" value="'+done+'" max="'+t+'"></progress></div></div><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
+ light(done)
  scrollTo(0,0)
- app.querySelector('#prev').onclick=()=>draw(k-1)
+ app.querySelector('#prev').onclick=()=>turnPage(k-1,-1)
  app.querySelector('#all').onclick=overview
- if(k<t-1)app.querySelector('#next').onclick=()=>draw(k+1)
- if(k<t)app.querySelector('#jump').onclick=()=>draw(pending(k+1))
+ if(k<t-1)app.querySelector('#next').onclick=()=>turnPage(k+1)
+ if(k<t)app.querySelector('#jump').onclick=()=>turnPage(pending(k+1))
  if(k===t&&done===t){app.insertAdjacentHTML('beforeend','<article><h2>正确率 '+Math.round(100*(t-w.length)/t)+'%　·　错题 '+w.length+'</h2>'+(w.length?'<button class=main onclick="redo(false)">重做这 '+w.length+' 道错题</button> ':'全部答对了！ ')+'<button onclick="redo(true)">重新随机练习</button>'+w.map(i=>'<details><summary>'+esc(Q[i].title)+'</summary>'+explain(Q[i],s.a[s.ids.indexOf(i)])+'</details>').join('')+'</article>');return}
 let q=Q[s.ids[k]],m=q.answer.length>1
-app.insertAdjacentHTML('beforeend','<article class="question '+(m?'multi':'single')+'"><div class="type">'+'<span class="mark" aria-hidden="true"></span><strong>'+(m?'多选题':'单选题')+'</strong><span class="rule">'+(m?'至少选 2 项':'只选 1 项')+'</span>'+'</div><small>第 '+(k+1)+' 题 · 原卷第 '+q.page+' 页　/　'+q.num+' 题</small><h2>'+esc(q.title)+'</h2>'+q.opts.map((o,j)=>'<button class=opt>'+('ABCDEFG'[j])+'　'+esc(o)+'</button>').join('')+'<footer><small>'+(m?'可多选，选全得分':'请选择一项')+'</small><button class=main disabled>提交答案</button></footer><section></section></article>')
+app.insertAdjacentHTML('beforeend','<article class="question '+(m?'multi':'single')+'"><div class="type">' +'<span class="mark" aria-hidden="true"></span><strong>'+(m?'多选题':'单选题')+'</strong><span class="rule">'+(m?'至少选 2 项':'只选 1 项')+'</span></div>'+
+ (m?'':'<label class="autoJudge"><input type="checkbox" id="instant" '+(instant?'checked':'')+'>单选即判</label>')+
+ '<small>第 '+(k+1)+' 题 · 原卷第 '+q.page+' 页　/　'+q.num+' 题</small><h2>'+esc(q.title)+'</h2>'+q.opts.map(optionMarkup).join('')+'<footer><small>'+(m?'可多选，选全得分':'请选择一项')+'</small><button class=main disabled>提交答案</button></footer><section></section></article>')
 let bs=[...app.querySelectorAll('.opt')],go=app.querySelector('footer button')
 
+function updateMode(){
+ if(!m)go.previousElementSibling.textContent=instant?'点击选项，即可看解析':pick?'已选 '+pick:'请选择一项'
+ go.hidden=!m&&instant&&!pick
+}
+if(!m){
+ $('instant').onchange=e=>{
+  instant=e.target.checked
+  try{localStorage.setItem('study-instant',instant?'on':'off')}catch{}
+  if(!s.a[k])updateMode()
+ }
+}
 function reveal(){
- bs.forEach((b,j)=>{b.disabled=true;b.className='opt '+(q.answer.includes('ABCDEFG'[j])?'yes':pick.includes('ABCDEFG'[j])?'no':'')})
- app.querySelector('section').innerHTML=explain(q,pick)
+ go.hidden=false
+ bs.forEach((b,j)=>{
+  const letter='ABCDEFG'[j],correct=q.answer.includes(letter),chosen=pick.includes(letter)
+  b.disabled=true
+  b.className='opt '+(correct?'yes':chosen?'no':'')
+  b.setAttribute('aria-pressed',chosen)
+  b.querySelector('path').setAttribute('d',correct?'M8 14l4 4 8-9':'M9 9l10 10M19 9L9 19')
+ })
+ const result=app.querySelector('section')
+ result.innerHTML=explain(q,pick)
+ Array.from(result.children).forEach((el,i)=>el.style.setProperty('--step',i))
  go.previousElementSibling.textContent='已作答'
  go.disabled=false;go.textContent=done===t?'查看总结':'下一道未答'
- go.onclick=()=>draw(pending(k+1))
+ go.onclick=()=>turnPage(pending(k+1))
  const bottom=go.cloneNode(true)
  bottom.onclick=go.onclick
  app.querySelector('section').append(bottom)
 }
 if(s.a[k]){reveal();return}
+updateMode()
 go.disabled=pick.length<(m?2:1)
 bs.forEach((b,i)=>{
  b.classList.toggle('on',pick.includes('ABCDEFG'[i]));b.setAttribute('aria-pressed',b.classList.contains('on'))
  b.onclick=()=>{if(!m)bs.forEach(x=>x.classList.remove('on'));b.classList.toggle('on')
  pick=bs.map((x,j)=>x.classList.contains('on')?'ABCDEFG'[j]:'').join('')
+ if(!m&&instant){submit();return}
  s.drafts[k]=pick;saveState();go.disabled=pick.length<(m?2:1);go.previousElementSibling.textContent='已选 '+pick.length+' 项';bs.forEach(x=>x.setAttribute('aria-pressed',x.classList.contains('on')))}
 })
-go.onclick=()=>{
+go.onclick=submit
+function submit(){
+ if(s.a[k]||!pick)return
  s.a[k]=pick
  delete s.drafts[k]
  saveState()
@@ -134,6 +213,7 @@ go.onclick=()=>{
  const stats=app.querySelector('p')
  stats.textContent=stats.textContent.split('已答')[0]+'已答 '+done+' / '+t+'　正确率 '+Math.round(100*(done-wrong().length)/done)+'%'
  app.querySelector('progress').value=done
+ light(done)
  if(done===t)app.querySelector('#jump').textContent='查看总结'
  reveal()
  celebrate(q,pick)
@@ -145,16 +225,21 @@ function celebrate(q,answer){
  const misses=q.answer.length-hits,extras=answer.length-hits
  const label=ok?(s.round>1?'这道错题，拿下了！':q.answer.length>1?'全部选对！':'答对了！'):
   (hits&&!extras?'方向对了，还差 '+misses+' 项':hits&&!misses?'正确项都找到了，多选了 '+extras+' 项':hits?'已经选对了 '+hits+' 项':'别急，这题可以再练')
- const tip=ok?'这题记下了，继续保持。':(q.title.match(/不正确|不属于|不包括|错误|不是/)?'留意题干中的否定词，再看选项。':hits?'对照下面的解析，看看哪一项容易混淆。':'先看题眼，稍后在错题轮再试一次。')
+ const tip=ok?'稳稳拿下，继续保持。':(q.title.match(/不正确|不属于|不包括|错误|不是/)?'留意题干中的否定词，再看选项。':hits?'对照下面的解析，看看哪一项容易混淆。':'先看题眼，稍后在错题轮再试一次。')
  const icon=ok?'<circle cx="24" cy="24" r="19"/><path d="M14 24l7 7 14-15"/>':'<path d="M24 40V26C24 15 12 14 6 14Q8 29 24 27M24 23C24 11 35 7 42 7Q42 23 24 23M13 41Q24 35 35 41"/>'
  rewardProgress()
  const section=app.querySelector('article>section')
- const stars=Array.from({length:ok?9:4},(_,i)=>'<i style="--x:'+Math.round(Math.cos(i*2.4)*44)+'px;--y:'+Math.round(Math.sin(i*2.4)*32)+'px;--delay:'+i*36+'ms">✦</i>').join('')
- section.insertAdjacentHTML('afterbegin','<div role="status" class="reward '+(ok?'win':'grow')+'"><div class="emblem"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>'+stars+'</div><div><strong>'+label+'</strong><div>'+tip+'</div></div></div>')
+ section.querySelector('.resultLine').remove()
+ const stars=Array.from({length:ok?5:3},(_,i)=>'<i style="--x:'+Math.round(Math.cos(i*2.4)*32)+'px;--y:'+Math.round(Math.sin(i*2.4)*25)+'px;--delay:'+i*36+'ms">✦</i>').join('')
+ const footer=app.querySelector('footer')
+ footer.querySelector('small').remove()
+ footer.insertAdjacentHTML('afterbegin','<div role="status" class="reward '+(ok?'win':'grow')+'"><div class="emblem"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>'+stars+'</div><div><strong>'+label+'</strong><div>'+(ok?tip:'正确答案 '+q.answer)+'</div></div></div>')
  const article=section.closest('article')
  article.classList.add('submitted')
- const note=article.querySelector('footer small')
- note.className=ok?'verdict win':'verdict grow'
- note.setAttribute('role','status')
- note.textContent=ok?'✓ 答对了！':'再接再厉'
+ if(!ok){
+  const nudge=document.createElement('p')
+  nudge.className='nudge'
+  nudge.textContent=tip
+  section.prepend(nudge)
+ }
 }

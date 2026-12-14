@@ -10,10 +10,10 @@ function setReading(on){
 function theme(){
  try{reading=localStorage.getItem('study-reading')==='on'}catch{}
  moon.setAttribute('aria-pressed',String(reading))
- moon.title=reading?'切换到宣纸':'切换到星夜'
- moon.querySelector('span').textContent=reading?'宣纸':'星夜'
+ moon.title=reading?'切换到晨曦':'切换到星夜'
+ moon.querySelector('span').textContent=reading?'晨曦':'星夜'
  const root=document.documentElement
- root.dataset.tone=reading?'night':'paper'
+ root.dataset.tone=reading?'night':'dawn'
  try{root.classList.toggle('still',localStorage.getItem('flf-cycle-motion')==='off')}catch{}
  const logo=reading?'night':'dawn'
  document.querySelector('.brand img').src='/'+logo+'.svg'
@@ -79,13 +79,37 @@ async function enter(quick){
   if(err.message.includes('占用'))$('identity').focus()
  }finally{opening=false}
 }
+const hills='<svg class="range" aria-hidden="true" viewBox="0 0 640 235" fill="currentColor" preserveAspectRatio="none"><path opacity=".13" d="M0 210L92 176 145 166 195 174 251 137 277 143 322 115 370 138 455 112 496 131 570 86 640 93V235H0Z"/><path opacity=".18" d="M0 220L128 191 192 203 271 169 307 174 361 142 414 158 465 147 530 167 640 121V235H0Z"/><path opacity=".31" d="M15 235L284 215 367 193 400 198 466 182 489 190 574 155 640 156V235Z"/></svg>'
+const birds='<svg class="birds" viewBox="0 0 178 68" fill="currentColor" aria-hidden="true"><path d="M0 33q14-4 22 5 4-10 20-13-14 5-18 19Q15 34 0 33M70 10q11-3 19 4 5-8 16-9-11 4-15 14Q82 11 70 10M56 56q7-2 12 3 4-7 11-8-8 5-10 11-6-5-13-6M130 26q9 0 11 4 4-6 14-6-9 3-13 10-4-6-12-8"/></svg>'
+let changing=false
+async function passage(fn){
+ if(changing)return
+ changing=true
+ try{
+  if(motionAllowed()&&document.startViewTransition){
+   document.documentElement.classList.add('passage')
+   await document.startViewTransition(fn).finished
+  }else fn()
+ }finally{changing=false;document.documentElement.classList.remove('passage')}
+}
 function lobby(){
+ document.body.classList.add("home")
  clearTimeout(timer);sync.hidden=true;$('switch').hidden=true
  course='';scrollTo(0,0)
  const progress=k=>session.get(k)?.state?.a.filter(Boolean).length??info[k]?.done??0
  const n=progress('mg')+progress('xg')
  const welcome=n?'两科本轮已答 '+n+' 题，按自己的节奏继续吧。':'先从一道题开始，慢慢找到节奏。'
- app.innerHTML='<div class="room"><div class="profile"><small>自习室识别号　#'+esc(info.tag)+'</small><h1>'+esc(info.name||'今天学哪一科？')+'</h1><p class="welcomeNote">✦　'+welcome+'</p><button id="rename">'+(info.name?'修改昵称':'设置昵称')+'</button></div><form id="nick" hidden><input aria-label="昵称" required maxlength="16" placeholder="昵称，不用真实姓名"><button class="main">保存昵称</button></form><div class="courses"></div><p id="feedback" role="status">两科进度分开保存。换设备请用昵称和原邀请码登录。</p></div>'
+ app.innerHTML=`
+  <section class="greeting">
+   <div class="vista"><div class="orb"></div>${hills}<div class="ink"></div>${birds}</div>
+   <div class="hello"><h1>今天学哪一科？</h1><p>${welcome}</p></div>
+  </section>
+  <div class="shelf courses"></div>
+  <div class="account"><small>${esc(info.name||'自习室')}　#${esc(info.tag)}</small>
+   <button id="rename">${info.name?'修改昵称':'设置昵称'}</button>
+  </div>
+  <form id="nick" hidden><input aria-label="昵称" required maxlength="16" placeholder="昵称，不用真实姓名"><button class="main">保存昵称</button></form>
+  <p id="feedback" role="status">两科进度分开保存。换设备请用昵称和原邀请码登录。</p>`
  $('rename').onclick=()=>{
   if(handle){$('feedback').textContent='修改昵称前，请退出并用昵称和原邀请码登录。';return}
  $('nick').hidden=!$('nick').hidden;$('nick').elements[0].value=info.name;$('nick').elements[0].focus()}
@@ -101,8 +125,18 @@ function lobby(){
  for(const [k,[label,total,long]] of Object.entries(subjects)){
   const saved=session.get(k)?.state
   const p=saved?{round:saved.round,total:saved.ids.length,done:saved.a.filter(Boolean).length}:info[k]
-  const b=document.createElement('button');b.className='subject '+k
-  b.innerHTML='<div class="land"><svg class="breeze" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 40Q120 136 278 47T450 60"/><path d="M-10 57Q130 125 280 56T450 68"/></svg><i aria-hidden="true">✦</i><strong>'+label+'</strong><span>'+total+' 题</span></div><div class="subjectbody"><div>'+long+'</div><progress value="'+(p?.done||0)+'" max="'+(p?.total||total)+'"></progress><div class="pair"><small>'+(p?(p.round>1?'错题 · ':'已答 ')+p.done+' / '+p.total:'尚未开始')+'</small><b>'+(p?'继续练习':'开始练习')+' <span>→</span></b></div></div>'
+  const b=document.createElement('button')
+  b.className='book '+k
+  const action=!p?'开始练习':p.done===p.total?'回顾本轮':'继续练习'
+  const progressText=p?(p.round>1?'错题 · ':'已答 ')+p.done+' / '+p.total:'尚未开始'
+  b.innerHTML=`
+   <div class="art"><div class="print"></div>
+    <span class="booktitle">${label}</span><span class="bookmeta">共 ${total} 题</span>
+    <i class="seal" aria-hidden="true">${k==='mg'?'温故':'知新'}</i>
+   </div>
+   <div class="desc"><div>${long}</div><progress max="${p?.total||total}" value="${p?.done||0}"></progress>
+    <div class="pair"><small>${progressText}</small><strong>${action}　→</strong></div>
+   </div>`
   b.onclick=async()=>{
     if(opening)return
     b.classList.add('entering')
@@ -113,9 +147,12 @@ function lobby(){
       course=k;who=label;Q=result.questions;hint=result.hint||makeHints(Q)
       s=result.state||{ids:shuffle(Q.map((_,i)=>i)),a:[],round:1}
       session.set(k,{state:s,questions:Q,hint})
-      sync.hidden=false;$('switch').hidden=false
-      draw()
-      if(restored){clearTimeout(timer);dirty=false;sync.textContent='已同步 ✓'}
+      await passage(()=>{
+       document.body.classList.remove('home')
+       sync.hidden=false;$('switch').hidden=false
+       draw(p&&p.done===p.total?s.ids.length:s.pos)
+       if(restored){clearTimeout(timer);dirty=false;sync.textContent='已同步 ✓'}
+      })
     }catch(err){$('feedback').textContent=err.message}
     finally{opening=false;b.classList.remove('entering')}
   }
@@ -127,5 +164,5 @@ $('switch').onclick=async()=>{
  await flush()
  if(dirty||busy){sync.textContent='保存后再切换';return}
  session.get(course).state=s
- lobby()
+ await passage(lobby)
 }
