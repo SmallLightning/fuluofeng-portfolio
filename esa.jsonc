@@ -1,6 +1,6 @@
 {
   "entry": "./src/index.js",
-  "edgeFunctionFirst": ["/wind/*"],
+  "edgeFunctionFirst": ["/wind/*", "/study-api/*"],
   "installCommand": "",
   "buildCommand": "npm run build",
   "assets": { "directory": "./dist" }

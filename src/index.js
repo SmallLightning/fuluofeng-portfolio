@@ -19,8 +19,51 @@ function valid(x){
  Array.isArray(x[6])&&x[6].length===16&&x[6].every(i=>Number.isInteger(i)&&i>=0&&i<=999)&&
  Number.isInteger(x[7])&&x[7]>=0&&x[7]<=99999
 }
+async function classroom(request,url){
+ const path=url.pathname
+ if(request.method!=='POST'||url.protocol!=='https:'||request.headers.get('Origin')!==url.origin)return reply(403)
+ if(!['/study-api/setup','/study-api/open','/study-api/save'].includes(path))return reply(404)
+ const kv=new EdgeKV({namespace:'windeye'})
+ const read=k=>kv.get('mg1_'+k,{type:'text'})
+ const auth=request.headers.get('Authorization')||''
+ if(path==='/study-api/setup'){
+   if(!/^Bearer [A-Za-z0-9_-]{32,128}$/.test(auth)||limit('study-admin',30))return reply(403)
+   const secret=await kv.get('admin_secret',{type:'text'})
+   if(!secret||auth!=='Bearer '+secret)return reply(403)
+   const k=url.searchParams.get('part')
+   if(!/^(codes|q[0-5])$/.test(k))return reply(400)
+   const value=await request.text()
+   if(value.length>95000||!Array.isArray(JSON.parse(value)))return reply(400)
+   await kv.put('mg1_'+k,value)
+   return reply(200,{ok:true})
+ }
+ if(!/^Bearer [a-f0-9]{32}$/.test(auth))return reply(401)
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(auth.slice(7)))
+ const id=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')
+ const codes=JSON.parse(await read('codes')||'[]')
+ if(!codes.includes(id))return reply(401)
+ if(limit('study'+id,150))return reply(429)
+ const key='s'+id
+ if(path==='/study-api/open'){
+   const [state,...pages]=await Promise.all([key,...Array.from({length:6},(_,i)=>'q'+i)].map(read))
+   if(pages.some(x=>!x))return reply(503)
+   const questions=pages.flatMap(v=>JSON.parse(v))
+   if(questions.length!==511)return reply(503)
+   return reply(200,{questions,state:JSON.parse(state||'null')})
+ }
+ const text=await request.text()
+ if(text.length>20000)return reply(413)
+ const s=JSON.parse(text)
+ if(!Array.isArray(s.ids)||!s.ids.length||s.ids.length>511||new Set(s.ids).size!==s.ids.length||
+    !s.ids.every(n=>Number.isInteger(n)&&n>=0&&n<511)||!Array.isArray(s.a)||s.a.length>s.ids.length||
+    !Number.isInteger(s.round)||s.round<1||!Number.isInteger(s.pos)||s.pos<0||s.pos>s.ids.length||
+    !s.drafts||typeof s.drafts!=='object'||![...s.a,...Object.values(s.drafts)].every(v=>v===null||typeof v==='string'&&/^[A-G]{0,7}$/.test(v)))return reply(400)
+ await kv.put('mg1_'+key,JSON.stringify({ids:s.ids,a:s.a,drafts:s.drafts,round:s.round,pos:s.pos}))
+ return reply(200,{ok:true})
+}
 async function handle(request){
  const url=new URL(request.url),path=url.pathname
+ if(path.startsWith('/study-api/'))return classroom(request,url)
  if(path==='/admin')return new Response(null,{status:302,headers:{Location:'/admin/'}})
  if(!['/wind/day','/wind/collect','/wind/status'].includes(path))return reply(404)
  const kv=new EdgeKV({namespace:'windeye'})
