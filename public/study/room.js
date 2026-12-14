@@ -5,21 +5,36 @@ const pref='flf-appearance-v2'
 function readPrefs(){
  try{return JSON.parse(localStorage.getItem(pref))||{}}catch{return {}}
 }
+const moon=$('reading')
+let reading=false
+function setReading(on){
+ reading=on
+ try{localStorage.setItem('study-reading',on?'on':'off')}catch{}
+}
 function theme(){
+ try{reading=localStorage.getItem('study-reading')==='on'}catch{}
+ moon.setAttribute('aria-pressed',String(reading))
+ moon.title=reading?'退出星夜阅读，恢复原主题':'开启星夜阅读'
+
  const data=readPrefs(),hour=new Date().getHours()
  const manual=['jade','dawn','dusk','night'].includes(data.manual)?data.manual:'jade'
- const t=data.follow?(hour<5||hour>=20?'night':hour<9?'dawn':hour<17?'jade':'dusk'):manual
+ const t=reading?'night':data.follow?(hour<5||hour>=20?'night':hour<9?'dawn':hour<17?'jade':'dusk'):manual
  const root=document.documentElement
  root.dataset.tone=t
  try{root.classList.toggle('still',localStorage.getItem('flf-cycle-motion')==='off')}catch{}
- $('theme').value=data.follow?'auto':t
+ $('theme').value=reading?'night':data.follow?'auto':t
  const logo=t==='jade'?'bolt':t
  document.querySelector('.brand img').src='/'+logo+'.svg'
  document.querySelector('link[rel=icon]').href='/'+(t==='jade'?'tiny':t+'-tiny')+'.svg'
 }
 $('theme').onchange=e=>{
  const v=e.target.value
+ setReading(false)
  try{localStorage.setItem(pref,JSON.stringify({...readPrefs(),follow:v==='auto',manual:v==='auto'?'jade':v}))}catch{}
+ changeTheme()
+}
+moon.onclick=()=>{setReading(!reading);changeTheme()}
+function changeTheme(){
  if(document.startViewTransition&&!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(theme).ready.catch(()=>{})
  else theme()
 }
@@ -85,12 +100,3 @@ $('switch').onclick=async()=>{
  session.get(course).state=s
  lobby()
 }
-const moon=$('reading')
-function reading(on){
- document.documentElement.classList.toggle('reading',on)
- moon.setAttribute('aria-pressed',String(on))
- moon.title=on?'关闭夜间阅读，恢复原主题':'夜间阅读'
- try{localStorage.setItem('study-reading',on?'on':'off')}catch{}
-}
-reading(document.documentElement.classList.contains('reading'))
-moon.onclick=()=>reading(moon.getAttribute('aria-pressed')!=='true')
