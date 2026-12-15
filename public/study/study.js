@@ -3,11 +3,17 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 let Q,s,pick,who='毛概',token='',timer,busy=false,dirty=false
 let loginName='',handle=''
 async function api(route,body){
- const r=await fetch('/study-api/'+route,{method:'POST',cache:'no-store',headers:{Authorization:handle?'Device '+handle:'Bearer '+token,'X-Study-Name':encodeURIComponent(loginName),'Content-Type':'application/json'},body,keepalive:true,signal:AbortSignal.timeout(18000)})
+ if(location.protocol!=='https:')throw Error('请通过 https://fuluofeng.me/study/ 打开自习室。')
+ let r
+ try{
+  r=await fetch('/study-api/'+route,{method:'POST',cache:'no-store',headers:{Authorization:handle?'Device '+handle:'Bearer '+token,'X-Study-Name':encodeURIComponent(loginName),'Content-Type':'application/json'},body,keepalive:true,signal:window.AbortSignal?.timeout?.(18000)})
+ }catch{throw Error('网络连接失败或超时，请切换网络后重试。')}
+ if(r.status===403)throw Error('请求被拒绝（403）。请在系统浏览器直接打开 https://fuluofeng.me/study/ 。')
+ if(r.status===503)throw Error('自习室服务暂时不可用（503），请稍后重试。')
  if(r.status===409)throw Error('该邀请码已有人占用。如是本人更换设备，请用昵称和邀请码重新登录。')
  if(r.status===429)throw Error('操作比较频繁，请稍等一分钟再试。')
  if(r.status===401&&handle)throw Error('快捷登录已失效，请用昵称和邀请码重新登录。')
- if(!r.ok)throw Error(r.status===401?'个人码无效或已停用，请联系分享人。':'未能连接自习室，请稍后重试。')
+ if(!r.ok)throw Error(r.status===401?'个人码无效或已停用，请联系分享人。':'未能连接自习室（'+r.status+'），请稍后重试。')
  return r.json()
 }
 function saveState(){
