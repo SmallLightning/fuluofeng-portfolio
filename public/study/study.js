@@ -2,11 +2,11 @@ const $=id=>document.getElementById(id),app=$('app'),gate=$('gate'),sync=$('sync
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let Q,s,pick,who='毛概',token='',timer,busy=false,dirty=false
 let loginName='',handle=''
-async function api(route,body){
+async function api(route,body,signal){
  if(location.protocol!=='https:')throw Error('请通过 https://fuluofeng.me/study/ 打开自习室。')
  let r
  try{
-  r=await fetch('/study-api/'+route,{method:'POST',cache:'no-store',headers:{Authorization:handle?'Device '+handle:'Bearer '+token,'X-Study-Name':encodeURIComponent(loginName),'Content-Type':'application/json'},body,keepalive:true,signal:window.AbortSignal?.timeout?.(18000)})
+  r=await fetch('/study-api/'+route,{method:'POST',cache:'no-store',headers:{Authorization:handle?'Device '+handle:'Bearer '+token,'X-Study-Name':encodeURIComponent(loginName),'Content-Type':'application/json'},body,keepalive:true,signal:signal||window.AbortSignal?.timeout?.(18000)})
  }catch{throw Error('网络连接失败或超时，请切换网络后重试。')}
  if(r.status===403)throw Error('请求被拒绝（403）。请在系统浏览器直接打开 https://fuluofeng.me/study/ 。')
  if(r.status===503)throw Error('自习室服务暂时不可用（503），请稍后重试。')
@@ -43,7 +43,26 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function wrong(){return s.ids.filter((i,k)=>s.a[k]&&s.a[k]!=Q[i].answer)}
-function redo(all){if(all&&!confirm("这将清空本轮进度并重新随机排题，确定吗？"))return;s={ids:shuffle(all?Q.map((_,i)=>i):wrong()),a:[],round:all?1:s.round+1};draw()}
+// Flags follow the same round positions as answers, without changing accuracy.
+function flagged(k){return !!s.unsure?.includes(k)}
+function reviewIds(){return s.ids.filter((id,k)=>s.a[k]&&(flagged(k)||s.a[k]!==Q[id].answer))}
+function markControl(result,k){
+ const button=document.createElement('button')
+ button.className='unsure'
+ button.type='button'
+ button.innerHTML='<svg viewBox="0 0 20 22" width="16" height="18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h12v16l-6-4-6 4z"/></svg><span></span>'
+ function paint(){
+  button.setAttribute('aria-pressed',String(flagged(k)))
+  button.lastElementChild.textContent=flagged(k)?'已加入错题本 · 取消':'不确定 · 加入错题本'
+ }
+ button.onclick=()=>{
+  s.unsure=flagged(k)?s.unsure.filter(i=>i!==k):[...s.unsure||[],k]
+  paint();saveState();flush()
+ }
+ paint()
+ result.querySelector('.resultLine').after(button)
+}
+function redo(all){if(all&&!confirm("这将清空本轮进度并重新随机排题，确定吗？"))return;s={ids:shuffle(all?Q.map((_,i)=>i):reviewIds()),a:[],round:all?1:s.round+1};draw()}
 function explain(q,v){
  const answer='<p class="resultLine '+(v===q.answer?'yes':'no')+'">'+
   (v===q.answer?'你选的 '+v+' 完全正确':'你的答案 '+v+'　正确答案 '+q.answer)+'</p>'
@@ -61,7 +80,7 @@ function statusAt(i){return !s.a[i]?'未答':s.a[i]===Q[s.ids[i]].answer?'答对
 function pending(from=0){let t=s.ids.length;for(let j=0;j<t;j++){let i=(from+j)%t;if(!s.a[i])return i}return t}
 function overview(){
  let pos=s.pos
- app.innerHTML='<article><h2>题目总览 · '+s.ids.length+' 题</h2><div class=tools><header><button id=back>返回原位</button><select aria-label="答题状态"><option>全部</option><option>未答</option><option>答错</option><option>答对</option></select><button id=resume>继续练习</button></header><input type=search placeholder="搜索练习序号、原题号或题干" aria-label="搜索题目"><small id=count></small></div><div id=list></div></article>'
+ app.innerHTML='<article><h2>题目总览 · '+s.ids.length+' 题</h2><div class=tools><header><button id=back>返回原位</button><select aria-label="答题状态"><option>全部</option><option>未答</option><option>答错</option><option>答对</option><option>不确定</option><option>错题本</option></select><button id=resume>继续练习</button></header><input type=search placeholder="搜索练习序号、原题号或题干" aria-label="搜索题目"><small id=count></small></div><div id=list></div></article>'
  let input=app.querySelector('input'),sel=app.querySelector('select'),list=app.querySelector('#list')
  app.querySelector('#back').onclick=()=>turnPage(pos,-1)
  let resume=app.querySelector('#resume')
@@ -70,9 +89,10 @@ function overview(){
  function fill(){
  let v=input.value.trim(),n=0
  list.innerHTML=s.ids.map((id,i)=>{let q=Q[id],a=statusAt(i)
- if(sel.selectedIndex&&sel.value!==a||v&&String(i+1)!==v&&String(q.num)!==v&&!q.title.includes(v))return ''
+ const matches=sel.value==='不确定'?flagged(i):sel.value==='错题本'?(flagged(i)||a==='答错'):!sel.selectedIndex||sel.value===a
+ if(!matches||v&&String(i+1)!==v&&String(q.num)!==v&&!q.title.includes(v))return ''
  n++
- return '<button class="entry '+(a==='答对'?'yes':a==='答错'?'no':'')+(pos===i?' active':'')+'" data-i="'+i+'"><small>第 '+(i+1)+' 题 · '+a+' · '+q.type+' · 原卷第 '+q.page+' 页 / '+q.num+' 题</small><br>'+esc(q.title)+'</button>'}).join('')
+ return '<button class="entry '+(a==='答对'?'yes':a==='答错'?'no':'')+(pos===i?' active':'')+'" data-i="'+i+'"><small>第 '+(i+1)+' 题 · '+a+(flagged(i)?' · 不确定':'')+' · '+q.type+' · 原卷第 '+q.page+' 页 / '+q.num+' 题</small><br>'+esc(q.title)+'</button>'}).join('')
  app.querySelector('#count').textContent=n?'共 '+n+' 题，点击题干跳转':'没有匹配的题目'
  scrollTo(0,0)}
  list.onclick=e=>{let b=e.target.closest('button');if(b)turnPage(+b.dataset.i,+b.dataset.i<pos?-1:1)}
@@ -130,19 +150,20 @@ function rewardProgress(){
 let instant=true
 try{instant=localStorage.getItem('study-instant')!=='off'}catch{}
 const motionAllowed=()=>!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+const narrow=matchMedia('(max-width: 760px)')
 function turnPage(at,direction=1){
- if(!motionAllowed()){draw(at);return}
+ if(!motionAllowed()){draw(at,true);return}
  const root=document.documentElement
  if(document.startViewTransition){
   if(root.hasAttribute('data-turn'))return
   root.dataset.turn=direction>0?'forward':'back'
   // At the top only the question moves. From a scrolled explanation,
   // change the viewport behind the outgoing snapshot instead of scrolling it.
-  root.classList.toggle('turnCard',scrollY<2&&!!app.querySelector('.question')&&at<s.ids.length)
-  const transition=document.startViewTransition(()=>draw(at))
+  root.classList.toggle('turnCard',!!app.querySelector('.question')&&Math.abs(narrow.matches?app.querySelector('nav').getBoundingClientRect().top-4:scrollY)<2&&at<s.ids.length)
+  const transition=document.startViewTransition(()=>draw(at,true))
   transition.finished.finally(()=>{delete root.dataset.turn;root.classList.remove('turnCard')})
  }else{
-  draw(at)
+  draw(at,true)
   app.querySelector('article')?.animate?.([{transform:'translateX('+direction*12+'px)'},{transform:'none'}],
    {duration:320,easing:'cubic-bezier(.16,.76,.2,1)'})
  }
@@ -151,21 +172,36 @@ function optionMarkup(text,i){
  const icon='<svg class="answer-icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" pathLength="1"/><path pathLength="1"/></svg>'
  return '<button class="opt" style="--order:'+i+'"><span class="letter">'+'ABCDEFG'[i]+'</span><span class="choice">'+esc(text)+'</span>'+icon+'</button>'
 }
-function draw(at){
+function draw(at,turn=false){
  let t=s.ids.length,done=s.a.filter(Boolean).length,w=wrong(),k=at??s.pos??pending()
  s.pos=k;s.drafts??={};pick=s.a[k]||s.drafts[k]||'';saveState()
- app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题重做 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><div class="rail"><div class="track"><progress aria-label="本轮进度" value="'+done+'" max="'+t+'"></progress></div></div><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
+ app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题本重练 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><div class="rail"><div class="track"><progress aria-label="本轮进度" value="'+done+'" max="'+t+'"></progress></div></div><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
  light(done)
- scrollTo(0,0)
+ const align=turn&&narrow.matches&&k<t
+ if(!align)scrollTo(0,0)
  app.querySelector('#prev').onclick=()=>turnPage(k-1,-1)
  app.querySelector('#all').onclick=overview
  if(k<t-1)app.querySelector('#next').onclick=()=>turnPage(k+1)
  if(k<t)app.querySelector('#jump').onclick=()=>turnPage(pending(k+1))
- if(k===t&&done===t){app.insertAdjacentHTML('beforeend','<article><h2>正确率 '+Math.round(100*(t-w.length)/t)+'%　·　错题 '+w.length+'</h2>'+(w.length?'<button class=main onclick="redo(false)">重做这 '+w.length+' 道错题</button> ':'全部答对了！ ')+'<button onclick="redo(true)">重新随机练习</button>'+w.map(i=>'<details><summary>'+esc(Q[i].title)+'</summary>'+explain(Q[i],s.a[s.ids.indexOf(i)])+'</details>').join('')+'</article>');return}
+ if(k===t&&done===t){
+  const review=reviewIds()
+  app.insertAdjacentHTML('beforeend','<article><h2>正确率 '+Math.round(100*(t-w.length)/t)+'%　·　答错 '+w.length+'　·　不确定 '+(s.unsure?.length||0)+'</h2>'+
+   (review.length?'<button class=main onclick="redo(false)">重练错题本 · '+review.length+' 题</button> ':'全部答对了！ ')+
+   '<button onclick="redo(true)">重新随机练习</button>'+review.map(i=>{
+    const index=s.ids.indexOf(i)
+    return '<details><summary>'+(flagged(index)?'不确定':'答错')+' · '+esc(Q[i].title)+'</summary>'+explain(Q[i],s.a[index])+'</details>'
+   }).join('')+'</article>')
+  return
+ }
 let q=Q[s.ids[k]],m=q.answer.length>1
 app.insertAdjacentHTML('beforeend','<article class="question '+(m?'multi':'single')+'"><div class="type">' +'<span class="mark" aria-hidden="true"></span><strong>'+(m?'多选题':'单选题')+'</strong><span class="rule">'+(m?'至少选 2 项':'只选 1 项')+'</span></div>'+
  (m?'':'<label class="autoJudge"><input type="checkbox" id="instant" '+(instant?'checked':'')+'>单选即判</label>')+
  '<small>第 '+(k+1)+' 题 · 原卷第 '+q.page+' 页　/　'+q.num+' 题</small><h2>'+esc(q.title)+'</h2>'+q.opts.map(optionMarkup).join('')+'<footer><small>'+(m?'可多选，选全得分':'请选择一项')+'</small><button class=main disabled>提交答案</button></footer><section></section></article>')
+if(align){
+ const nav=app.querySelector('nav')
+ nav.classList.add('readingAnchor')
+ window.scrollTo({top:scrollY+nav.getBoundingClientRect().top-4,behavior:'instant'})
+}
 let bs=[...app.querySelectorAll('.opt')],go=app.querySelector('footer button')
 
 function updateMode(){
@@ -190,6 +226,7 @@ function reveal(){
  })
  const result=app.querySelector('section')
  result.innerHTML=explain(q,pick)
+ if(pick===q.answer)markControl(result,k)
  Array.from(result.children).forEach((el,i)=>el.style.setProperty('--step',i))
  go.previousElementSibling.textContent='已作答'
  go.disabled=false;go.textContent=done===t?'查看总结':'下一道未答'
@@ -229,7 +266,7 @@ function celebrate(q,answer){
  const ok=q.answer===answer
  const hits=[...answer].filter(x=>q.answer.includes(x)).length
  const misses=q.answer.length-hits,extras=answer.length-hits
- const label=ok?(s.round>1?'这道错题，拿下了！':q.answer.length>1?'全部选对！':'答对了！'):
+ const label=ok?(s.round>1?'这道题，拿下了！':q.answer.length>1?'全部选对！':'答对了！'):
   (hits&&!extras?'方向对了，还差 '+misses+' 项':hits&&!misses?'正确项都找到了，多选了 '+extras+' 项':hits?'已经选对了 '+hits+' 项':'别急，这题可以再练')
  const tip=ok?'稳稳拿下，继续保持。':(q.title.match(/不正确|不属于|不包括|错误|不是/)?'留意题干中的否定词，再看选项。':hits?'对照下面的解析，看看哪一项容易混淆。':'先看题眼，稍后在错题轮再试一次。')
  const icon=ok?'<circle cx="24" cy="24" r="19"/><path d="M14 24l7 7 14-15"/>':'<path d="M24 40V26C24 15 12 14 6 14Q8 29 24 27M24 23C24 11 35 7 42 7Q42 23 24 23M13 41Q24 35 35 41"/>'

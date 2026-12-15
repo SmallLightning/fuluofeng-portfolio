@@ -102,11 +102,14 @@ async function classroom(request,url){
  const text=await request.text()
  if(text.length>20000)return reply(413)
  const s=JSON.parse(text)
+ const {ids,a,unsure=[]}=s
  if(!Array.isArray(s.ids)||!s.ids.length||s.ids.length>size||new Set(s.ids).size!==s.ids.length||
     !s.ids.every(n=>Number.isInteger(n)&&n>=0&&n<size)||!Array.isArray(s.a)||s.a.length>s.ids.length||
+    !Array.isArray(unsure)||unsure.length>ids.length||new Set(unsure).size!==unsure.length||
+    !unsure.every(k=>Number.isInteger(k)&&k>=0&&k<ids.length&&a[k])||
     !Number.isInteger(s.round)||s.round<1||!Number.isInteger(s.pos)||s.pos<0||s.pos>s.ids.length||
     !s.drafts||typeof s.drafts!=='object'||![...s.a,...Object.values(s.drafts)].every(v=>v===null||typeof v==='string'&&/^[A-G]{0,7}$/.test(v)))return reply(400)
- await kv.put('mg1_'+key,JSON.stringify({ids:s.ids,a:s.a,drafts:s.drafts,round:s.round,pos:s.pos}))
+ await kv.put('mg1_'+key,JSON.stringify({ids:s.ids,a:s.a,drafts:s.drafts,round:s.round,pos:s.pos,unsure}))
  return reply(200,{ok:true})
 }
 async function handle(request){

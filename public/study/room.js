@@ -121,6 +121,37 @@ async function passage(fn,chapter=false){
   }
  }finally{changing=false;root.classList.remove('passage','chapter')}
 }
+function loadingCourse(k,label,p,trigger){
+ const dialog=document.createElement('dialog')
+ const abort=new AbortController()
+ dialog.className='loadingCourse '+k
+ dialog.setAttribute('aria-labelledby','courseTitle')
+ dialog.innerHTML=`<div class="art"><div class="print"></div><span class="booktitle">${label}</span><i class="seal">${k==='mg'?'温故':'知新'}</i></div>
+  <div class="loadBody"><h2 id="courseTitle" role="status">正在打开${label}…</h2>
+  <p>${p?.done?'本轮已答 '+p.done+' 题，正在读取练习进度。':'正在准备题目和解析。'}</p>
+  <div class="flow"></div><button class="retry main" hidden>重新加载</button><button class="cancel">返回选科</button></div>`
+ document.body.append(dialog)
+ const show=()=>{if(!dialog.open)dialog.showModal()}
+ const delay=setTimeout(show,160)
+ const slow=setTimeout(()=>{dialog.querySelector('p').textContent='网络有点慢，仍在读取。也可以返回选科后重试。'},4800)
+ const timeout=setTimeout(()=>abort.abort(),18000)
+ const clear=()=>{clearTimeout(delay);clearTimeout(slow);clearTimeout(timeout)}
+ const close=()=>{clear();dialog.close();dialog.remove()}
+ let cancelled=false
+ const cancel=()=>{cancelled=true;abort.abort();close()}
+ dialog.oncancel=e=>{e.preventDefault();cancel()}
+ dialog.querySelector('.cancel').onclick=cancel
+ dialog.querySelector('.retry').onclick=()=>{close();trigger.click()}
+ return {signal:abort.signal,close,fail(message){
+  clear()
+  if(cancelled)return
+  dialog.querySelector('h2').textContent='暂时没能打开'+label
+  dialog.querySelector('p').textContent=message
+  dialog.querySelector('.flow').hidden=true
+  dialog.querySelector('.retry').hidden=false
+  show()
+ }}
+}
 function lobby(){
  document.body.classList.add("home")
  clearTimeout(timer);sync.hidden=true;$('switch').hidden=true
@@ -157,7 +188,7 @@ function lobby(){
   const b=document.createElement('button')
   b.className='book '+k
   const action=!p?'开始练习':p.done===p.total?'回顾本轮':'继续练习'
-  const progressText=p?(p.round>1?'错题 · ':'已答 ')+p.done+' / '+p.total:'尚未开始'
+  const progressText=p?(p.round>1?'错题本 · ':'已答 ')+p.done+' / '+p.total:'尚未开始'
   b.innerHTML=`
    <div class="art"><div class="print"></div>
     <span class="booktitle">${label}</span><span class="bookmeta">共 ${total} 题</span>
@@ -170,8 +201,10 @@ function lobby(){
     if(opening||changing)return
     b.classList.add('entering')
     opening=true;$('feedback').textContent='正在打开'+label+'…'
+    const loading=session.has(k)?null:loadingCourse(k,label,p,b)
     try{
-      const result=session.get(k)||await api('open?course='+k)
+      const result=session.get(k)||await api('open?course='+k,undefined,loading.signal)
+      loading?.close()
       const restored=!!result.state
       course=k;who=label;Q=result.questions;hint=result.hint||makeHints(Q)
       s=result.state||{ids:shuffle(Q.map((_,i)=>i)),a:[],round:1}
@@ -182,8 +215,11 @@ function lobby(){
        draw(p&&p.done===p.total?s.ids.length:s.pos)
        if(restored){clearTimeout(timer);dirty=false;sync.textContent='已同步 ✓'}
       },true)
-    }catch(err){$('feedback').textContent=err.message}
-    finally{opening=false;b.classList.remove('entering')}
+    }catch(err){
+      if(loading?.signal.aborted&&err.name==='AbortError')loading.fail('连接超时，请稍后重试。')
+      else loading?.fail(err.message)
+      if($('feedback'))$('feedback').textContent=loading?'点击课程即可重新打开。':err.message
+    }finally{opening=false;b.classList.remove('entering')}
   }
   app.querySelector('.courses').append(b)
  }

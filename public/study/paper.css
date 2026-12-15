@@ -532,3 +532,34 @@ body .top{background:transparent}
 }
 
 @keyframes arrive{from{transform:translateY(7px)}to{transform:none}}
+
+/* Keep the navigation visible even when the incoming question is short. */
+@media(max-width:760px){
+ #app:has(>nav.readingAnchor){padding-bottom:0}
+ nav.readingAnchor+.question{position:relative}
+ nav.readingAnchor+.question::after{content:"";position:absolute;pointer-events:none;inset:0 0 auto;height:100vh;height:100lvh}
+}
+.question .unsure{display:flex;align-items:center;gap:8px;margin:12px 0 18px;padding:9px 14px;font-size:14px;color:var(--accent);background:var(--paper);border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:22px}
+.unsure svg{fill:none}
+.question .unsure[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 9%,var(--paper));border-color:currentColor}
+.unsure[aria-pressed=true] svg{fill:currentColor}
+.loadingCourse{width:min(394px,89vw);padding:0;overflow:auto;border:1px solid var(--line);border-radius:21px;color:var(--deep);background:var(--paper);box-shadow:0 22px 80px #25160d29}
+.loadingCourse::backdrop{background:#261c194f;backdrop-filter:blur(7px)}
+.loadingCourse .art{height:128px;display:flex;gap:10px;align-items:center;padding:25px}
+.loadingCourse .seal{margin:0;position:static}
+.loadingCourse.xg .art{background:#e4e6fa;color:#443f77}
+[data-tone=night] .loadingCourse .art{background:#40334e;color:#fff4ff}
+[data-tone=night] .loadingCourse.xg .art{background:#234355;color:#edf9ff}
+.loadBody{padding:22px 25px 16px}
+.loadBody h2{margin:0;font:700 20px/1.5 system-ui}
+.loadBody p{font-size:14px;margin:7px 0 17px;color:var(--gray)}
+.flow{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.flow:before{content:"";display:block;height:100%;width:42%;border-radius:4px;background:var(--accent)}
+.xg .flow:before{background:#9785d7}
+.loadBody .cancel{border:none;background:none;color:var(--gray);font-size:14px;padding:10px 0 0;margin-top:6px}
+.loadBody .retry{margin-right:20px}
+@keyframes streamInk{from{transform:translateX(-105%)}to{transform:translateX(245%)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .loadingCourse[open]{animation:arrive .32s var(--ease)}
+ html:not(.still) .flow:before{animation:streamInk 1.35s ease-in-out infinite}
+}
