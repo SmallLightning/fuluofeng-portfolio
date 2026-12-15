@@ -66,14 +66,14 @@ function redo(all){if(all&&!confirm("这将清空本轮进度并重新随机排�
 function explain(q,v){
  const answer='<p class="resultLine '+(v===q.answer?'yes':'no')+'">'+
   (v===q.answer?'你选的 '+v+' 完全正确':'你的答案 '+v+'　正确答案 '+q.answer)+'</p>'
- return answer+hint(q)+q.opts.map((o,j)=>{
+ return answer+hint(q)+studyReadingPanel(q)+q.opts.map((o,j)=>{
   const l='ABCDEFG'[j],hit=q.answer.includes(l)
   const explanation=q.why[j].trim()
   const suffix='结合题干判断：'+q.note.trim()
   const why=explanation.endsWith(suffix)&&explanation.length>suffix.length?explanation.slice(0,-suffix.length):explanation
   const chosen=v.includes(l)
   const status=hit?(chosen||q.answer.length===1?'正确':'漏选'):chosen?'误选':'排除'
-  return '<div class="analysis '+(hit?'correct':chosen?'mistake':'excluded')+'"><strong>'+l+' · '+status+'</strong><span>'+esc(o)+'</span><div>'+esc(why)+'</div></div>'
+  return '<div class="analysis '+(hit?'correct':chosen?'mistake':'excluded')+'"><strong>'+l+' · '+status+'</strong><span>'+esc(o)+'</span><div>'+esc(displayReason(q,why))+optionReading(q,j)+'</div></div>'
  }).join('')
 }
 function statusAt(i){return !s.a[i]?'未答':s.a[i]===Q[s.ids[i]].answer?'答对':'答错'}
@@ -285,4 +285,139 @@ function celebrate(q,answer){
   nudge.textContent=tip
   section.prepend(nudge)
  }
+}
+
+const studyRefs=[
+  [
+    "百年历史决议（2021）",
+    "https://www.miit.gov.cn/xwdt/szyw/art/2021/art_78a094259245416f951f998cd224d65b.html"
+  ],
+  [
+    "党章（2022）",
+    "https://chinajob.mohrss.gov.cn/h5/c/2022-10-27/363200.shtml"
+  ],
+  [
+    "十九大报告（2017）",
+    "https://lxjj.gov.cn/contents/17/3401.html"
+  ],
+  [
+    "二十大报告（2022）",
+    "https://www.mfa.gov.cn/ziliao_674904/zt_674979/dnzt_674981/qtzt/twwt/xjpzsjstzyjh/202304/t20230410_11057003.html"
+  ],
+  [
+    "历史决议（1981）",
+    "https://yndx.gov.cn/html/210507/14467.html"
+  ],
+  [
+    "香港基本法",
+    "https://www.hmo.gov.cn/2026/08/23/ARTIBTXcR7YFbYzoa2zMztm7260823.shtml"
+  ],
+  [
+    "二十届三中全会决定（2024）",
+    "https://www.fmprc.gov.cn/web/wjb_673085/zzjg_673183/xws_674681/xgxw_674683/202407/t20240721_11457414.shtml"
+  ],
+  [
+    "宪法（2018年修正）",
+    "https://www.zscourt.gov.cn/flfg/content/18378/81951.html"
+  ],
+  [
+    "新发展理念·篇目介绍",
+    "https://www.cac.gov.cn/2021-08/16/c_1630704369471859.htm"
+  ],
+  [
+    "十八届三中全会公报（2013）",
+    "https://www.ndrc.gov.cn/fggz/tzgg/ggkx/201311/t20131120_1071694.html"
+  ],
+  [
+    "全面建成小康社会大事记",
+    "https://www.samr.gov.cn/zt/ndzt/2021n/fdbnlqhxzc/xdswsxbsskxj/art/2023/art_43ba8d38ff2b470da6135a6b4e13f908.html"
+  ],
+  [
+    "中国的民主（2021）",
+    "https://nmca.miit.gov.cn/xwdt/szyw/art/2021/art_e3f97557ff784e3a91e5c88628c5eec4.html"
+  ],
+  [
+    "全面从严治党决定（2026）",
+    "https://www.samr.gov.cn/jjz/ywdt/art/2026/art_6d090851dbaa497188353826ac7a61d2.html"
+  ],
+  [
+    "教育部·中国革命理论教学要点（2003）",
+    "https://www.moe.gov.cn/srcsite/A13/moe_772/200302/t20030216_80595.html"
+  ],
+  [
+    "十八大党章修正案决议（2012）",
+    "https://www.moe.gov.cn/jyb_xwfb/s6052/moe_838/201211/t20121114_144531.html"
+  ],
+  [
+    "台湾问题与新时代中国统一事业（2022）",
+    "https://www.zjsjw.gov.cn/toutiao/202604/t20260423_7340778.shtml"
+  ],
+  [
+    "遵义会议和红军长征的胜利",
+    "https://www.miit.gov.cn/ztzl/rdzt/dsxxjyzl/xxzl/art/2021/art_a43d76bc5e694806889c07fc36ec6adc.html"
+  ],
+  [
+    "教育强国建设规划纲要",
+    "https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202501/t20250119_1176193.html"
+  ],
+  [
+    "党史军史教育讲话",
+    "https://www.cac.gov.cn/2021-07/31/c_1629332473016163.htm"
+  ],
+  [
+    "文化传承发展座谈会讲话（2023）",
+    "https://hudong.moe.gov.cn/jyb_xwfb/moe_176/202308/t20230831_1077496.html"
+  ],
+  [
+    "生态文明建设的重大关系（2023）",
+    "https://www.mee.gov.cn/ywdt/szyw/202311/t20231115_1056497.shtml"
+  ],
+  [
+    "党史大事记（1921—1977）",
+    "https://www.ndrc.gov.cn/fggz/fgjh/djzc/202107/t20210702_1285248.html"
+  ],
+  [
+    "脱贫攻坚总结表彰大会讲话（2021）",
+    "https://www.moe.gov.cn/jyb_xwfb/moe_176/202102/t20210225_514949.html"
+  ],
+  [
+    "携手构建人类命运共同体（2023）",
+    "https://www.mfa.gov.cn/web/zyxw/202309/t20230926_11150108.shtml"
+  ],
+  [
+    "全面从严治党决定起草说明（2026）",
+    "https://www.news.cn/politics/20261101/b3a9dee44baf4f719b53067dce636e1d/c.html"
+  ],
+  [
+    "国家发改委·长江十年禁渔",
+    "https://www.ndrc.gov.cn/fggz/fzzlgh/gjfzgh/202112/t20211224_1309410.html"
+  ],
+  [
+    "碳达峰碳中和工作意见（2021）",
+    "https://www.mee.gov.cn/zcwj/zyygwj/202110/t20211024_957580.shtml"
+  ]
+];
+function displayReason(q,w){
+ if(!q.read)return w
+ const n=q.note.trim()
+ if(w!==n&&w.endsWith(n)&&w.length-n.length>14&&q.why.filter(x=>x.endsWith(n)).length>1)return w.slice(0,-n.length)
+ return w
+}
+function studyReadingPanel(q){
+ if(!q.read)return ''
+ const [text,ids,keyword]=q.read
+ const links=ids.map((id,j)=>{
+ const [name,url]=studyRefs[id]
+ const pos=!j&&keyword?'#:~:text='+encodeURIComponent(keyword):''
+ return '<a href="'+url+pos+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>'
+ }).join('')
+ return '<aside class="reading"><b>'+(/原卷|歧义|口径/.test(q.note)?'留意卷面口径':'考点背景')+'</b><p>'+esc(text)+'</p><details><summary>延伸阅读 · '+ids.length+' 份资料</summary><div>'+links+'</div></details></aside>'
+}
+
+function optionReading(q,j){
+ const id=q.anchors?.[j]
+ if(!(id>=0))return ''
+ const [title,url]=studyRefs[id]
+ const term=q.opts[j].replace(/^[。，“” ]+|[。，“” ]+$/g,'')
+ return '<a class="optionRef" target="_blank" rel="noopener noreferrer" href="'+url+'#:~:text='+encodeURIComponent(term)+'">在原文中查找 · '+esc(title)+' ↗</a>'
 }

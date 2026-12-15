@@ -563,3 +563,14 @@ body .top{background:transparent}
  html:not(.still) .loadingCourse[open]{animation:arrive .32s var(--ease)}
  html:not(.still) .flow:before{animation:streamInk 1.35s ease-in-out infinite}
 }
+
+.reading{margin:20px 0;padding:3px 0 3px 16px;border-left:3px solid #d0845e;font-size:15px;line-height:1.85;overflow-wrap:anywhere}
+.reading b,.reading summary,.reading a{color:#984122}
+.reading p{margin:.35em 0;line-height:1.85;color:inherit;font-size:inherit}
+.reading summary{font-size:14px;cursor:pointer;padding:5px 0}
+.reading a{display:block;width:fit-content;font-size:14px;padding:6px 0;text-underline-offset:4px}
+[data-tone=night] .reading{border-color:#ad9be1}
+[data-tone=night] .reading :is(b,summary,a){color:#d6c2ff}
+
+.analysis a.optionRef{display:block;width:fit-content;font-size:13px;line-height:1.6;margin-top:6px;color:#904523;text-underline-offset:3px}
+[data-tone=night] .analysis a.optionRef{color:#cfbdf9}
