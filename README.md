@@ -18,7 +18,7 @@ Personal viewing and play permitted. No additional rights for redistribution, ad
 
 ## 作品
 
-- 《算子破界》V38 试玩，附 V35 录像
+- 《算子破界》V42 试玩，附 V35 录像
 - 《梦境修复师》V102 试玩与录像
 - 《锦衣听辞》团队作品，三卷探案
 - 《一川烟雨》水墨短片，配乐《泛舟》
