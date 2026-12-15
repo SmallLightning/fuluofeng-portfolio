@@ -1,4 +1,4 @@
-// WindEye. ESA static assets take precedence outside /wind/*.
+import studyPage from './study-page.js'
 const dayMs=86400000, offset=8*3600000, shards=8
 const headers={'Content-Type':'application/json','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
 const reply=(status,body={})=>new Response(JSON.stringify(body),{status,headers})
@@ -111,6 +111,15 @@ async function classroom(request,url){
 }
 async function handle(request){
  const url=new URL(request.url),path=url.pathname
+ if(path==='/study'||path==='/study/'||path==='/study/index.html'){
+  if(!['GET','HEAD'].includes(request.method))return reply(405)
+  if(url.protocol!=='https:'||path!=='/study/'){
+   return new Response(null,{status:307,headers:{Location:'https://fuluofeng.me/study/'+url.search,'Cache-Control':'no-store'}})
+  }
+  return new Response(request.method==='HEAD'?null:studyPage,{headers:{
+   'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'
+  }})
+ }
  if(path.startsWith('/study-api/'))return classroom(request,url)
  if(path==='/admin')return new Response(null,{status:302,headers:{Location:'/admin/'}})
  if(!['/wind/day','/wind/collect','/wind/status'].includes(path))return reply(404)

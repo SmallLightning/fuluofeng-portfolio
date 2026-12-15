@@ -16,6 +16,9 @@ if (existsSync(out)) {
   rmSync(out, { recursive: true });
 }
 cpSync(src, out, { recursive: true });
+// Serve the same public login document from the edge without fetching our own URL.
+const studyPage = readFileSync(join(out, 'study/index.html'), 'utf8');
+writeFileSync(new URL('./src/study-page.js', import.meta.url), 'export default ' + JSON.stringify(studyPage) + ';\n');
 // Keep the original offline files intact. Only instrument the deployed copy.
 for (const file of ['index.html','kernel.html','dream/index.html','jinyi/index.html']) {
   const path = join(out,file);
