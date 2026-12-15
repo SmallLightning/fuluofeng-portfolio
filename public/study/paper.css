@@ -415,8 +415,8 @@ header.top{max-width:1060px}
  .birds{animation:drift 9s ease-in-out infinite alternate}
  .hello,.book{animation:enterRoom .84s var(--ease) backwards}
  .book{animation-delay:.1s}.xg{animation-delay:.2s}
- .passage::view-transition-old(root){animation:leaveRoom .24s ease-in both}
- .passage::view-transition-new(root){animation:enterRoom .52s .15s var(--ease) both}
+ .passage::view-transition-old(root){animation:none;mix-blend-mode:normal}
+ .passage::view-transition-new(root){animation:replacePage .38s ease-in-out both;mix-blend-mode:normal}
  .book:is(:hover,:focus-visible){transform:translateY(-5px);box-shadow:0 12px 30px #55251112}
  .book:is(:hover,:focus-visible) .print{transform:scale(1.06)}
  .book:active{transform:scale(.985)}
@@ -505,12 +505,12 @@ body .top{background:transparent}
  to{clip-path:inset(0 0 0 0 round 18px);opacity:1}
 }
 @media(prefers-reduced-motion:no-preference){
- .welcome{animation:ink .56s var(--ease) backwards}
+ .welcome{animation:arrive .46s var(--ease) backwards}
  .scene{animation:spreadWash 1.05s var(--ease) backwards}
  .scene h1{animation:openTitle .72s .12s var(--ease) backwards}
  .scene p{animation:surface .58s .26s var(--ease) backwards}
  .stamp{animation:setSeal .42s .39s ease-out backwards}
- #gate{animation:surface .62s .12s var(--ease) backwards}
+ #gate{animation:arrive .36s var(--ease) backwards}
  .vista .range path{animation:enterRoom .94s var(--ease) backwards}
  .vista .range path:nth-child(2){animation-delay:.11s}
  .vista .range path:last-child{animation-delay:.22s}
@@ -530,3 +530,5 @@ body .top{background:transparent}
  .chapter .question .type{animation-delay:.27s}
  .chapter .question:not(.submitted) .opt{animation:surface .32s calc(.22s + var(--order)*45ms) var(--ease) backwards}
 }
+
+@keyframes arrive{from{transform:translateY(7px)}to{transform:none}}
