@@ -134,7 +134,16 @@ function loadingCourse(k,label,p,trigger){
  const show=()=>{if(!dialog.open)dialog.showModal()}
  const delay=setTimeout(show,160)
  const slow=setTimeout(()=>{dialog.querySelector('p').textContent='网络有点慢，仍在读取。也可以返回选科后重试。'},4800)
- const timeout=setTimeout(()=>abort.abort(),18000)
+ let timeout=setTimeout(()=>abort.abort(),45000)
+ const progress=bytes=>{
+  if(abort.signal.aborted)return
+  clearTimeout(timeout)
+  timeout=setTimeout(()=>abort.abort(),35000)
+  if(bytes){
+   clearTimeout(slow)
+   dialog.querySelector('p').textContent='正在接收题目和解析，已收到 '+Math.ceil(bytes/1024)+' KB'
+  }
+ }
  const clear=()=>{clearTimeout(delay);clearTimeout(slow);clearTimeout(timeout)}
  const close=()=>{clear();dialog.close();dialog.remove()}
  let cancelled=false
@@ -142,7 +151,7 @@ function loadingCourse(k,label,p,trigger){
  dialog.oncancel=e=>{e.preventDefault();cancel()}
  dialog.querySelector('.cancel').onclick=cancel
  dialog.querySelector('.retry').onclick=()=>{close();trigger.click()}
- return {signal:abort.signal,close,fail(message){
+ return {signal:abort.signal,progress,close,fail(message){
   clear()
   if(cancelled)return
   dialog.querySelector('h2').textContent='暂时没能打开'+label
@@ -203,7 +212,7 @@ function lobby(){
     opening=true;$('feedback').textContent='正在打开'+label+'…'
     const loading=session.has(k)?null:loadingCourse(k,label,p,b)
     try{
-      const result=session.get(k)||await api('open?course='+k,undefined,loading.signal)
+      const result=session.get(k)||await api('open?course='+k,undefined,loading.signal,loading.progress)
       loading?.close()
       const restored=!!result.state
       course=k;who=label;Q=result.questions;hint=result.hint||makeHints(Q)
@@ -216,7 +225,7 @@ function lobby(){
        if(restored){clearTimeout(timer);dirty=false;sync.textContent='已同步 ✓'}
       },true)
     }catch(err){
-      if(loading?.signal.aborted&&err.name==='AbortError')loading.fail('连接超时，请稍后重试。')
+      if(loading?.signal.aborted)loading.fail('长时间没有收到数据，请检查网络后重新加载。')
       else loading?.fail(err.message)
       if($('feedback'))$('feedback').textContent=loading?'点击课程即可重新打开。':err.message
     }finally{opening=false;b.classList.remove('entering')}

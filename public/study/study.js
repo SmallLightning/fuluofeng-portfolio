@@ -2,11 +2,11 @@ const $=id=>document.getElementById(id),app=$('app'),gate=$('gate'),sync=$('sync
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let Q,s,pick,who='毛概',token='',timer,busy=false,dirty=false
 let loginName='',handle=''
-async function api(route,body,signal){
+async function api(route,body,signal,onProgress){
  if(location.protocol!=='https:')throw Error('请通过 https://fuluofeng.me/study/ 打开自习室。')
  let r
  try{
-  r=await fetch('/study-api/'+route,{method:'POST',cache:'no-store',headers:{Authorization:handle?'Device '+handle:'Bearer '+token,'X-Study-Name':encodeURIComponent(loginName),'Content-Type':'application/json'},body,keepalive:true,signal:signal||window.AbortSignal?.timeout?.(18000)})
+  r=await fetch('/study-api/'+route,{method:'POST',cache:'no-store',headers:{Authorization:handle?'Device '+handle:'Bearer '+token,'X-Study-Name':encodeURIComponent(loginName),'Content-Type':'application/json'},body,keepalive:route.startsWith("save?"),signal:signal||window.AbortSignal?.timeout?.(route==="room"?35000:18000)})
  }catch{throw Error('网络连接失败或超时，请切换网络后重试。')}
  if(r.status===403)throw Error('请求被拒绝（403）。请在系统浏览器直接打开 https://fuluofeng.me/study/ 。')
  if(r.status===503)throw Error('自习室服务暂时不可用（503），请稍后重试。')
@@ -14,7 +14,24 @@ async function api(route,body,signal){
  if(r.status===429)throw Error('操作比较频繁，请稍等一分钟再试。')
  if(r.status===401&&handle)throw Error('快捷登录已失效，请用昵称和邀请码重新登录。')
  if(!r.ok)throw Error(r.status===401?'个人码无效或已停用，请联系分享人。':'未能连接自习室（'+r.status+'），请稍后重试。')
- return r.json()
+ try{
+  if(!onProgress||!r.body?.getReader||!window.TextDecoder)return await r.json()
+  const reader=r.body.getReader(),decoder=new TextDecoder()
+  let data='',bytes=0
+  onProgress(0)
+  while(true){
+   const {done,value}=await reader.read()
+   if(done)break
+   bytes+=value.byteLength
+   data+=decoder.decode(value,{stream:true})
+   onProgress(bytes)
+  }
+  return JSON.parse(data+decoder.decode())
+ }catch(err){
+  if(signal?.aborted)throw err
+  if(err.name==='TimeoutError')throw Error('读取超时，请重试。')
+  throw Error('数据接收不完整，请重新加载。')
+ }
 }
 function saveState(){
  dirty=true;sync.textContent='正在保存…'
@@ -395,6 +412,14 @@ const studyRefs=[
   [
     "碳达峰碳中和工作意见（2021）",
     "https://www.mee.gov.cn/zcwj/zyygwj/202110/t20211024_957580.shtml"
+  ],
+  [
+    "邓小平理论的地位和作用 · 共产党员网",
+    "https://news.12371.cn/2014/08/25/ARTI1408920241952920.shtml"
+  ],
+  [
+    "科学发展观的提出 · 青海人大",
+    "https://qhrd.gov.cn/zyfb/qhrd/lnqhrd/2005n/2005nqhrdd3q/bcgcdyxjx_433/200509/t20050902_50523.html"
   ]
 ];
 function displayReason(q,w){
@@ -407,6 +432,7 @@ function studyReadingPanel(q){
  if(!q.read)return ''
  const [text,ids,keyword]=q.read
  const links=ids.map((id,j)=>{
+ if(!studyRefs[id])return ''
  const [name,url]=studyRefs[id]
  const pos=!j&&keyword?'#:~:text='+encodeURIComponent(keyword):''
  return '<a href="'+url+pos+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>'
