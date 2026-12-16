@@ -138,7 +138,7 @@ document.addEventListener('visibilitychange',dustState);
 
 // Gallery
 const grid=$('#grid'), filters=$('#filters');
-const order=[1,2,3,0,4,5,6,7].map(i=>projects[i]);
+const order=[...projects.slice(1,4),projects[0],...projects.slice(4)];
 const action=p=>p.action||'立即试玩';
 const external=p=>'href="'+p.url+'" target="_blank" rel="noopener"';
 function tile(p){

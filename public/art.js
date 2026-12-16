@@ -10,6 +10,7 @@ const portfolioArt = (() => {
     jinyi:'<path d="M16 1v4m-6 0h12M11 24h10m-5 0v7M14 26v4m4-4v4"/><rect x="6" y="6" width="20" height="17" rx="7" fill="currentColor" fill-opacity=".4"/><ellipse cx="16" cy="14" rx="4" ry="8"/>',
     ink:'<path d="M1 9Q10 8 16 16Q21 6 31 6Q22 9 16 21Q11 13 1 9" fill="currentColor"/>',
     kernel:'<path d="M3 16h8m10 0h8M16 3v8m0 10v8"/><path d="m16 6 9 5v10l-9 5-9-5V11Z"/>',
+    holo:'<path d="M4 16Q12 5 23 14L30 9V23L23 18Q12 27 4 16Z"/><circle cx="11" cy="15" r="1"/><circle cx="5" cy="6" r="2"/>',
     water:'<path d="M16 2C9 13 5 15 6 21a10 10 0 0 0 20 0C27 15 23 13 16 2Z M10 21q0 4 4 5"/>',
     notice:'<rect x="3" y="6" width="26" height="20" rx="4"/><path d="m4 8 12 10L28 8"/>',
     proxima:'<circle cx="16" cy="16" r="9"/><ellipse cx="16" cy="16" rx="16" ry="4" transform="rotate(-26 16 16)"/>',
@@ -134,6 +135,7 @@ const portfolioArt = (() => {
         }
         break;
       }
+      case 'holo':
       case 'water':
         clip(['circle(1% at 50% 44%)','circle(88% at 50% 44%)']);
         [0,115,230].forEach(d=>ring(d,true));fly(id,12);break;
