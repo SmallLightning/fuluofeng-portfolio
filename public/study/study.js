@@ -54,7 +54,7 @@ sync.onclick=flush
 window.addEventListener('online',flush)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
 window.addEventListener('beforeunload',e=>{if(dirty||busy){flush();e.preventDefault();e.returnValue=''}})
-$('exit').onclick=async()=>{await flush();if(!dirty&&!busy)location.replace(location.pathname)}
+$('exit').onclick=async()=>{if(typeof examPause==='function')examPause();await flush();if(!dirty&&!busy)location.replace(location.pathname)}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 
 
@@ -82,7 +82,7 @@ function markControl(result,k){
 function redo(all){if(all&&!confirm("这将清空本轮进度并重新随机排题，确定吗？"))return;s={ids:shuffle(all?Q.map((_,i)=>i):reviewIds()),a:[],round:all?1:s.round+1};draw()}
 function explain(q,v){
  const answer='<p class="resultLine '+(v===q.answer?'yes':'no')+'">'+
-  (v===q.answer?'你选的 '+v+' 完全正确':'你的答案 '+v+'　正确答案 '+q.answer)+'</p>'
+  (v===q.answer?'你选的 '+v+' 完全正确':(v?'你的答案 '+v:'未作答')+'　正确答案 '+q.answer)+'</p>'
  return answer+hint(q)+studyReadingPanel(q)+q.opts.map((o,j)=>{
   const l='ABCDEFG'[j],hit=q.answer.includes(l)
   const explanation=q.why[j].trim()
@@ -116,7 +116,7 @@ function overview(){
  input.oninput=sel.onchange=fill;fill()
 }
 // Keep the overall progress bar readable even for a 500+ question bank.
-function light(done){
+function light(done,total=s.ids.length){
  const rail=app.querySelector('.rail')
  let stops=rail.querySelector('.stops')
  if(!stops){
@@ -125,7 +125,7 @@ function light(done){
   stops.setAttribute('aria-hidden','true')
   rail.append(stops)
  }
- const total=s.ids.length, divisions=Math.min(total,10)
+ const divisions=Math.min(total,10)
  stops.innerHTML=Array.from({length:divisions},(_,i)=>{
   const lit=done*divisions>=(i+1)*total
   const star=(i+1)%5===0||i+1===divisions
@@ -192,12 +192,13 @@ function optionMarkup(text,i){
 function draw(at,turn=false){
  let t=s.ids.length,done=s.a.filter(Boolean).length,w=wrong(),k=at??s.pos??pending()
  s.pos=k;s.drafts??={};pick=s.a[k]||s.drafts[k]||'';saveState()
- app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题本重练 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><div class="rail"><div class="track"><progress aria-label="本轮进度" value="'+done+'" max="'+t+'"></progress></div></div><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
+ app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题本重练 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><div class="rail"><div class="track"><progress aria-label="本轮进度" value="'+done+'" max="'+t+'"></progress></div></div><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button><button id=mock>考前模拟</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
  light(done)
  const align=turn&&narrow.matches&&k<t
  if(!align)scrollTo(0,0)
  app.querySelector('#prev').onclick=()=>turnPage(k-1,-1)
  app.querySelector('#all').onclick=overview
+ app.querySelector('#mock').onclick=()=>startExam(false)
  if(k<t-1)app.querySelector('#next').onclick=()=>turnPage(k+1)
  if(k<t)app.querySelector('#jump').onclick=()=>turnPage(pending(k+1))
  if(k===t&&done===t){

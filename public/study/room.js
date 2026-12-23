@@ -194,23 +194,29 @@ function lobby(){
  for(const [k,[label,total,long]] of Object.entries(subjects)){
   const saved=session.get(k)?.state
   const p=saved?{round:saved.round,total:saved.ids.length,done:saved.a.filter(Boolean).length}:info[k]
-  const b=document.createElement('button')
+  const ex=typeof examSummary==='function'?examSummary(k):null
+  const b=document.createElement('div')
   b.className='book '+k
   const action=!p?'开始练习':p.done===p.total?'回顾本轮':'继续练习'
   const progressText=p?(p.round>1?'错题本 · ':'已答 ')+p.done+' / '+p.total:'尚未开始'
+  const examLabel=!ex?'考前模拟 · 70单选 + 30多选':ex.submitted?`考前模拟 · 上次 ${ex.score?.total??0} 分`:`考前模拟 · 进行中 ${ex.done}/${ex.total}`
+  const examGo=!ex?'抽卷':ex.submitted?'复盘':'继续'
   b.innerHTML=`
-   <div class="art"><div class="print"></div>
-    <span class="booktitle">${label}</span><span class="bookmeta">共 ${total} 题</span>
-    <i class="seal" aria-hidden="true">${k==='mg'?'温故':'知新'}</i>
-   </div>
-   <div class="desc"><div>${long}</div><progress max="${p?.total||total}" value="${p?.done||0}"></progress>
-    <div class="pair"><small>${progressText}</small><strong>${action}　→</strong></div>
-   </div>`
-  b.onclick=async()=>{
+   <button type="button" class="bookMain">
+    <div class="art"><div class="print"></div>
+     <span class="booktitle">${label}</span><span class="bookmeta">共 ${total} 题</span>
+     <i class="seal" aria-hidden="true">${k==='mg'?'温故':'知新'}</i>
+    </div>
+    <div class="desc"><div>${long}</div><progress max="${p?.total||total}" value="${p?.done||0}"></progress>
+     <div class="pair"><small>${progressText}</small><strong>${action}　→</strong></div>
+    </div>
+   </button>
+   <button type="button" class="examEntry"><span>${examLabel}</span><em>${examGo} →</em></button>`
+  const openCourse=async(mode,trigger)=>{
     if(opening||changing)return
     b.classList.add('entering')
     opening=true;$('feedback').textContent='正在打开'+label+'…'
-    const loading=session.has(k)?null:loadingCourse(k,label,p,b)
+    const loading=session.has(k)?null:loadingCourse(k,label,p,trigger)
     try{
       const result=session.get(k)||await api('open?course='+k,undefined,loading.signal,loading.progress)
       loading?.close()
@@ -220,9 +226,16 @@ function lobby(){
       session.set(k,{state:s,questions:Q,hint})
       await passage(()=>{
        document.body.classList.remove('home')
-       sync.hidden=false;$('switch').hidden=false
-       draw(p&&p.done===p.total?s.ids.length:s.pos)
-       if(restored){clearTimeout(timer);dirty=false;sync.textContent='已同步 ✓'}
+       $('switch').hidden=false
+       if(mode==='exam'){
+        sync.hidden=true
+        startExam(false)
+       }else{
+        if(typeof examPause==='function')examPause()
+        sync.hidden=false
+        draw(p&&p.done===p.total?s.ids.length:s.pos)
+        if(restored){clearTimeout(timer);dirty=false;sync.textContent='已同步 ✓'}
+       }
       },true)
     }catch(err){
       if(loading?.signal.aborted)loading.fail('长时间没有收到数据，请检查网络后重新加载。')
@@ -230,13 +243,18 @@ function lobby(){
       if($('feedback'))$('feedback').textContent=loading?'点击课程即可重新打开。':err.message
     }finally{opening=false;b.classList.remove('entering')}
   }
+  const mainBtn=b.querySelector('.bookMain')
+  const examBtn=b.querySelector('.examEntry')
+  mainBtn.onclick=()=>openCourse('practice',mainBtn)
+  examBtn.onclick=()=>openCourse('exam',examBtn)
   app.querySelector('.courses').append(b)
  }
 }
 $('switch').onclick=async()=>{
  if(opening)return
+ if(typeof examPause==='function')examPause()
  await flush()
  if(dirty||busy){sync.textContent='保存后再切换';return}
- session.get(course).state=s
+ if(session.has(course))session.get(course).state=s
  await passage(lobby)
 }

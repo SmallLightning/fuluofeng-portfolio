@@ -574,3 +574,79 @@ body .top{background:transparent}
 
 .analysis a.optionRef{display:block;width:fit-content;font-size:13px;line-height:1.6;margin-top:6px;color:#904523;text-underline-offset:3px}
 [data-tone=night] .analysis a.optionRef{color:#cfbdf9}
+
+/* Mock Exam (70 single + 30 multi) */
+.book{display:flex;flex-direction:column;background:var(--paper)}
+.bookMain{display:block;width:100%;padding:0;border:none;border-radius:0;background:transparent;text-align:left;box-shadow:none;flex:1}
+.bookMain:hover{border-color:transparent}
+.bookMain:active{transform:none}
+.book .desc{padding-bottom:18px}
+.examEntry{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 56px);margin:0 28px;padding:13px 0 18px;border:none;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:0;background:transparent;font-size:13px;font-weight:500;color:var(--gray);text-align:left}
+.examEntry em{font-style:normal;font-size:13px;color:var(--gray);transition:color .25s,transform .3s var(--ease)}
+.examEntry:hover{border-color:color-mix(in srgb,var(--line) 80%,transparent);color:var(--accent)}
+.examEntry:hover em{color:var(--accent);transform:translateX(3px)}
+.examEntry:active{transform:none}
+@media(max-width:750px){.examEntry{width:calc(100% - 36px);margin:0 18px;padding:11px 0 15px;font-size:12px}.examEntry em{font-size:12px}}
+
+.examMeta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.examMeta p{margin:0;font-size:15px;color:var(--gray)}
+.examMeta p span{font-size:13px}
+.examClock{font-size:13px;color:var(--gray);padding:3px 10px;border-radius:16px;background:color-mix(in srgb,var(--accent) 7%,var(--paper));border:1px solid var(--line)}
+.examClock strong{font-variant-numeric:tabular-nums;color:var(--accent);margin-left:3px}
+.examNav .examSubmitBtn{background:var(--cta);color:var(--shine);border-color:transparent;font-weight:600}
+.examHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.examHead .type{margin-bottom:0!important}
+.question .examFlag{margin:0;padding:6px 12px;font-size:13px;border-radius:18px}
+.examCard footer{align-items:center}
+.examCard footer small{color:var(--gray);font-size:14px}
+.examCard>small,.submitted:has(.examHead)>small{display:block;margin:6px 0 0}
+#mock{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 28%,var(--paper))}
+
+.examSheet h2,.examReport h2{margin:0 0 6px;font-size:clamp(19px,2.4vw,24px);line-height:1.4}
+.examSheet h3,.examReport h3{font-size:15px;color:var(--gray);margin:20px 0 10px;font-weight:600}
+.sheetTop{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sheetTop p{margin:0;font-size:14px;color:var(--gray)}
+.sheetActions{display:flex;gap:8px;flex-wrap:wrap}
+.sheetLegend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 4px;font-size:13px;color:var(--gray)}
+.sheetLegend span{display:inline-flex;align-items:center;gap:6px}
+.sheetLegend .dot{width:12px;height:12px;border-radius:4px;border:1px solid var(--line);background:var(--paper);display:inline-block}
+.sheetLegend .dot.done{background:color-mix(in srgb,var(--accent) 18%,var(--paper));border-color:var(--accent)}
+.sheetLegend .dot.flagged{box-shadow:inset 0 0 0 2px #d9822b}
+.sheetLegend .dot.current{outline:2px solid var(--ink);outline-offset:1px}
+.sheetGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px}
+.sheetGrid.compact{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+.sheetCell{padding:8px 0;text-align:center;font-size:13px;font-weight:600;border-radius:9px;border:1px solid var(--line);background:var(--paper);position:relative;font-variant-numeric:tabular-nums}
+.sheetCell.done{background:color-mix(in srgb,var(--accent) 14%,var(--paper));border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+.sheetCell.ok{background:#e0f7ee;border-color:#8cc7ad;color:#106b53}
+.sheetCell.bad{background:#ffe9e7;border-color:#f3a4a0;color:#a43239}
+[data-tone=night] .sheetCell.ok{background:#203536;border-color:#41796e;color:var(--glint)}
+[data-tone=night] .sheetCell.bad{background:#402e40;border-color:#965981;color:#f4c2de}
+.sheetCell.flagged::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#d9822b}
+.sheetCell.current{outline:2px solid var(--ink);outline-offset:1px}
+.sheetCell.muted{opacity:.32}
+
+.reportHero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.scoreRing{flex:none;min-width:144px;padding:18px 20px;border-radius:16px;text-align:center;background:color-mix(in srgb,var(--accent) 9%,var(--paper));border:1px solid color-mix(in srgb,var(--accent) 26%,transparent)}
+.scoreRing small{display:block;font-size:12px;color:var(--gray);margin-bottom:4px}
+.scoreRing strong{font-size:44px;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.scoreRing strong span{font-size:16px;font-weight:500;color:var(--gray)}
+.reportMeta{flex:1;min-width:220px}
+.reportStats{display:flex;gap:10px 16px;flex-wrap:wrap;margin:10px 0 16px;font-size:14px;color:var(--gray)}
+.reportStats b{color:var(--ink)}
+.reportActions{display:flex;gap:10px;flex-wrap:wrap}
+.reviewTabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.reviewTabs button{font-size:13px;padding:7px 14px;border-radius:20px}
+.reviewTabs button.on{background:var(--cta);color:var(--shine);border-color:transparent}
+.reviewStep{display:flex;gap:6px}
+.reviewStep button{font-size:13px;padding:6px 11px}
+.emptyReview{text-align:center;color:var(--gray)}
+@media(max-width:600px){
+ .examMeta p{font-size:13px}
+ .examMeta p span{display:block;font-size:12px}
+ .reportHero{gap:14px}
+ .scoreRing{width:100%;padding:14px}
+ .scoreRing strong{font-size:36px}
+ .sheetGrid{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px}
+ .sheetGrid.compact{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}
+ .sheetCell{padding:7px 0;font-size:12px}
+}
