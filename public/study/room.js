@@ -199,8 +199,7 @@ function lobby(){
   b.className='book '+k
   const action=!p?'开始练习':p.done===p.total?'回顾本轮':'继续练习'
   const progressText=p?(p.round>1?'错题本 · ':'已答 ')+p.done+' / '+p.total:'尚未开始'
-  const examLabel=!ex?'考前模拟 · 70单选 + 30多选':ex.submitted?`考前模拟 · 上次 ${ex.score?.total??0} 分`:`考前模拟 · 进行中 ${ex.done}/${ex.total}`
-  const examGo=!ex?'抽卷':ex.submitted?'复盘':'继续'
+  const examLabel=!ex?'考前模拟 · 70+30':ex.submitted?`考前模拟 · ${ex.score?.total??0}分`:`继续模拟 · ${ex.done}/${ex.total}`
   b.innerHTML=`
    <button type="button" class="bookMain">
     <div class="art"><div class="print"></div>
@@ -211,7 +210,11 @@ function lobby(){
      <div class="pair"><small>${progressText}</small><strong>${action}　→</strong></div>
     </div>
    </button>
-   <button type="button" class="examEntry"><span>${examLabel}</span><em>${examGo} →</em></button>`
+   <div class="bookLinks">
+    <button type="button" class="examEntry">${examLabel}</button>
+    <span class="linkSep" aria-hidden="true">·</span>
+    <button type="button" class="meetEntry">会议专题（X大/全会）</button>
+   </div>`
   const openCourse=async(mode,trigger)=>{
     if(opening||changing)return
     b.classList.add('entering')
@@ -230,6 +233,9 @@ function lobby(){
        if(mode==='exam'){
         sync.hidden=true
         startExam(false)
+       }else if(mode==='meetings'){
+        sync.hidden=true
+        openMeetings()
        }else{
         if(typeof examPause==='function')examPause()
         sync.hidden=false
@@ -245,8 +251,10 @@ function lobby(){
   }
   const mainBtn=b.querySelector('.bookMain')
   const examBtn=b.querySelector('.examEntry')
+  const meetBtn=b.querySelector('.meetEntry')
   mainBtn.onclick=()=>openCourse('practice',mainBtn)
   examBtn.onclick=()=>openCourse('exam',examBtn)
+  meetBtn.onclick=()=>openCourse('meetings',meetBtn)
   app.querySelector('.courses').append(b)
  }
 }

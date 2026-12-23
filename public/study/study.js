@@ -192,13 +192,14 @@ function optionMarkup(text,i){
 function draw(at,turn=false){
  let t=s.ids.length,done=s.a.filter(Boolean).length,w=wrong(),k=at??s.pos??pending()
  s.pos=k;s.drafts??={};pick=s.a[k]||s.drafts[k]||'';saveState()
- app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题本重练 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><div class="rail"><div class="track"><progress aria-label="本轮进度" value="'+done+'" max="'+t+'"></progress></div></div><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button><button id=mock>考前模拟</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
+ app.innerHTML='<p>'+esc(who)+' · '+(s.round===1?'随机练习':'错题本重练 '+(s.round-1))+'　已答 '+done+' / '+t+'　正确率 '+(done?Math.round(100*(done-w.length)/done)+'%':'—')+'</p><div class="rail"><div class="track"><progress aria-label="本轮进度" value="'+done+'" max="'+t+'"></progress></div></div><nav><button id=prev '+(k===0?'disabled':'')+'>上一题</button><button id=all>题目总览</button><button id=mock>考前模拟</button><button id=meet>会议专题</button>'+(k<t-1?'<button id=next>下一题</button>':'')+(k<t?'<button id=jump>'+(done===t?'查看总结':'下一道未答')+'</button>':'')+'</nav>'
  light(done)
  const align=turn&&narrow.matches&&k<t
  if(!align)scrollTo(0,0)
  app.querySelector('#prev').onclick=()=>turnPage(k-1,-1)
  app.querySelector('#all').onclick=overview
  app.querySelector('#mock').onclick=()=>startExam(false)
+ app.querySelector('#meet').onclick=()=>openMeetings()
  if(k<t-1)app.querySelector('#next').onclick=()=>turnPage(k+1)
  if(k<t)app.querySelector('#jump').onclick=()=>turnPage(pending(k+1))
  if(k===t&&done===t){
