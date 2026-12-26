@@ -116,9 +116,49 @@
     </div>
   </section>
   <section id="shift" hidden>
-    <div id="angel" role="status" hidden>
-      <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="19"/><path d="M26 14L34 26L26 38L18 26ZM4 9L9 11M42 11L48 7M25 1V3"/></svg>
-      <div><b id="angelName"></b><strong id="angelCash"></strong><span id="angelText"></span></div><i></i>
+    <div id="metrics">
+      <div id="income" class="panel">
+        <i class="coin">币</i>
+        <div class="money">
+          <div><strong id="value">260 币</strong><span id="target"> / 2,400 币</span></div>
+          <div class="track"><i id="profit"></i></div>
+        </div>
+      </div>
+      <div id="bannerLine" hidden></div>
+      <div id="timer" class="panel">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="20.5" r="12.5"/><path d="M14 3H22M18 3V6M28 10L30 8M18 13V21L23 23"/></svg>
+        <strong id="time">01:30</strong>
+      </div>
+      <div id="royalMeter" hidden>
+        <svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#ffcb41" stroke="#fff0aa" stroke-linejoin="round" stroke-width="2" d="M6 25L3 8L12 15L20 3L28 15L37 8L34 25ZM7 30H33V33H7Z"/></svg>
+        <b>巨虾王</b><strong id="hpCount"></strong>
+        <div id="hp" role="meter" aria-label="巨虾王护盾" aria-valuemin="0" aria-valuemax="6">
+        </div>
+        <div id="hpShards" aria-hidden="true"></div>
+      </div>
+      <div id="rushClock" hidden><i></i><b>深夜加急红潮</b><span id="rushLeft"></span></div>
+      <div id="cheerMeter" hidden role="meter" aria-label="热梗欢呼" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <div class="cheerLine">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 2h18l-9 11h10L8 31l5-14H4Z" fill="#ffbd44" stroke="#fff5b0" stroke-width="2" stroke-linejoin="round"/></svg>
+          <b id="cheerText">热梗欢呼</b><span id="cheerNum"></span>
+        </div>
+        <div class="cheerTrack"><i id="cheerFill"></i></div>
+      </div>
+      <div id="slots" class="panel" aria-label="内存条">
+        <i></i><i></i><i></i>
+      </div>
+    </div>
+    <div id="notices">
+      <div id="angel" role="status" hidden>
+        <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="19"/><path d="M26 14L34 26L26 38L18 26ZM4 9L9 11M42 11L48 7M25 1V3"/></svg>
+        <div><b id="angelName"></b><strong id="angelCash"></strong><span id="angelText"></span></div><i></i>
+      </div>
+      <div id="incident" role="status" hidden><b></b><span></span><strong></strong><i></i></div>
+      <div id="agreement" hidden><b></b><span></span><i></i></div>
+      <div id="advance" hidden></div>
+      <div id="highlight" aria-live="polite" hidden><i></i><b></b><i></i></div>
+      <div id="duoTip" hidden></div>
+      <div id="deskBuff" hidden><b></b><span></span></div>
     </div>
     <div id="gesture" aria-hidden="true" hidden>
       <svg id="trail16"><path id="trailEdge"/><path id="trailDots"/><circle id="guideTarget" r="12"/><path id="guideArrow" d="M-10 -8L0 0L-10 8"/></svg>
@@ -137,32 +177,11 @@
       <span class="plaque" id="pIce">冰水缸</span>
     </div>
     <div id="marks"></div>
-    <div id="deskBuff" hidden><b></b><span></span></div>
     <div id="partnerName" hidden></div>
-    <div id="duoTip" hidden></div>
-    <div id="bannerLine" hidden></div>
-    <div id="incident" role="status" hidden><b></b><span></span><strong></strong><i></i></div>
-    <div id="agreement" hidden><b></b><span></span><i></i></div>
-    <div id="advance" hidden></div>
     <div id="brew" hidden></div>
     <div id="chat"></div>
-    <div id="cheerMeter" hidden role="meter" aria-label="热梗欢呼" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
-      <div class="cheerLine">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 2h18l-9 11h10L8 31l5-14H4Z" fill="#ffbd44" stroke="#fff5b0" stroke-width="2" stroke-linejoin="round"/></svg>
-        <b id="cheerText">热梗欢呼</b><span id="cheerNum"></span>
-      </div>
-      <div class="cheerTrack"><i id="cheerFill"></i></div>
-    </div>
     <div id="tideReady" hidden>蓝鲸大招就绪</div>
     <div id="bellBanner"><i></i><b id="bellMilestone">营收达标</b><strong id="atGoal"></strong><i></i></div>
-    <div id="rushClock" hidden><i></i><b>深夜加急红潮</b><span id="rushLeft"></span></div>
-    <div id="royalMeter" hidden>
-      <svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#ffcb41" stroke="#fff0aa" stroke-linejoin="round" stroke-width="2" d="M6 25L3 8L12 15L20 3L28 15L37 8L34 25ZM7 30H33V33H7Z"/></svg>
-      <b>巨虾王</b><strong id="hpCount"></strong>
-      <div id="hp" role="meter" aria-label="巨虾王护盾" aria-valuemin="0" aria-valuemax="6">
-      </div>
-      <div id="hpShards" aria-hidden="true"></div>
-    </div>
     <div id="kingPin" hidden aria-hidden="true"><i></i><b></b></div>
     <div id="chain" hidden role="status"><b id="chainName"></b><strong id="bounty"></strong></div>
     <div id="breach" hidden>
@@ -181,20 +200,6 @@
         <path d="M17 27V7Q17 3 21 3Q26 3 26 8V18C28 14 34 15 34 20C38 17 41 20 41 23C45 21 48 25 47 31C46 44 41 41 41 49H19C19 41 6 35 4 29C2 24 7 21 11 24L17 30Z"/>
         <path fill="none" d="M26 18V23M34 20V24M41 23V27"/>
       </svg>
-    </div>
-    <div id="income" class="panel">
-      <i class="coin">币</i>
-      <div class="money">
-        <div><strong id="value">260 币</strong><span id="target"> / 2,400 币</span></div>
-        <div class="track"><i id="profit"></i></div>
-      </div>
-    </div>
-    <div id="timer" class="panel">
-      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="20.5" r="12.5"/><path d="M14 3H22M18 3V6M28 10L30 8M18 13V21L23 23"/></svg>
-      <strong id="time">01:30</strong>
-    </div>
-    <div id="slots" class="panel" aria-label="内存条">
-      <i></i><i></i><i></i>
     </div>
     <div id="footDock">
       <div id="actions">
@@ -995,7 +1000,6 @@
       </div>
     </div>
   </section>
-  <div id="highlight" aria-live="polite" hidden><i></i><b></b><i></i></div>
   <div id="medalNotice" role="status" hidden><canvas width="256" height="256" aria-hidden="true"></canvas><b></b><span>· 去金库领赏</span></div>
   <div id="shutter" hidden></div>
   <section id="gala27" role="dialog" aria-modal="true" aria-label="限定外观" hidden>
@@ -1025,10 +1029,10 @@
       <button id="takeGift29" type="button">收下外观</button>
     </article>
   </section>
-  <nav id="scanDock" aria-label="实景桌面" hidden>
+  <div role="group" id="scanDock" aria-label="实景桌面" hidden>
     <button id="findDesk" type="button" aria-haspopup="dialog"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 9q0-3 3-3h3l2-3h6l2 3h3q3 0 3 3v9q0 3-3 3H5q-3 0-3-3Z"/><circle cx="13" cy="13" r="4.5"/><path d="M20 9h.5"/></svg><span>找桌面</span></button>
     <button id="deskRun" type="button" hidden>开始营业</button>
-  </nav>
+  </div>
   <aside id="deskHelp" hidden><div><b></b><span></span></div></aside>
   <section id="scanDialog" role="dialog" aria-modal="true" aria-labelledby="scanTitle" aria-describedby="scanUse" hidden>
     <article>
@@ -1052,7 +1056,7 @@
       </footer>
     </article>
   </section>
-  <nav id="sensorBar" aria-label="体感与方向" hidden>
+  <nav id="sensorBar" aria-label="实景、体感与方向" hidden>
     <button id="playHall" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 10Q3 8 6 8H9L11 5H17L19 8H22Q25 8 25 11V21Q25 23 22 23H6Q3 23 3 20Z"/><path d="M14 20L9 15C7 11 12 10 14 13C16 10 21 11 19 15Z" fill="currentColor" stroke="none"/></svg><span>实景互动</span></button>
     <small id="gripGuide" hidden>在岗稳锁键盘 · 过热虾随倾斜滑行</small>
     <button id="slopeSwitch" type="button" aria-pressed="false">
