@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,8 +20,25 @@ cpSync(src, out, { recursive: true });
 // Serve the same public login document from the edge without fetching our own URL.
 const studyPage = readFileSync(join(out, 'study/index.html'), 'utf8');
 writeFileSync(new URL('./src/study-page.js', import.meta.url), 'export default ' + JSON.stringify(studyPage) + ';\n');
+// The standalone lobster page has its own controls and no portfolio footer.
+// Leave it uninstrumented and refresh cached assets on each content change.
+const lobster = join(out, 'lobster');
+const entry = join(lobster, 'index.html');
+const page = readFileSync(entry, 'utf8').replace(
+  /((?:href|src)=")(app\.(?:css|js))(?:\?[^"]*)?"/g,
+  (_, prefix, name) => {
+    const version = createHash('sha256').update(readFileSync(join(lobster, name))).digest('hex').slice(0, 12);
+    return prefix + name + '?v=' + version + '"';
+  }
+);
+// Warm the optional camera stage without opening it or asking for permissions.
+const hints = ['js', 'css'].map(ext =>
+  '<link rel="prefetch" href="assets/recess.' + ext + '">'
+).join('');
+writeFileSync(entry, page.replace('</head>', hints + '</head>'));
+
 // Keep the original offline files intact. Only instrument the deployed copy.
-for (const file of ['index.html','kernel.html','dream/index.html','jinyi/index.html','lobster/index.html']) {
+for (const file of ['index.html','kernel.html','dream/index.html','jinyi/index.html']) {
   const path = join(out,file);
   const html = readFileSync(path,'utf8');
   const at = html.lastIndexOf('</body>');
