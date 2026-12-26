@@ -9,6 +9,7 @@ const portfolioArt = (() => {
     dream:'<path fill="currentColor" stroke="none" d="M16 16Q-3 -6 3 12Q3 17 10 18Q2 28 12 25L16 18Q20 28 26 26Q31 24 23 18Q34 14 29 3Q20 6 16 16Z"/>',
     jinyi:'<path d="M16 1v4m-6 0h12M11 24h10m-5 0v7M14 26v4m4-4v4"/><rect x="6" y="6" width="20" height="17" rx="7" fill="currentColor" fill-opacity=".4"/><ellipse cx="16" cy="14" rx="4" ry="8"/>',
     ink:'<path d="M1 9Q10 8 16 16Q21 6 31 6Q22 9 16 21Q11 13 1 9" fill="currentColor"/>',
+    lobster:'<path d="M10 19a6 6 0 1 1 12 0v3H10Z"/><path d="M10 16Q4 12 5 7Q8 6 10 10M22 16Q28 12 27 7Q24 6 22 10"/><path d="M13 10 11 5M19 10 21 5"/><path d="M16 14 14 18h4l-2 4"/>',
     kernel:'<path d="M3 16h8m10 0h8M16 3v8m0 10v8"/><path d="m16 6 9 5v10l-9 5-9-5V11Z"/>',
     holo:'<path d="M4 16Q12 5 23 14L30 9V23L23 18Q12 27 4 16Z"/><circle cx="11" cy="15" r="1"/><circle cx="5" cy="6" r="2"/>',
     water:'<path d="M16 2C9 13 5 15 6 21a10 10 0 0 0 20 0C27 15 23 13 16 2Z M10 21q0 4 4 5"/>',
@@ -135,6 +136,7 @@ const portfolioArt = (() => {
         }
         break;
       }
+      case 'lobster':
       case 'holo':
       case 'water':
         clip(['circle(1% at 50% 44%)','circle(88% at 50% 44%)']);

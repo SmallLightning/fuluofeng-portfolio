@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>
+// 百度 App 内核不支持部分 getInternalformatParameter 查询，每次调用都报 INVALID_ENUM。
+// 不支持的查询直接返回 null（与原生出错时的返回值一致），不再调原生实现；
+// 合法查询只调一次并缓存。
+(function () {
+  var C = window.WebGL2RenderingContext;
+  if (!C || typeof C.prototype.getInternalformatParameter !== "function") return;
+  var raw = C.prototype.getInternalformatParameter;
+  // ES 3.0 可渲染的 sized format；浮点格式要 EXT_color_buffer_float，端内不保证，不放行
+  var OK = [0x8229, 0x822B, 0x8051, 0x8D62, 0x8056, 0x8057, 0x8058, 0x8059, 0x906F, 0x8C43,
+    0x8231, 0x8232, 0x8233, 0x8234, 0x8235, 0x8236, 0x8237, 0x8238, 0x8239, 0x823A,
+    0x823B, 0x823C, 0x8D8E, 0x8D7C, 0x8D88, 0x8D76, 0x8D82, 0x8D70,
+    0x81A5, 0x81A6, 0x8CAC, 0x88F0, 0x8CAD, 0x8D48];
+  C.prototype.getInternalformatParameter = function (target, format, pname) {
+    if (target !== 0x8D41 || OK.indexOf(format) < 0) return null; // 0x8D41 = RENDERBUFFER
+    var cache = this.__ifpCache || (this.__ifpCache = {});
+    var key = format + ":" + pname;
+    if (!(key in cache)) cache[key] = raw.call(this, target, format, pname);
+    return cache[key];
+  };
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="application-name" content="龙虾过载">
+<link rel="icon" href="data:,">
+<title>龙虾过载</title>
+<link rel="stylesheet" href="app.css?v=29">
+</head>
+<body>
+<div id="bounds"><div id="plane">
+<main id="stage" data-version="29" data-mode="menu" aria-label="龙虾过载">
+  <canvas id="desk" aria-label="一人公司三维工位"></canvas>
+  <div id="shade"></div>
+  <section id="home">
+    <div id="companyBar">
+      <button data-action="assets" id="assets" aria-label="公司资产">
+        <div hidden><b id="companyName"></b></div>
+        <span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12L16 4L29 12ZM6 16V23M13 16V23M19 16V23M26 16V23M3 27H29"/></svg>公司资产</span>
+      </button>
+      <button data-action="arrange" id="arrange"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4V40M4 22H40M16 10L22 4L28 10M16 34L22 40L28 34M10 16L4 22L10 28M34 16L40 22L34 28"/></svg>自由摆放</button>
+      <button data-action="makeAce" id="studioLink" aria-label="龙虾自创工坊"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 23L3 12L11 16L13 6L17 15L14 24ZM33 23L37 12L29 16L27 6L23 15L26 24ZM8 24L13 30M32 24L27 30M15 23Q20 19 25 23Q30 26 26 32Q20 38 14 32Q10 26 15 23ZM17 27V29M23 27V29"/></svg>自创工坊</button>
+      <button data-action="album17" id="homeAlbum" aria-label="潮玩收藏册"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 9L18 2L32 9V26L18 34L4 26ZM4 9L18 17L32 9M18 17V33M11 6L25 13V19"/></svg><span>收藏册</span></button>
+      <button data-action="challenge" id="challenge">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 4V32M5 6C15 1 19 12 31 6V22C20 28 16 16 5 22"/></svg>挑战码
+      </button>
+    </div>
+    <div id="storageNote" hidden>当前只能在本次打开期间保存</div>
+    <div id="weekDock">
+      <div id="discover" hidden>
+        <button id="jump-decor" data-action="shortcut" data-place="decor" hidden>总部装修</button>
+        <button id="jump-meeting" data-action="shortcut" data-place="meeting" hidden>晨会与夸夸</button>
+        <button id="jump-staff" data-action="shortcut" data-place="staff" hidden>员工图鉴</button>
+        <button id="jump-district" data-action="shortcut" data-place="district" hidden>总部选址</button>
+        <button id="jump-visit" data-action="shortcut" data-place="visit" hidden>串门拜访</button>
+        <button id="jump-partner" data-action="shortcut" data-place="partner" hidden>合伙人</button>
+        <button id="jump-photo" data-action="shortcut" data-place="photo" hidden>拍合照</button>
+      </div>
+      <button id="more16" data-action="unfold" aria-expanded="false" aria-controls="discover" hidden>更多功能</button>
+      <button id="jump-medals" data-action="shortcut" data-place="medals" hidden>12 枚荣誉勋章</button>
+      <button id="legacyEndless" data-action="day" data-day="8" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20C8 1 -2 17 5 26C10 32 15 28 20 20C25 12 31 7 36 15C41 24 31 37 20 20Z"/></svg>无尽冲榜</button>
+      <button id="playHome"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 10Q3 8 6 8H9L11 5H17L19 8H22Q25 8 25 11V21Q25 23 22 23H6Q3 23 3 20Z"/><path d="M14 20L9 15C7 11 12 10 14 13C16 10 21 11 19 15Z" fill="currentColor" stroke="none"/></svg>实景互动</button>
+      <button id="history" data-action="journey" aria-label="创业历程"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 10A16 16 0 1 1 5 25M6 4V13H15M20 11V21L27 25"/></svg>创业历程</button>
+    </div>
+    <div class="brand">
+      <div class="strap"><i></i>胡闹<span>◆</span>一人公司<i></i></div>
+      <h1 aria-label="龙虾过载">
+        <svg viewBox="0 0 305 223" aria-hidden="true" id="logo">
+          <defs>
+            <linearGradient id="cream" x2="0" y2="1">
+              <stop stop-color="#fffeef"/><stop offset=".57" stop-color="#fff8db"/><stop offset=".59" stop-color="#ffebbf"/><stop offset="1" stop-color="#ffd38e"/>
+            </linearGradient>
+            <linearGradient id="flame" x2="0" y2="1">
+              <stop stop-color="#ffde55"/><stop offset=".54" stop-color="#ff9635"/><stop offset=".56" stop-color="#ff7a23"/><stop offset="1" stop-color="#ff431e"/>
+            </linearGradient>
+          </defs>
+          <g id="letters" stroke-linejoin="round" transform="translate(30 5) skewX(-10)">
+            <path fill="url(#cream)" d="M4 20H33L34 4H53L52 20H98V36H50Q44 77 5 97L2 77Q25 63 30 36H4Z M62 3H82L94 16H72Z M55 41H73V52L91 40L95 57L73 70V78Q73 81 77 81H82L83 70L99 73L97 88Q96 97 86 97H66Q55 97 55 86V79L38 89L36 72L55 62Z"/>
+            <path fill="url(#cream)" fill-rule="evenodd" transform="translate(105 0)" d="M17 3H32V19H48V66H32V78L37 77L36 69H47L52 94H39L38 90L2 96L0 81L17 80V66H2V19H17Z M14 33V52H19V33Z M31 33V52H36V33Z M51 8H100V24H80V39L99 50V71L80 59V97H62V24H51Z"/>
+            <path fill="url(#flame)" transform="translate(46 99)" d="M2 6H22L34 30H14Z M2 37H32V70L44 79H100L96 96H39L22 85L1 99V76L14 69V53H2Z M36 16H70V3H88V16H99V32H88V62Q88 74 77 74H58L55 59H68Q70 59 70 56V32H36Z M35 38H53L65 56H46Z"/>
+            <path fill="url(#flame)" transform="translate(151 99)" d="M3 9H22V3H39V9H55V20H39V24H59L58 3H74L75 24H99V37H76L79 57L86 41H100L86 71L91 78L99 70L100 88Q92 101 84 95L75 85L62 98L52 88L67 72L60 37H3V24H22V20H3Z M78 4H92L100 20H85Z M3 42H16L18 38H34L32 42H57V53H26L23 58H32V55H47V58H56V69H47V73L60 72L58 83L47 84V97H31V85L2 87V74L31 73V69H5V59L10 53H3Z"/>
+            <path fill="url(#flame)" d="M16 123H-1L28 99L24 114H40L3 157Z M224 13H250L222 45H240L210 78L217 55H205Z"/>
+          </g>
+        </svg>
+      </h1>
+      <div class="teach">按住拎起<span>↗</span>松手甩出！</div>
+      <div id="today"><b id="todayName"></b><span id="todayTarget"></span></div>
+      <div id="launch10">
+        <button class="primary prism" id="start" data-action="start"><b>开始营业</b><i class="arrows"></i></button>
+        <button id="building" data-action="visitHQ"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M3 39H41M6 39V15H16M17 39V6H35V39M23 13H28M23 20H28M23 27H28M11 23V26"/></svg><div><b>进入公司大楼</b><span id="hqCard">巡楼 · 装修 · 串门</span></div></button>
+        <button data-action="paint" id="artOpen"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M10 5H34Q39 5 39 11V25L25 39H10Q5 39 5 34V11Q5 5 10 5ZM25 39V30Q25 25 30 25H39M16 10L18 15L23 17L18 19L16 24L14 19L9 17L14 15Z"/></svg>招牌工坊</button>
+        <button data-action="tower" id="treasury"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 11A14 6 0 1 0 32 11A14 6 0 1 0 4 11M4 11V29Q4 35 16 35M4 20Q4 25 15 25M32 11V16"/><circle cx="29.5" cy="28.5" r="11.3"/><path d="M29.5 22L34.5 28.5L29.5 35L24.5 28.5Z" stroke-width="2.5"/></svg><div><b>公司金库</b><strong id="vault"></strong></div></button>
+      </div>
+      <div id="homeTip"></div>
+    </div>
+  </section>
+  <section id="journey" class="veil16" role="dialog" aria-modal="true" aria-labelledby="journeyTitle" hidden>
+    <div class="logbook">
+      <header><div><small id="journeyCount"></small><h3 id="journeyTitle">创业历程</h3></div>
+        <button class="close" id="closeHistory" aria-label="收起历程" data-action="close"></button>
+      </header>
+      <div id="chapters">
+        <button data-action="day" data-day="1" id="day1"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 12L20 4L33 12V28L20 36L7 28ZM7 12L20 20L33 12M20 20V36M13 8L26 16V23"/></svg><span><small></small><b></b><em></em></span><i></i></button>
+        <button data-action="day" data-day="2" id="day2"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4L34 10V20Q32 31 20 36Q8 31 6 20V10ZM12 20L18 26L29 14"/></svg><span><small></small><b></b><em></em></span><i></i></button>
+        <button data-action="day" data-day="3" id="day3"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 21Q7 30 20 30Q30 30 32 20Q31 15 27 14Q29 9 36 10Q34 16 32 20M9 26Q6 16 14 15H24L23 21Q16 22 12 17M13 12V8M17 11Q18 7 23 7M16 26H16.2M19 30L24 34L25 30"/></svg><span><small></small><b></b><em></em></span><i></i></button>
+        <button data-action="day" data-day="4" id="day4"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 13H36M4 27H36M6 7V33M34 7V33M11 16L15 20L11 24M18 16L22 20L18 24M25 16L29 20L25 24"/></svg><span><small></small><b></b><em></em></span><i></i></button>
+        <button data-action="day" data-day="5" id="day5"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 11L13 19L20 6L27 19L36 11L33 30H7ZM8 35H32M20 21V25"/></svg><span><small></small><b></b><em></em></span><i></i></button>
+        <button data-action="day" data-day="6" id="day6"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M22 3L7 23H18L16 36L33 14H21Z"/></svg><span><small></small><b></b><em></em></span><i></i></button>
+        <button data-action="day" data-day="7" id="day7"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 27V20Q8 6 20 7Q32 6 32 20V27L36 30H4ZM16 34Q20 38 24 34M20 3V7M4 9L7 12M36 9L33 12"/></svg><span><small></small><b></b><em></em></span><i></i></button>
+        <button data-action="day" data-day="8" id="day8"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20C8 1 -2 17 5 26C10 32 15 28 20 20C25 12 31 7 36 15C41 24 31 37 20 20Z"/></svg><span><small></small><b></b><em></em></span><i></i></button>
+      </div>
+      <p>点选已开放的日程直接开工，重温第 1 天可再看手势。</p>
+    </div>
+  </section>
+  <section id="shift" hidden>
+    <div id="angel" role="status" hidden>
+      <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="19"/><path d="M26 14L34 26L26 38L18 26ZM4 9L9 11M42 11L48 7M25 1V3"/></svg>
+      <div><b id="angelName"></b><strong id="angelCash"></strong><span id="angelText"></span></div><i></i>
+    </div>
+    <div id="gesture" aria-hidden="true" hidden>
+      <svg id="trail16"><path id="trailEdge"/><path id="trailDots"/><circle id="guideTarget" r="12"/><path id="guideArrow" d="M-10 -8L0 0L-10 8"/></svg>
+      <svg id="smallHand" viewBox="0 0 56 62"><path d="M13 28V9C13 2 22 2 22 9V23C24 18 31 19 31 24C34 20 40 22 40 26C46 23 50 27 50 32V39Q49 45 44 50L42 57H20L18 51L6 36Q2 30 9 28L13 32Z"/><path d="M22 23V30M31 24V30M40 26V32M20 50H43"/></svg>
+      <span id="gestureText"></span>
+    </div>
+    <div id="coach18" aria-live="polite" hidden>
+      <svg aria-hidden="true"><path id="pathShadow18"/><path id="path18"/><path id="arrow18" d="M-12 -8L0 0L-12 8"/><circle id="target18"/><circle id="actor18"/><circle id="ping18"/></svg>
+      <span id="cue18"></span>
+    </div>
+    <span id="stampCharge" hidden></span>
+    <div id="signs">
+      <span class="plaque" id="pBin">退单箱</span>
+      <span class="plaque" id="pKeys">键盘工位</span>
+      <span class="plaque" id="pRam">内存条</span>
+      <span class="plaque" id="pIce">冰水缸</span>
+    </div>
+    <div id="marks"></div>
+    <div id="deskBuff" hidden><b></b><span></span></div>
+    <div id="partnerName" hidden></div>
+    <div id="duoTip" hidden></div>
+    <div id="bannerLine" hidden></div>
+    <div id="incident" role="status" hidden><b></b><span></span><strong></strong><i></i></div>
+    <div id="agreement" hidden><b></b><span></span><i></i></div>
+    <div id="advance" hidden></div>
+    <div id="brew" hidden></div>
+    <div id="chat"></div>
+    <div id="cheerMeter" hidden role="meter" aria-label="热梗欢呼" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+      <div class="cheerLine">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 2h18l-9 11h10L8 31l5-14H4Z" fill="#ffbd44" stroke="#fff5b0" stroke-width="2" stroke-linejoin="round"/></svg>
+        <b id="cheerText">热梗欢呼</b><span id="cheerNum"></span>
+      </div>
+      <div class="cheerTrack"><i id="cheerFill"></i></div>
+    </div>
+    <div id="tideReady" hidden>蓝鲸大招就绪</div>
+    <div id="bellBanner"><i></i><b id="bellMilestone">营收达标</b><strong id="atGoal"></strong><i></i></div>
+    <div id="rushClock" hidden><i></i><b>深夜加急红潮</b><span id="rushLeft"></span></div>
+    <div id="royalMeter" hidden>
+      <svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#ffcb41" stroke="#fff0aa" stroke-linejoin="round" stroke-width="2" d="M6 25L3 8L12 15L20 3L28 15L37 8L34 25ZM7 30H33V33H7Z"/></svg>
+      <b>巨虾王</b><strong id="hpCount"></strong>
+      <div id="hp" role="meter" aria-label="巨虾王护盾" aria-valuemin="0" aria-valuemax="6">
+      </div>
+      <div id="hpShards" aria-hidden="true"></div>
+    </div>
+    <div id="kingPin" hidden aria-hidden="true"><i></i><b></b></div>
+    <div id="chain" hidden role="status"><b id="chainName"></b><strong id="bounty"></strong></div>
+    <div id="breach" hidden>
+      <section class="invoice" id="bill" aria-label="词元欠费强制扣款账单">
+        <div class="invoiceHead"><i>!</i><b>词元欠费强制扣款账单</b>
+          <button data-action="smash" id="smash">直接击碎</button>
+        </div>
+        <div class="debt"><span>今日消耗</span><strong id="digits">999,999</strong><span>词元</span></div>
+        <div class="charging"><i></i><b>正在强制扣款！</b><i></i></div>
+      </section>
+      <div id="glass" aria-hidden="true" inert></div>
+      <div id="flash"></div>
+    </div>
+    <div id="hand" hidden>
+      <svg viewBox="0 0 50 53" fill="#fff9dc" stroke="#4d2719" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M17 27V7Q17 3 21 3Q26 3 26 8V18C28 14 34 15 34 20C38 17 41 20 41 23C45 21 48 25 47 31C46 44 41 41 41 49H19C19 41 6 35 4 29C2 24 7 21 11 24L17 30Z"/>
+        <path fill="none" d="M26 18V23M34 20V24M41 23V27"/>
+      </svg>
+    </div>
+    <div id="income" class="panel">
+      <i class="coin">币</i>
+      <div class="money">
+        <div><strong id="value">260 币</strong><span id="target"> / 2,400 币</span></div>
+        <div class="track"><i id="profit"></i></div>
+      </div>
+    </div>
+    <div id="timer" class="panel">
+      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="20.5" r="12.5"/><path d="M14 3H22M18 3V6M28 10L30 8M18 13V21L23 23"/></svg>
+      <strong id="time">01:30</strong>
+    </div>
+    <div id="slots" class="panel" aria-label="内存条">
+      <i></i><i></i><i></i>
+    </div>
+    <div id="footDock">
+      <div id="actions">
+        <button id="hire" data-action="hire" class="capsule23">
+          <svg aria-hidden="true" class="worker23" viewBox="0 0 64 56">
+            <defs><linearGradient id="shell23" x2="0" y2="1"><stop stop-color="#ffcf81"/><stop offset=".5" stop-color="#ff8254"/><stop offset="1" stop-color="#eb4739"/></linearGradient>
+              <linearGradient id="hat23" x2=".1" y2="1"><stop stop-color="#fff8be"/><stop offset=".65" stop-color="#ffd453"/><stop offset="1" stop-color="#ef9318"/></linearGradient></defs>
+            <g stroke="#451e21" stroke-width="2.45" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M17 42Q4 46 1 34Q0 29 1.8 26L7 31L8.4 24Q17 28 14 37M43 42Q56 46 59 34Q60 29 58 26L53 31L52 24Q43 28 46 37" fill="url(#shell23)"/>
+              <path d="M20 45L16 50M41 45L45 50M26 46L24 53M35 46L37 53" stroke="#ff8958" stroke-width="4"/>
+              <rect x="13" y="17" width="34" height="31" rx="13" fill="url(#shell23)"/>
+              <path d="M15 21Q15 6 30 6Q45 6 45 21Z" fill="url(#hat23)"/>
+              <path d="M26 14L25 4Q30 2 35 4L34 14" fill="url(#hat23)" stroke="#b16626"/>
+              <path d="M13 20Q30 17 47 20Q51 23 47 25Q30 27 13 25Q9 23 13 20" fill="url(#hat23)"/>
+              <path d="M22 32V35M38 32V35" stroke-width="5.6" stroke="#321d2c"/>
+              <path d="M22.5 31.5H22.6M38.5 31.5H38.6" stroke="#fffbd7"/>
+              <path d="M27 38Q30 42 33 38" fill="none"/>
+              <path d="M17 39H20M40 39H43" stroke="#ffd6af"/>
+              <path d="M54 5V18M47.5 11.5H60.5" stroke="#ffe294" stroke-width="4.3"/>
+            </g>
+          </svg>
+          <span class="hireInfo23"><b>扩招打工虾</b><span class="meta23"><strong id="hirePrice">260 币</strong><i>·</i><span id="headCount"></span></span></span>
+        </button>
+        <button id="shop" data-action="openShop" class="capsule23" aria-haspopup="dialog" aria-controls="procure" hidden>
+          <svg aria-hidden="true" class="case23" viewBox="0 0 58 54">
+            <defs><linearGradient id="aqua23" x2=".2" y2="1"><stop stop-color="#dcfff8"/><stop offset=".56" stop-color="#67f9e8"/><stop offset="1" stop-color="#24bfcf"/></linearGradient></defs>
+            <g stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="none" stroke="#aafff4" d="M19 16V9Q19 5 23 5H35Q39 5 39 9V16"/>
+              <rect x="6" y="17" width="46" height="31" rx="6" fill="#126079" stroke="#59dbc9"/>
+              <path d="M12 20V42H46V20M19 40V29M39 40V29" stroke="#248aa2" fill="none" stroke-width="3.7"/>
+              <path fill="url(#aqua23)" stroke="#062630" stroke-width="2.3" d="M9 13H49Q55 13 55 19V26L33 30H25L3 26V19Q3 13 9 13Z"/>
+              <rect x="23" y="23" width="12" height="14" rx="3" fill="#ffdb79" stroke="#144357" stroke-width="2.3"/>
+              <path d="M29 28V32" stroke="#855125"/>
+            </g>
+          </svg>
+          <b>采购升级</b><i class="go23" aria-hidden="true"></i>
+          <span id="buyCount23" hidden></span>
+        </button>
+      </div>
+      <aside id="supplyHint" hidden><span>点这里买装备升级（打开自动暂停）</span><button id="dismiss23" aria-label="不再提示采购" data-action="skipSupply"></button></aside>
+      <button class="prism" id="ring" data-action="ring" hidden>直接敲钟</button>
+      <div id="guide"><i></i><span id="hint"></span><span id="extraFunds" role="status" hidden></span></div>
+    </div>
+  </section>
+  <section id="final" hidden>
+    <div class="award">
+      <div class="medal" aria-hidden="true">
+        <svg viewBox="0 0 100 89" stroke-linejoin="round" stroke-linecap="round" stroke="#542919" stroke-width="4">
+          <path fill="#ffaf2e" d="M35 79H66V84H35Z M47 47H54V78H47Z"/>
+          <path fill="#ffcf4a" d="M27 69Q24 64 28 61Q35 55 32 37Q32 21 45 18Q45 9 51 9Q56 9 56 18Q70 20 70 37Q68 55 75 60Q80 65 76 69Z"/>
+          <path fill="none" stroke="#fff4a4" stroke-width="6" d="M49 26Q40 28 40 42"/>
+          <path fill="none" stroke="#ffde74" stroke-width="5" d="M16 17L23 23M7 39H17M15 58L8 63M81 22L88 14M85 40H95M84 56L92 62"/>
+        </svg>
+      </div>
+      <div class="strap" id="resultStrap"><i></i><span id="resultLabel">一人公司大结果</span><i></i></div>
+      <h2 id="outcome"></h2>
+      <div class="receipt"><div><span>本轮营收</span><strong id="score"></strong></div><i class="arrows"></i>
+        <div><span id="depositTitle">存入金库</span><strong id="deposit"></strong></div></div>
+      <div id="recap"></div>
+      <div id="headline19" hidden><b>财经热搜</b><span></span></div>
+      <div id="newThings"></div>
+      <div id="unlockedNow" hidden><svg class="newIcon18" aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+        <g class="towerGlyph"><path d="M11 51V24L32 15V51M32 10V51M32 29L47 34V51M5 51H54" stroke="#ffda86"/><path d="M18 30L24 27M18 38L24 35M18 46L24 43M39 39V44" stroke="#79f8e1"/><path d="M42 4L44 11L51 13L44 15L42 22L40 15L33 13L40 11Z" fill="#fff5c4"/></g>
+        <g class="boxGlyph" stroke="#ffe299"><path d="M8 20L30 10L52 20V44L30 54L8 44ZM8 20L30 30L52 20M30 30V54"/><path d="M18 15L40 25V36M41 15L19 25V36" stroke="#69e8ff"/></g></svg><div><small id="rewardMark"></small><b id="rewardLine"></b></div><button id="explore" data-action="discover"></button></div>
+      <div id="match"><div><span id="seedTitle">同种子挑战</span><strong id="resultCode"></strong></div>
+        <button id="report" data-action="report">生成创业战报</button>
+        <button id="share" data-action="share">发起同局挑战</button>
+      </div>
+      
+      <div id="resultActions">
+        <button data-action="visitHQ" id="finalBuilding">进入公司大楼</button>
+        <button id="again" data-action="again"><b>再来一轮</b></button>
+        <button id="next" data-action="next" class="primary prism"><b id="nextLabel">继续创业</b><i class="arrows"></i></button>
+      </div>
+    </div>
+  </section>
+  <div id="tools">
+    <button id="tilt" hidden aria-label="开启倾斜视角" data-action="tilt">
+      <svg viewBox="0 0 40 40"><path d="M8 24L15 6L33 13L26 31Z M4 12Q-1 26 12 33L8 34M35 27Q40 14 29 6L33 5"/></svg>
+    </button>
+    <button id="records19" aria-label="氛围唱片机与声音" title="氛围唱片机与声音" data-action="radio19">
+      <svg viewBox="0 0 40 40"><circle cx="19" cy="20" r="15"/><circle cx="19" cy="20" r="4" fill="currentColor"/><path d="M9 18Q11 11 17 10M22 30Q29 28 29 20M32 5V16L26 22"/></svg>
+    </button>
+    <button id="back" hidden aria-label="返回主界面" data-action="back">
+      <svg viewBox="0 0 40 40"><path d="M4 19L20 5L36 19M9 16V34H16V24H24V34H31V16"/></svg>
+    </button>
+  </div>
+  <div id="grant21" role="status" hidden><i aria-hidden="true">楼</i><div><strong></strong><small></small></div></div>
+  <div id="pressFlag" hidden role="status"><b></b><span></span></div>
+  <aside id="music19" hidden aria-label="氛围唱片机">
+    <header><div class="vinyl19"><i></i></div><div><b>氛围唱片机</b><span id="musicCaption"></span></div><button id="hideMusic" class="close" data-action="radio19" aria-label="收起唱片机"></button></header>
+    <div id="program19"><button id="calm19" data-action="track19" data-index="0">深夜轻音</button><button id="fast19" data-action="track19" data-index="1">冲榜燃曲</button><button id="rain19" data-action="track19" data-index="2">雨夜白噪音</button></div>
+    <footer><button data-action="track19" id="follow19" data-index="-1">跟随营业节奏</button><button id="sound" aria-label="关闭音效" data-action="sound">静音</button></footer>
+  </aside>
+  <section id="calendar19" hidden aria-label="工位补给站" role="dialog">
+    <article>
+      <span>老板专属 · 工位补给站</span>
+      <div id="reveal19">
+        <em id="grade19"></em><h3 id="luckyTitle"></h3><p id="luckyWords"></p>
+        <b id="nextGift19"></b>
+      </div>
+      <button id="pocket19" data-action="pocket19">收好补给</button>
+    </article>
+  </section>
+  <section id="paper19" hidden aria-label="公司热搜墙" role="dialog">
+    <article><header><h3>公司热搜墙</h3><span>最近八条</span><button id="fold19" class="close" aria-label="收起热搜墙" data-action="wall19"></button></header><ol id="pressList"></ol></article>
+  </section>
+    <section id="gallery" aria-label="公司资产" hidden>
+    <div id="staffViews" hidden><button id="staffCore" data-action="inspect" data-item="staff1">合成进阶</button><button id="staffNew" data-action="inspect" data-item="talent-frost">特色员工</button></div>
+    <div id="whaleViews" hidden>
+      <button data-action="portrait" id="whaleFront" data-angle="0" aria-pressed="true">正面</button>
+      <button data-action="portrait" id="whaleSide" data-angle="1" aria-pressed="false">侧面</button>
+      <button data-action="portrait" id="whaleBack" data-angle="2" aria-pressed="false">背面</button>
+      <button data-action="portrait" id="whaleMeal" data-angle="3" aria-pressed="false">干饭</button>
+    </div>
+    <div id="viewLabel"><i></i><span>实景预览</span><b id="previewTitle"></b></div>
+    <div id="teamMeter" hidden><span>扩招上限</span><i aria-hidden="true"></i><b id="teamSize"></b></div>
+    <button data-action="arrange" id="editGallery"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4V40M4 22H40M16 10L22 4L28 10M16 34L22 40L28 34M10 16L4 22L10 28M34 16L40 22L34 28"/></svg>自由摆放</button>
+    <div id="records">
+      <div class="rankLine"><b id="rankName"></b><div class="track"><i id="rankFill"></i></div><span id="nextRank"></span></div>
+      <div id="ledger">
+        <div>总营收<strong id="totalMoney"></strong></div>
+        <div>最高市值<strong id="topMoney"></strong></div>
+        <div>敲钟次数<strong id="totalRings"></strong></div>
+        <div>最高连撞<strong id="topChain"></strong></div>
+      </div>
+    </div>
+    <div class="drawer">
+      <div class="shelfHead"><h3>公司资产</h3><button id="openVault" data-action="tower">金库 <strong id="stock"></strong> ›</button>
+        <button id="closeGallery" class="close" aria-label="返回主界面" data-action="close"></button>
+      </div>
+      <div id="tabs"><button id="decor" data-action="decor">装修</button><button id="props" data-action="props">摆件助手</button><button id="tiers" data-action="tiers">工位扩容</button><button id="staff" data-action="staff">员工图鉴</button><button id="honors" data-action="honors">荣誉墙</button></div>
+      <div id="catalog">
+        <button data-action="inspect" id="night" data-item="night" class="item">
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M29 5A17 17 0 1021 39A18 18 0 0040 24A14 14 0 0129 5Z"/><path d="M31 10V20M26 15H36"/></svg></i>
+          <div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="jade" data-item="jade" class="item">
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 15C7 33 12 35 21 35Q35 35 35 15ZM35 17H40V25L33 26M12 40H30M25 11Q32 10 33 3Q22 4 23 12M18 11Q17 4 10 4Q12 12 18 11Z"/></svg></i>
+          <div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="cloud" data-item="cloud" class="item">
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 38H38M10 37V18L17 15V37M17 15V10L29 4V37M29 12L36 15V37M23 16V18M23 24V26"/></svg></i>
+          <div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="aurora" data-item="aurora" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 34C18 37 16 4 26 13S31 37 41 24M4 24C18 27 10 5 31 8M6 40C21 40 19 20 26 24S27 42 41 33"/></svg></i>
+          <div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="whale" data-item="whale" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M26 7Q20 1 17 10M18 10Q12 4 8 8M34 24Q36 17 41 16Q43 24 37 27Q36 38 21 38Q4 38 4 25C4 9 25 7 30 22L32 28Q29 28 27 26M4 28Q15 35 24 30M13 21V23" /></svg></i>
+          <div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="statue" data-item="statue" class="item">
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M11 18C1 19 0 8 6 5L9 12L14 5Q20 12 11 18L17 22M33 18C43 19 44 8 38 5L35 12L30 5Q24 12 33 18L27 22M14 22Q22 15 30 22V32C28 40 16 40 14 32ZM19 27V29M25 27V29"/></svg></i>
+          <div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="ice" data-item="ice" class="item">
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3V41M6 12L38 32M6 32L38 12M16 6L22 12L28 6M16 38L22 32L28 38M6 19L13 16L12 9M38 19L31 16L32 9M6 25L13 28L12 35M38 25L31 28L32 35"/></svg></i>
+          <div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="trophy" data-item="trophy" class="item">
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M11 6H33C33 27 27 29 22 29C17 29 11 27 11 6ZM11 10H4Q4 23 14 23M33 10H40Q40 23 30 23M22 29V39M13 39H31M18 16H26M22 12V20"/></svg></i>
+          <div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="pad" data-item="pad" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 25H38L34 33H10ZM16 19L22 13L28 19M16 11L22 5L28 11M10 33V39M34 33V39M18 33L26 39M26 33L18 39"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="desk1" data-item="desk1" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 16H36V25H8ZM12 25V36M32 25V36M13 11H31"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="desk2" data-item="desk2" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 14H32V25H12ZM8 18H4V29H12M36 18H40V29H32M14 25V37M30 25V37M17 8H27"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="desk3" data-item="desk3" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M10 18H34L40 30H4ZM8 30V38M36 30V38M14 7L18 12L22 5L26 12L30 7V15H14ZM15 24H29"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="staff1" data-item="staff1" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 27V22Q8 9 17 9M27 9Q36 9 37 22V27M5 27H39V32H5ZM18 17V7H26V17M12 37H32"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="staff2" data-item="staff2" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 15H38M9 19H19V25Q19 32 12 31T5 25V19H9M25 19H39V25Q39 32 32 31T25 25ZM19 21H25M10 25L13 22M30 25L33 22"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="staff3" data-item="staff3" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M17 21Q11 20 8 17Q6 13 9 8Q13 3 18 8L22 17M23 17Q24 10 28 8Q35 4 38 12T27 22M27 24Q39 24 38 32Q33 43 26 35L22 27M20 27Q19 40 9 37Q1 31 9 26L17 23M17 22A5 5 0 1 0 27 22A5 5 0 1 0 17 22"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="staff4" data-item="staff4" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 11L15 20L22 6L29 20L38 11L34 32H10ZM11 38H33M22 22V26"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="talent-frost" data-item="talent-frost" class="item" hidden><i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 10L22 4L37 11L22 18ZM7 10V31L22 39V18M37 11V31L22 39M13 19V25M30 24V29"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="talent-java" data-item="talent-java" class="item" hidden><i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 17H32V27Q32 36 20 36T8 27ZM32 19Q43 17 38 25Q36 29 32 28M15 5Q11 10 15 13M24 5Q20 10 24 13M6 40H35"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="talent-koi" data-item="talent-koi" class="item" hidden><i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4A18 18 0 1 0 22 40A18 18 0 0 0 22 4M15 13L22 21L29 13M22 21V31M15 22H29M16 27H28"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="talent-party" data-item="talent-party" class="item" hidden><i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 16L15 15L32 6V33L15 27H5ZM15 15V27M9 29L13 38H18L15 27M37 13Q42 18 37 24"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="medal-bell" data-item="medal-bell" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M11 20Q11 10 22 10T33 20V25L38 31H6L11 25ZM22 6V10M18 36Q22 40 26 36"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="medal-bowling" data-item="medal-bowling" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 10H36Q36 26 22 26Q8 26 8 10ZM22 26V36M12 37H32M8 14H4Q4 24 13 24M36 14H40Q40 24 31 24"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="medal-bill" data-item="medal-bill" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 5H24L36 16V38H8ZM24 5V16H36M22 13L16 24H26L19 33"/></svg></i><div><b></b><span></span></div><em></em></button>
+        <button data-action="inspect" id="medal-wealth" data-item="medal-wealth" class="item" hidden>
+          <i><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4A18 18 0 1 0 22 40A18 18 0 1 0 22 4M15 13L22 21L29 13M22 21V32M15 22H29M15 27H29"/></svg></i><div><b></b><span></span></div><em></em></button>
+      </div>
+      <button id="purchase" class="prism" data-action="purchase"></button>
+    </div>
+  </section>
+  <span id="rangeTag" hidden></span>
+  <section id="layoutBar" aria-label="自由摆放" hidden>
+    <div id="placeHint" role="status"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4V40M4 22H40M16 10L22 4L28 10M16 34L22 40L28 34M10 16L4 22L10 28M34 16L40 22L34 28"/></svg><span id="placeText">拖动设施自由布置工位</span></div>
+    <div id="layoutTier"></div>
+    <button data-action="cancelRail" id="cancelRail" hidden>返回采购部</button>
+    <button class="prism" data-action="save" id="installRail" hidden>安装 360 币</button>
+    <button data-action="default" id="defaultLayout"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M10 12A16 16 0 1 1 7 27M10 4V14H20"/></svg>一键默认布局</button>
+    <button class="prism" data-action="save" id="saveLayout"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 22L17 33L38 11"/></svg>保存返回</button>
+  </section>
+  <section id="railTools" hidden aria-label="电磁滑行加速轨">
+    <div id="trackDisplay">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="6" width="40" height="32" rx="6"/><path d="M7 11H37M7 33H37M9 16L15 22L9 28M19 16L25 22L19 28M29 16L35 22L29 28"/></svg>
+      <b id="trackNote"></b><small id="trackBank"></small>
+    </div>
+    <button id="railBuy" data-action="railBuy"><b id="railCost">永久解锁 880 币</b></button>
+    <button id="railTurn" data-action="railTurn"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M35 11A16 16 0 1 0 37 29M36 4V15H25"/></svg>滑轨转向</button>
+    <button id="railLine" data-action="railLine">流水线布局</button>
+    <button id="undoLine" data-action="undoLine">撤销</button>
+  </section>
+  <section id="procure" class="veil extra" hidden role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+    <div class="officeSheet buyer23">
+      <header class="buyerTop23">
+        <h3 id="shopTitle">采购部</h3>
+        <span class="paused23"><i aria-hidden="true"></i>营业已暂停</span>
+        <span class="cash23">余额 <strong id="purse9"></strong></span>
+        <button id="closeShop" class="close" data-action="doneShop" aria-label="关闭采购部，回到工位"></button>
+      </header>
+      <div class="market23">
+        <section class="rack23 hardware23" aria-labelledby="gearLabel23">
+          <div class="category23"><h4 id="gearLabel23">桌面硬件</h4><span id="choice23" role="status" hidden>点它立刻提升工位战力</span><small id="gearState23">本轮生效</small></div>
+          <div class="goods23">
+            <button class="lot23" id="buy-keyboard" data-action="buy" data-buy="keyboard">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="keyboard"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+            <button class="lot23" id="buy-fan" data-action="buy" data-buy="fan">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="fan"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+            <button class="lot23" id="buy-lock" data-action="buy" data-buy="lock">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="lock"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+            <button class="lot23" id="buy-machine" data-action="buy" data-buy="machine">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="machine"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+            <button class="lot23" id="buy-ice" data-action="buy" data-buy="ice">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="ice"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+            <button class="lot23" id="buy-whale" data-action="buy" data-buy="whale">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="whale"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+            <button class="lot23" id="buy-rail" data-action="leaseRail" data-buy="rail">
+              <svg viewBox="0 0 80 68" aria-hidden="true"><g transform="translate(8 1) skewX(-11)" stroke="none">
+              <rect x="6" y="12" width="70" height="45" rx="8" fill="#102137" stroke="#eaad44"/>
+              <rect x="6" y="7" width="70" height="44" rx="8" fill="#173447" stroke="#5cfff0"/>
+              <path d="M13 12H68M13 46H68" stroke="#ffc762" stroke-width="3"/>
+              <path d="M18 21L27 29L18 37M37 21L46 29L37 37M56 21L65 29L56 37" stroke="#63fff1" stroke-width="6" fill="none"/></g></svg>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+          </div>
+        </section>
+        <div class="special23">
+          <section class="rack23 air23" aria-labelledby="airLabel23">
+            <div class="category23"><h4 id="airLabel23">高阶空投</h4><small id="freeSlots23"></small></div>
+            <div class="goods23">
+            <button class="lot23" id="buy-gold" data-action="buy" data-buy="gold">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="gold"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+            <button class="lot23" id="buy-mecha" data-action="buy" data-buy="mecha">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="mecha"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+            </div>
+          </section>
+          <section class="rack23 terms23" aria-labelledby="contractLabel23" hidden>
+            <div class="category23"><h4 id="contractLabel23">冲刺任务</h4><small>单次十五秒</small></div>
+            <button class="lot23" id="buy-contract" data-action="buy" data-buy="contract">
+              <canvas width="176" height="160" aria-hidden="true" data-icon="contract"></canvas>
+              <span class="detail23"><span class="name23"><b></b><small></small></span><span class="effect23"></span></span>
+              <em></em>
+            </button>
+          </section>
+        </div>
+      </div>
+      <footer class="back23">
+        <div class="slip23"><span id="policyList"></span><span id="receipt23" role="status" hidden></span></div>
+        <button id="continueShop" data-action="doneShop">继续营业<i class="go23" aria-hidden="true"></i></button>
+      </footer>
+    </div>
+  </section>
+  <section id="policies" class="veil extra" role="dialog" aria-modal="true" aria-labelledby="policyHeading" hidden>
+    <div class="offer9">
+      <div class="quarter9" id="policyRound"></div>
+      <h3 id="policyHeading">新季度制度三选一</h3>
+      <div class="cards9">
+        <button class="pick9" id="policy0" data-action="choose" data-index="0"><em></em><canvas width="308" height="280" aria-hidden="true"></canvas><b></b><span></span><strong></strong></button>
+        <button class="pick9" id="policy1" data-action="choose" data-index="1"><em></em><canvas width="308" height="280" aria-hidden="true"></canvas><b></b><span></span><strong></strong></button>
+        <button class="pick9" id="policy2" data-action="choose" data-index="2"><em></em><canvas width="308" height="280" aria-hidden="true"></canvas><b></b><span></span><strong></strong></button>
+      </div>
+      <div id="carryHint"></div>
+    </div>
+  </section>
+  <section id="tower" class="extra" hidden aria-label="公司金库" role="dialog" aria-modal="true">
+    <div id="vaultTabs" role="group" aria-label="金库分类">
+      <button id="capitalTab" data-action="capitalTab" aria-pressed="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 36H36M7 35V15H16M16 35V4H32V35M22 13H26M22 20H26M22 27H26"/></svg>大楼与收藏</button>
+      <button id="paperTab" data-action="wall19">热搜墙</button>
+      <button id="medalsTab" data-action="medalsTab" aria-pressed="false" aria-controls="medalPanel"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5H13L20 14L27 5H35L26 18M5 5L14 18"/><circle cx="20" cy="25" r="11"/><path d="M20 21V29M16 25H24"/></svg>荣誉勋章<i id="medalDue" hidden></i></button>
+    </div>
+    <div id="capitalLinks"><button data-action="seeSky" id="viewTower"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 32H33M6 31V15H13M13 31V6L25 3V31M25 16H30V31M17 10H21M17 15H21M17 20H21"/></svg>查看公司大楼</button><button data-action="makeAce" id="mintAce">龙虾自创工坊</button></div>
+    <div id="vistaHeader"><b id="place9"></b><span id="visit9"></span></div>
+    <div class="shelf9"><div><b>招财猫</b><span id="toy0"></span></div><div><b>霓虹牌</b><span id="toy1"></span></div><div><b>黄金键帽</b><span id="toy2"></span></div><div><b>鲸鱼皇冠</b><span id="toy3"></span></div></div>
+    <div class="drawer">
+      <div class="shelfHead"><h3>公司金库</h3><strong id="vaultAmount"></strong>
+        <button id="closeTower" class="close" data-action="towerBack" aria-label="离开金库"></button></div>
+      <div id="medalPanel" hidden>
+        <div id="medalGrid" aria-label="一人公司荣誉勋章"></div>
+        <div id="medalFooter">
+          <div id="medalProgress"><b>已解锁</b><strong id="medalTotal"></strong><i><span></span></i></div>
+          <span id="medalHint" role="status"></span>
+          <button class="prism" data-action="claimAll" id="claimAll">一键领取</button>
+        </div>
+      </div>
+      <div class="floors9">
+        <div><h4 id="towerLevel"></h4><b id="bonus9"></b></div>
+        <span id="rise9"></span>
+        <div id="views9" aria-label="窗景预览"><button id="vista0" data-action="vista" data-index="0"><b>深夜街坊</b><span>1 层起</span></button><button id="vista1" data-action="vista" data-index="1"><b>霓虹都市</b><span>6 层起</span></button><button id="vista2" data-action="vista" data-index="2"><b>云端日出</b><span>16 层起</span></button><button id="vista3" data-action="vista" data-index="3"><b>星环总部</b><span>31 层起</span></button></div>
+        <button class="prism" id="raise" data-action="raise"><b>加盖公司大楼</b><span></span></button>
+      </div>
+      <div class="boxes9">
+        <div><h4>潮玩收藏</h4><b id="collection9"></b></div>
+        <span id="toyMessage" role="status"></span>
+        <div class="arcadeDoor"><button class="prism" id="drawBox" data-action="drawBox"><b>潮玩盲盒机</b></button>
+          <button id="vaultAlbum" data-action="album17">潮玩收藏册</button></div>
+      </div>
+      <div class="towerFooter"><button class="cyan9" data-action="assets" id="towerAssets"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M3 39H41M6 39V15H16M17 39V6H35V39M23 13H28M23 20H28M23 27H28M11 23V26"/></svg>公司资产</button>
+        <button class="cyan9" id="towerPaint" data-action="paint"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M10 5H34Q39 5 39 11V25L25 39H10Q5 39 5 34V11Q5 5 10 5ZM25 39V30Q25 25 30 25H39M16 10L18 15L23 17L18 19L16 24L14 19L9 17L14 15Z"/></svg>招牌工坊</button>
+        <button class="cyan9" id="vaultBuilding" data-action="visitHQ">进入公司大楼</button></div>
+    </div>
+  </section>
+  <section id="mint" class="extra" hidden role="dialog" aria-label="龙虾自创工坊">
+    <div id="acePan" aria-label="拖动查看王牌龙虾"></div>
+    <header><h3>龙虾自创工坊</h3><span>拖动旋转</span><button id="trySuit" aria-controls="limitedRack" aria-expanded="false" data-action="trySuit" hidden>套用限定虾</button></header>
+    <div id="limitedRack" hidden><div role="group" aria-label="已收藏限定虾"></div><button data-action="trySuit">收起外装</button></div>
+    <div id="aceLabel"><strong id="aceLiveName"></strong><span id="aceLiveLine"></span></div>
+    <aside class="uniform">
+      <header><h4>定制王牌</h4><span id="aceMark"></span><button class="close" data-action="backMint" id="backMint" aria-label="离开自创工坊"></button></header>
+      <div class="starter" role="group" aria-label="王牌模板"><button id="design0" data-action="design" data-index="0"><i></i><b></b></button><button id="design1" data-action="design" data-index="1"><i></i><b></b></button><button id="design2" data-action="design" data-index="2"><i></i><b></b></button><button id="design3" data-action="design" data-index="3"><i></i><b></b></button><button id="design4" data-action="design" data-index="4"><i></i><b></b></button></div>
+      <div class="twoPaints">
+        <fieldset id="shellSwatches"><legend class="pill18" data-symbol="shell">甲壳调色</legend><div class="paints"><button data-action="tint" id="shell0" data-part="shell" data-color="ff4743" aria-label="甲壳朱砂" style="--enamel:#ff4743"></button><button data-action="tint" id="shell1" data-part="shell" data-color="ff932f" aria-label="甲壳橘红" style="--enamel:#ff932f"></button><button data-action="tint" id="shell2" data-part="shell" data-color="ffcd32" aria-label="甲壳鎏金" style="--enamel:#ffcd32"></button><button data-action="tint" id="shell3" data-part="shell" data-color="49da98" aria-label="甲壳薄荷" style="--enamel:#49da98"></button><button data-action="tint" id="shell4" data-part="shell" data-color="22dedc" aria-label="甲壳湖蓝" style="--enamel:#22dedc"></button><button data-action="tint" id="shell5" data-part="shell" data-color="487cff" aria-label="甲壳湛蓝" style="--enamel:#487cff"></button><button data-action="tint" id="shell6" data-part="shell" data-color="a272fc" aria-label="甲壳紫罗兰" style="--enamel:#a272fc"></button><button data-action="tint" id="shell7" data-part="shell" data-color="fc68a3" aria-label="甲壳樱粉" style="--enamel:#fc68a3"></button><button data-action="tint" id="shell8" data-part="shell" data-color="fff1d5" aria-label="甲壳奶白" style="--enamel:#fff1d5"></button><button data-action="tint" id="shell9" data-part="shell" data-color="344168" aria-label="甲壳玄青" style="--enamel:#344168"></button></div>
+          <label class="mixer"><input type="range" id="shellHue" min="0" max="359" value="0" aria-label="甲壳色相"></label>
+        </fieldset>
+        <fieldset id="clawSwatches"><legend class="pill18" data-symbol="pincer">大钳调色</legend><div class="paints"><button data-action="tint" id="claw0" data-part="claw" data-color="ff4743" aria-label="大钳朱砂" style="--enamel:#ff4743"></button><button data-action="tint" id="claw1" data-part="claw" data-color="ff932f" aria-label="大钳橘红" style="--enamel:#ff932f"></button><button data-action="tint" id="claw2" data-part="claw" data-color="ffcd32" aria-label="大钳鎏金" style="--enamel:#ffcd32"></button><button data-action="tint" id="claw3" data-part="claw" data-color="49da98" aria-label="大钳薄荷" style="--enamel:#49da98"></button><button data-action="tint" id="claw4" data-part="claw" data-color="22dedc" aria-label="大钳湖蓝" style="--enamel:#22dedc"></button><button data-action="tint" id="claw5" data-part="claw" data-color="487cff" aria-label="大钳湛蓝" style="--enamel:#487cff"></button><button data-action="tint" id="claw6" data-part="claw" data-color="a272fc" aria-label="大钳紫罗兰" style="--enamel:#a272fc"></button><button data-action="tint" id="claw7" data-part="claw" data-color="fc68a3" aria-label="大钳樱粉" style="--enamel:#fc68a3"></button><button data-action="tint" id="claw8" data-part="claw" data-color="fff1d5" aria-label="大钳奶白" style="--enamel:#fff1d5"></button><button data-action="tint" id="claw9" data-part="claw" data-color="344168" aria-label="大钳玄青" style="--enamel:#344168"></button></div>
+          <label class="mixer"><input type="range" id="clawHue" min="0" max="359" value="0" aria-label="大钳色相"></label>
+        </fieldset>
+      </div>
+      <div id="accessory18"><div class="head18"><strong class="pill18" data-symbol="cap">头饰装扮</strong><nav id="aceHats18" aria-label="龙虾头饰分类"></nav></div>
+      <div class="bonnet" id="classic18"><button id="cap0" data-action="aceHat" data-index="0"></button><button id="cap1" data-action="aceHat" data-index="1"></button><button id="cap2" data-action="aceHat" data-index="2"></button><button id="cap3" data-action="aceHat" data-index="3"></button><button id="cap4" data-action="aceHat" data-index="4"></button><button id="cap5" data-action="aceHat" data-index="5"></button></div><div class="trim18" id="aceTrim18" hidden></div></div>
+      <button id="aceBadge" data-action="aceBadge"><canvas id="aceSeal" width="84" height="84"></canvas><b class="pill18" data-symbol="badge">胸前徽章</b><span id="aceArt"></span><i></i></button>
+      <div class="idFields"><label>名字<button type="button" id="aceName" class="presetPick29" data-action="cycleName">王牌龙虾</button></label><label>口头禅<button type="button" id="aceLine" class="presetPick29" data-action="cycleLine">今天一定敲钟！</button></label></div>
+      <footer><button id="undoMint" data-action="undoMint">还原模板</button><button data-action="wearAce" class="prism" id="wearAce">保存并上岗</button></footer>
+    </aside>
+  </section>
+  <section id="panorama" class="extra" hidden role="dialog" aria-label="公司大楼外景">
+    <div id="orbit15" aria-label="拖动环绕公司大楼"></div>
+    <div class="skyHeading"><span id="skyMode"></span><strong id="skyNow"></strong><b id="skyNumber"></b></div>
+    <div class="skyHint"><svg viewBox="0 0 34 26"><path d="M6 7C18 1 32 6 32 13S9 23 3 16M4 9L2 16L9 17"/></svg>拖动环绕大楼</div>
+    <aside id="landPanel">
+      <header><h3>总部选址</h3><span id="landVault"></span><button class="close" data-action="backSky" id="backSky" aria-label="退出大楼外景"></button></header>
+      <div id="districtLock" hidden>通关第 6 天，可搬迁到新地段</div>
+      <div id="addresses" aria-label="预览总部地段">
+        <button data-action="address" id="site0" data-index="0"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 37H40M8 36V21L21 10L35 21V36M4 20L21 6L39 20M18 36V25H25V36"/></svg><span><b></b><small></small></span><strong></strong></button>
+        <button data-action="address" id="site1" data-index="1"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 38H40M8 38V17H17M17 38V9L31 5V38M31 21H37V38M22 14H26M22 20H26M22 26H26"/></svg><span><b></b><small></small></span><strong></strong></button>
+        <button data-action="address" id="site2" data-index="2"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 30Q8 25 15 30T28 30T40 30M6 37Q11 33 16 37T27 37T38 37M10 23A12 12 0 0 1 34 23ZM22 4V7M6 10L9 13M38 10L35 13"/></svg><span><b></b><small></small></span><strong></strong></button>
+        <button data-action="address" id="site3" data-index="3"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 18Q-1 26 10 28Q17 31 30 23Q46 11 35 10M13 28A13 13 0 1 1 15 31M29 8L30 3M33 10L38 7"/></svg><span><b></b><small></small></span><strong></strong></button>
+      </div>
+      <div id="siteInfo"></div>
+      <div class="siteTools"><button class="prism" id="moveOffice" data-action="moveOffice"></button><button id="addLevel" data-action="addLevel"></button></div>
+    </aside>
+    <div id="ceremony" hidden><div><small>一人公司　·　乔迁剪彩</small><b id="moveTitle"></b><span id="moveNote"></span><strong id="moveNews"></strong></div>
+      <button id="skipMove" data-action="skipMove">跳过剪彩 ›</button></div>
+  </section>
+  <section id="easel" class="veil extra" hidden role="dialog" aria-modal="true" aria-labelledby="artTitle">
+    <div class="signPanel">
+      <h3 id="artTitle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3H27Q29 3 29 6V20L20 29H5Q3 29 3 27V5ZM20 29V22Q20 20 22 20H29M13 7L15 12L20 14L15 16L13 21L11 16L6 14L11 12Z"/></svg>招牌工坊</h3>
+      <nav id="regions" aria-label="选择应用区域">
+        <button id="region0" data-action="region" data-index="0" aria-label="双屏壁纸" title="双屏壁纸"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5H28V22H4ZM16 22V27M10 27H22M8 18H24"/></svg><span>双屏壁纸</span></button>
+        <button id="region1" data-action="region" data-index="1" aria-label="后墙海报" title="后墙海报"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6H27V27H5ZM8 23L14 15L19 20L22 16L26 22M9 10H12V13H9Z"/></svg><span>后墙海报</span></button>
+        <button id="region2" data-action="region" data-index="2" aria-label="朱砂印记" title="朱砂印记"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22H27V27H5ZM7 22V17H12Q15 15 12 11C7 1 25 1 20 11Q17 15 20 17H25V22"/></svg><span>朱砂印记</span></button>
+        <button id="region3" data-action="region" data-index="3" aria-label="龙虾徽章" title="龙虾徽章"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L20 11L29 13L22 19L24 28L16 23L8 28L10 19L3 13L12 11Z"/></svg><span>龙虾徽章</span></button>
+        <button id="region4" data-action="region" data-index="4" aria-label="大楼楼顶招牌" title="大楼楼顶招牌"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27H29M6 27V10H17V27M17 14H26V27M10 10V5H22V14M10 15H13M10 20H13M21 19H22M21 23H22"/></svg><span>大楼楼顶招牌</span></button>
+      </nav>
+      <button id="closePaint" data-action="closePaint" aria-label="收起招牌工坊" title="收起招牌工坊" class="close"></button>
+      <div id="artStatus" role="status" aria-live="polite">轻点图案，拖动排版</div>
+      <section id="paper22" aria-label="招牌预览">
+        <div class="signMat"><canvas width="896" height="896" id="signBoard" tabindex="0" aria-label="选择或移动贴纸，可用方向键微调"></canvas>
+          <span id="grip22" hidden aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 18V25H14M18 7H25V14M8 24L24 8"/></svg></span>
+          <div id="empty22" hidden>先选模板，或添加一枚贴纸</div>
+        </div>
+      </section>
+      <div id="undoBar22">
+        <button id="undo9" data-action="undo9"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 7L4 15L13 23M5 15H19Q27 15 27 24"/></svg>撤销</button>
+        <button id="redo9" data-action="redo9"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 7L28 15L19 23M27 15H13Q5 15 5 24"/></svg>重做</button>
+        <button id="clear9" data-action="clear9"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9H26M12 9V5H20V9M8 9L10 27H22L24 9M13 14V22M19 14V22"/></svg>清空</button>
+      </div>
+      <div id="signTabs" role="group" aria-label="素材分类">
+        <button id="sheet0" data-action="sheet22" data-index="0" aria-label="大师模板" title="大师模板"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5H14V14H5ZM19 5H27V14H19ZM5 19H14V27H5ZM19 19H27V27H19Z"/></svg>大师模板<small>6</small></button>
+        <button id="sheet1" data-action="sheet22" data-index="1" aria-label="贴纸" title="贴纸"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4H27V19L19 27H5ZM19 27V19H27M10 12H11M16 12H17M10 17Q14 21 17 17"/></svg>贴纸<small>32</small></button>
+        <button id="sheet2" data-action="sheet22" data-index="2" aria-label="标语" title="标语"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6H28V23H14L8 28V23H4ZM9 12H23M9 17H17"/></svg>标语<small>10</small></button>
+        <button id="sheet3" data-action="sheet22" data-index="3" aria-label="底纹" title="底纹"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4L29 11L16 18L3 11ZM4 17L16 23L28 17M4 22L16 28L28 22"/></svg>底纹<small>8</small></button>
+      </div>
+      <div id="catalog22">
+        <div id="kinds22" hidden><button id="kind0" data-action="kind22" data-index="0" aria-label="角色萌宠" title="角色萌宠">角色萌宠</button><button id="kind1" data-action="kind22" data-index="1" aria-label="职场成就" title="职场成就">职场成就</button><button id="kind2" data-action="kind22" data-index="2" aria-label="办公摸鱼" title="办公摸鱼">办公摸鱼</button><button id="kind3" data-action="kind22" data-index="3" aria-label="氛围装饰" title="氛围装饰">氛围装饰</button></div>
+        <div class="plates22" id="templates22"></div>
+        <div class="plates22" id="figures22" hidden></div>
+        <div class="plates22" id="phrases22" hidden></div>
+        <div class="plates22" id="bases22" hidden></div>
+      </div>
+      <div id="settings22">
+        <button id="cycle22" data-action="cycle22" aria-label="循环选择贴纸" title="循环选择贴纸"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4L29 11L16 18L3 11ZM4 17L16 23L28 17M4 22L16 28L28 22"/></svg><span id="index22">选层</span></button>
+        <label for="size22" id="sizeWrap22">大小<input id="size22" aria-label="贴纸大小" type="range" min="40" max="480" step="1" value="240"></label>
+        <div id="rotation22">
+          <button id="left22" data-action="turn22" data-index="0" aria-label="向左旋转十五度" title="向左旋转十五度"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4L5 11L12 17M5 11H17C31 11 29 28 16 27Q10 27 8 23"/></svg></button>
+          <span id="degrees22">0°</span>
+          <button id="right22" data-action="turn22" data-index="1" aria-label="向右旋转十五度" title="向右旋转十五度"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 4L27 11L20 17M27 11H15C1 11 3 28 16 27Q22 27 24 23"/></svg></button>
+        </div>
+        <button id="front22" data-action="front22"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5H25M7 19L16 10L25 19M16 10V28"/></svg>置顶</button>
+        <button id="delete22" data-action="delete22"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9H26M12 9V5H20V9M8 9L10 27H22L24 9M13 14V22M19 14V22"/></svg>删除</button>
+      </div>
+      <div class="signActions">
+        <button id="areaSave" data-action="areaSave">仅应用到当前区域</button>
+        <button id="saveArt" data-action="saveArt" class="prism"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16L12 23L27 8"/></svg>一键应用到全部区域</button>
+      </div>
+    </div>
+  </section>
+  <section id="artRoom" class="extra" hidden aria-label="招牌实景预览" role="dialog" aria-modal="true">
+    <div id="frameText"></div>
+    <canvas id="printPreview" width="640" height="640" aria-label="当前招牌"></canvas>
+    <button data-action="artBack" class="close" id="proofBack" aria-label="完成并返回"></button>
+    <div class="proofBar">
+      <button id="refineSign" data-action="paint"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M10 5H34Q39 5 39 11V25L25 39H10Q5 39 5 34V11Q5 5 10 5ZM25 39V30Q25 25 30 25H39M16 10L18 15L23 17L18 19L16 24L14 19L9 17L14 15Z"/></svg>继续拼贴</button>
+      <div id="proofTabs"><button data-action="proof" data-index="0" id="proof0">双屏与灯箱</button><button data-action="proof" data-index="1" id="proof1">朱砂大印</button><button data-action="proof" data-index="2" id="proof2">龙虾徽章</button><button data-action="proof" data-index="3" id="proof3">楼顶招牌</button></div>
+      <button id="artBack" class="prism" data-action="artBack">完成</button>
+    </div>
+  </section>
+  <section id="codeModal" class="veil" hidden>
+    <div class="sheet">
+      <button class="close" id="closeCode" aria-label="关闭" data-action="close"></button>
+      <h3>同种子挑战</h3>
+      <div id="entry">
+        <div class="choices26">
+          <div id="codeHint">创业周与无尽冲榜</div>
+          <div id="editions" role="group" aria-label="创业周与无尽冲榜">
+            <button id="codeDay1" data-action="edition" data-trip="1" aria-pressed="false"><b>第 1 天</b><span>初创开张</span></button>
+            <button id="codeDay2" data-action="edition" data-trip="2" aria-pressed="false"><b>第 2 天</b><span>内存保卫</span></button>
+            <button id="codeDay3" data-action="edition" data-trip="3" aria-pressed="false"><b>第 3 天</b><span>蓝鲸入职</span></button>
+            <button id="codeDay4" data-action="edition" data-trip="4" aria-pressed="false"><b>第 4 天</b><span>流水作业</span></button>
+            <button id="codeDay5" data-action="edition" data-trip="5" aria-pressed="false"><b>第 5 天</b><span>首战虾王</span></button>
+            <button id="codeDay6" data-action="edition" data-trip="6" aria-pressed="false"><b>第 6 天</b><span>高压危机</span></button>
+            <button id="codeDay7" data-action="edition" data-trip="7" aria-pressed="false"><b>第 7 天</b><span>巅峰上市</span></button>
+            <button id="codeDay8" data-action="edition" data-trip="8" aria-pressed="false"><b>无尽冲榜</b><span>自由营业</span></button>
+          </div>
+        </div>
+        <div class="pad26">
+        <div id="seed" class="seedView29" role="status" aria-label="六位挑战码"></div>
+        <div class="description" id="entryDesc"></div>
+        <div id="numberPad">
+          <button data-action="digit" data-key="1">1</button><button data-action="digit" data-key="2">2</button><button data-action="digit" data-key="3">3</button><button data-action="digit" data-key="4">4</button><button data-action="digit" data-key="5">5</button><button data-action="digit" data-key="6">6</button><button data-action="digit" data-key="7">7</button><button data-action="digit" data-key="8">8</button><button data-action="digit" data-key="9">9</button><button data-action="digit" data-key="清空">清空</button><button data-action="digit" data-key="0">0</button><button data-action="digit" data-key="退格">退格</button>
+        </div>
+        <button id="join" data-action="join" class="prism">开始同局挑战</button>
+        </div>
+      </div>
+      <div id="shareInfo" hidden>
+        <span class="description" id="shareResult"></span>
+        <strong id="shareCode"></strong>
+        <div class="description"><span id="codeMode"></span> · 把这组六位码告诉朋友<br>输入挑战码，核对场次后按默认布局开局</div>
+        <button id="ok" data-action="close" class="prism">知道了</button>
+      </div>
+    </div>
+  </section>
+  <section id="rest" class="veil" hidden>
+    <div class="sheet">
+      <h3>暂停营业</h3>
+      <p id="pauseNote"></p>
+      <button data-action="resume" id="resume" class="prism">继续营业</button>
+      <button data-action="exit" id="exit">返回主界面</button>
+    </div>
+  </section>
+  <section id="lounge20" aria-label="总部欢乐会" role="dialog" aria-modal="true" hidden>
+    <div id="band20">
+      <button id="back20" data-action="back20">‹ 回大厅</button><strong id="name20"></strong>
+      <span id="clock20"></span>
+    </div>
+    <div class="team20 first20" id="mine20"><b></b><em></em></div>
+    <div class="team20 last20" id="other20"><b></b><em></em></div>
+    <b id="mineTalk20" class="speech20 first20" hidden></b><b id="peerTalk20" class="speech20 last20" hidden></b>
+    <div id="lobby20" class="box20">
+      <small id="ribbon20"></small><h2 id="title20"></h2>
+      <div id="lines20"><p></p><p></p><p></p></div>
+      <div class="choices20"><button data-action="solo20" id="solo20" class="prism"></button>
+        <button data-action="local20" id="local20">同机双人</button></div>
+      <small id="prize20"></small>
+    </div>
+    <div id="court20" hidden>
+      <div id="reveal20"><div id="attack20"></div><div id="defend20"></div></div>
+      <div id="impact20"></div><b id="comment20"></b>
+      <div id="cards20" aria-label="我的徽章"></div>
+    </div>
+    <div id="hardware20" hidden>
+      <canvas id="rice20" width="320" height="350" aria-label="左右滑动接米饭" hidden></canvas>
+      <canvas id="lane20" width="640" height="820" aria-label="按住向下拉，左右调整方向，松手推盘" hidden></canvas>
+    </div>
+    <div id="move20" hidden><button id="left20" aria-label="向左走">◀</button><button id="right20" aria-label="向右走">▶</button></div>
+    <p id="side20" hidden></p>
+    <div id="give20" hidden><div class="box20"><small>同机双人</small><h2 id="hand20"></h2><p id="privacy20"></p>
+      <button id="confirm20" class="prism" data-action="confirm20">准备好了</button></div></div>
+    <div id="tally20" class="box20" hidden>
+      <small id="achieve20"></small><h2 id="victory20"></h2><strong id="total20"></strong>
+      <p id="summary20"></p><div id="award20"></div>
+      <div class="choices20"><button id="again20" data-action="again20" class="prism">再来一局</button><button id="switch20" data-action="switch20">回到桌边</button></div>
+    </div>
+  </section>
+  <section id="hq" aria-label="公司大楼" hidden>
+    <div id="hallFloor" aria-label="拖动环视或移动家具"></div>
+    <div id="hallHud">
+      <div id="strip25">
+        <button id="card25" data-action="card25" aria-label="公司名片与总部总览" aria-expanded="false" aria-controls="cardPane25">
+          <i data-icon25="company"></i><span><strong id="name25"></strong><small id="level25"></small></span><i data-icon25="more"></i>
+        </button>
+        <div id="home25" class="row25">
+          <button id="decorate" data-action="design25" aria-label="装修与家具店"><i data-icon25="sofa"></i>装修</button>
+          <button id="social25" data-action="social25" aria-expanded="false" aria-controls="socialPane25"><i data-icon25="social"></i>社交</button>
+          <button id="fun25" data-action="fun25" aria-expanded="false" aria-controls="funPane25"><i data-icon25="star"></i>趣味</button>
+          <button id="leaveHall" data-action="leaveHall" aria-label="退出巡楼"><i data-icon25="back"></i>返回</button>
+        </div>
+        <div id="guests25" class="row25" hidden>
+          <button id="like" data-action="like" aria-label="点赞打卡"><i data-icon25="like"></i><span>点赞</span></button>
+          <button id="guestPhoto25" data-action="photo" aria-label="拍合照"><i data-icon25="photo"></i>合照</button>
+          <button id="returnMine" data-action="returnMine"><i data-icon25="back"></i>回公司</button>
+        </div>
+        <div id="edit25" class="row25" hidden>
+          <button id="luxury" data-action="luxury" aria-label="应用整套布局"><i data-icon25="grid"></i>整套布局</button>
+          <button id="undoRoom" data-action="undoRoom"><i data-icon25="undo"></i>撤销</button>
+          <button id="roam" data-action="roam" aria-label="完成装修，回到巡楼"><i data-icon25="done"></i>完成</button>
+        </div>
+      </div>
+      <div id="cardPane25" class="fly25" role="group" aria-label="公司总览" hidden>
+        <header><strong id="companyName25"></strong><span id="companyStatus25"></span></header>
+        <div>
+          <button id="hallTower" data-action="seeSky" aria-label="查看大楼外景与迁址"><i data-icon25="tower"></i><span>大楼外景</span><small id="move25">加盖与迁址</small></button>
+          <button id="benefits" data-action="benefits" aria-label="总部家具总加成明细"><i data-icon25="stats"></i><span>加成明细</span><small id="buffCount"></small></button>
+          <button id="lockedPerks25" data-action="lock25" hidden><i data-icon25="lock"></i><span>加成明细</span><small>通关第三天</small></button>
+          <button id="guestLook" data-action="guestLook"><i data-icon25="grid"></i><span>全屋俯瞰</span></button>
+          <button id="invite" data-action="invite" aria-label="邀请特邀合伙人"><i data-icon25="partner"></i><span>邀合伙人</span></button>
+          <button id="guestFun25" data-action="guestFun25"><i data-icon25="star"></i>更多趣味</button>
+        </div>
+      </div>
+      <div id="socialPane25" class="fly25" role="group" aria-label="社交" hidden><div>
+        <button id="friends" data-action="friends"><i data-icon25="social"></i>串门拜访</button>
+        <button id="myDoor" data-action="myDoor" aria-label="公司门牌码"><i data-icon25="door"></i>门牌码</button>
+        <button id="photo" data-action="photo"><i data-icon25="photo"></i>拍合照</button>
+      </div></div>
+      <div id="funPane25" class="fly25" role="group" aria-label="趣味" hidden><div>
+        <button data-action="wardrobe" id="wardrobe" aria-label="老板换装"><i data-icon25="suit"></i>换装</button>
+        <button data-action="shower" id="shower" aria-label="放礼花庆贺，消耗金库 200 币"><i data-icon25="gift"></i><span>放礼花</span><small>200 币</small></button>
+        <button data-action="radio19" id="hallMusic" aria-label="氛围唱片机"><i data-icon25="record"></i>唱片机</button>
+        <button data-action="fortune19" id="wish19" aria-label="查看当班补给"><i data-icon25="wish"></i><span>补给站</span></button>
+      </div></div>
+      <button id="near25" hidden data-action="near25"><i data-icon25="record"></i><i data-icon25="wish"></i><i data-icon25="tower"></i><b></b><i data-icon25="next"></i></button>
+      <div id="whaleTag" class="actorTag" hidden><span>谢谢老板！</span></div>
+      <div id="selfTag" class="actorTag" hidden><span></span><b>我</b></div>
+      <div id="peerTag" class="actorTag" hidden><span></span><b></b></div>
+      <div id="meetingTag" class="actorTag" hidden><span>开工加油！</span></div>
+      <div id="joystick" aria-label="滑动摇杆走动">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M44 17L50 11L56 17M44 83L50 89L56 83M17 44L11 50L17 56M83 44L89 50L83 56"/></svg>
+        <i></i>
+      </div>
+      <div id="hallActions" hidden>
+        <button data-action="petCrew" id="petCrew" class="seaButton" hidden>摸头夸一句</button>
+        <button data-action="stopGuide" id="stopGuide" hidden>停止带路</button>
+        <button data-action="highFive" class="seaButton" id="highFive" hidden>击掌打招呼</button>
+        <button data-action="deal20" id="deal20" class="seaButton" hidden>技能对决</button>
+        <button data-action="interact" class="goldButton" id="interact" hidden><b></b><small></small></button>
+        <button data-action="cycleTarget" id="cycleTarget" hidden>换一个</button>
+      </div>
+      <nav id="levelRail" aria-label="观光电梯">
+        <button id="liftFace" data-action="liftFace" aria-label="查看观光电梯门"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27V9H27V27M15 10V26M1 27H29M8 5L11 2L14 5M17 2L20 5L23 2"/></svg><span>电梯</span></button>
+        <button data-action="gotoDeck" data-deck="3" id="deck3"><b>顶层</b><small>观景</small></button>
+        <button data-action="gotoDeck" data-deck="2" id="deck2"><b>三楼</b><small>文娱</small></button>
+        <button data-action="gotoDeck" data-deck="1" id="deck1"><b>二楼</b><small>研发</small></button>
+        <button data-action="gotoDeck" data-deck="0" id="deck0"><b>一楼</b><small>工位</small></button>
+      </nav>
+      <div class="actorTag" id="idea21" hidden><span></span></div>
+      <div id="perks21" hidden>
+        <button data-action="manage21" id="manage21" class="seaButton">研发小队</button>
+        <button data-action="collect21" id="collect21" class="goldButton"><b>收产出</b><span></span></button>
+        <button data-action="break21" id="break21" class="seaButton">接白米饭</button>
+        <button data-action="fun21" id="fun21" class="goldButton">团建带路</button>
+        <button data-action="view21" id="view21" class="seaButton">全景观光</button>
+        <button data-action="carpet21" id="carpet21" class="goldButton">红毯合照</button>
+      </div>
+      <div id="walkHint"><b id="moveKeys"></b><span id="coopHint"></span></div>
+      <button data-action="deskWork" class="prism" id="deskWork" hidden>坐回工位开工</button>
+      <button data-action="friendWork" class="prism" id="friendWork" hidden>和好友一起开工<i class="arrows"></i></button>
+      <div id="partnerBadge" hidden><span id="partnerStatus"></span><button data-action="uninvite" id="uninvite">解除</button></div>
+      <div id="drawer25" hidden>
+        <div class="drawerHead25">
+          <div id="shelves25" role="group" aria-label="装修分类">
+            <button data-action="storeTab" data-tab="warehouse" id="owned25"><i data-icon25="box"></i>家具仓库</button>
+            <button data-action="storeTab" data-tab="catalog" id="furnitureTab"><i data-icon25="store"></i>家具店</button>
+            <button data-action="storeTab" data-tab="surfaces" id="tilesTab"><i data-icon25="palette"></i>地板灯效</button>
+            <button data-action="storeTab" data-tab="styles" id="finishes25"><i data-icon25="brush"></i>限定换肤</button>
+          </div>
+          <div id="wallet25"><i data-icon25="coin"></i><b id="hallVault"></b></div>
+        </div>
+        <div class="shelf25">
+          <button data-action="prev25" id="prev25" aria-label="上一组"><i data-icon25="next"></i></button>
+          <div id="stock25" aria-label="家具与装修选项"></div>
+          <button data-action="next25" id="next25" aria-label="下一组"><i data-icon25="next"></i></button>
+        </div>
+        <div id="tools25" hidden>
+          <div id="model25" aria-label="家具旋转预览" hidden></div><i id="finishChip25" hidden></i>
+          <div class="explain25"><b id="fitName25"></b><span id="fitDesc25"></span><small id="fitCheck25"></small></div>
+          <div class="itemOps25">
+            <button data-action="finish18" id="style25" hidden><i data-icon25="brush"></i><b>换肤</b></button>
+            <button data-action="turn" id="rotate"><i data-icon25="rotate"></i>旋转</button>
+            <button data-action="putBack" id="putBack"><i data-icon25="box"></i>收回</button>
+            <button data-action="put" id="place"><i data-icon25="done"></i><b></b></button>
+            <button data-action="clearItem" id="clearItem"><i data-icon25="back"></i>再选</button>
+          </div>
+        </div>
+        <div id="foot25"><span id="drawerNote25"></span><b id="drawerPrice25"></b></div>
+      </div>
+    </div>
+    <div id="benefitSheet" role="dialog" aria-modal="true" aria-label="总部家具总加成" hidden>
+      <div id="benefitCard" class="doorCard">
+        <div class="doorHead"><h3>总部家具总加成</h3><b id="benefitTotal"></b><button class="close" data-action="closeDoor" id="closeBenefits" aria-label="关闭"></button></div>
+        <div id="benefitList"></div>
+        <div id="benefitTip"></div>
+      </div>
+    </div>
+    <div id="wardrobeSheet" role="dialog" aria-modal="true" aria-label="老板换装" hidden>
+      <div id="lookDrag" aria-label="左右拖动转身"></div>
+      <div id="lookName"><b>老板试衣间</b><span>左右拖动，转身看看</span></div>
+      <div class="doorCard" id="lookCard">
+        <div class="doorHead"><h3>老板换装</h3><button class="close" data-action="closeDoor" id="cancelLook" aria-label="取消换装"></button></div>
+        <label id="moniker">老板称号<button type="button" id="nickname" class="presetPick29" data-action="cycleNick">默认称号</button><small id="nickCount">点选切换</small></label>
+        <div class="dressRow18"><h4 class="pill18" data-symbol="suit">今日穿搭</h4><div id="suitChoices"></div></div>
+        <div class="dressRow18"><div class="head18"><h4 class="pill18" data-symbol="cap">头饰装扮</h4><nav id="bossHats18" aria-label="老板头饰分类"></nav></div><div id="hatChoices"></div><div class="trim18" id="bossTrim18" hidden></div></div>
+        <div class="dressRow18"><h4 class="pill18" data-symbol="face">元气表情</h4><div id="eyeChoices"></div></div>
+        <div class="dressRow18"><h4 class="pill18" data-symbol="cup">右手道具</h4><div id="propChoices"></div></div>
+        <p id="nickAdvice" aria-live="polite">称号与装扮会同步展示在公司大楼</p>
+        <button class="goldButton" id="saveLook" data-action="saveLook">就穿这套</button>
+      </div>
+    </div>
+    <section id="research21" role="dialog" aria-label="派驻研发小队" aria-modal="true" hidden>
+      <article>
+        <header><div><small>二楼　／　算力研发层</small><h3>研发小队</h3></div><strong id="pay21"></strong><button data-action="closeDoor" id="quitLab" class="close" aria-label="取消更改"></button></header>
+        <div id="seats21" aria-label="已选队员"></div>
+        <div id="researchList" aria-label="切换队员"></div>
+        <footer><div><b id="hint21" role="status"></b><p>巡楼每 15 秒积累一局的四分之一，最多存 8,888 币。</p></div>
+          <button id="staff21" data-action="staff21" class="goldButton">确认派驻</button>
+        </footer>
+      </article>
+    </section>
+    <div id="liftShade" hidden aria-live="polite"><div><i></i><strong></strong><span></span></div></div>
+    <div id="doorSheet" role="dialog" aria-modal="true" aria-label="公司门牌" hidden>
+      <div class="doorCard">
+        <div class="doorHead"><h3 id="doorHead"></h3><button class="close" data-action="closeDoor" id="closeDoor" aria-label="关闭"></button></div>
+        <div id="showPass">
+          <div id="doorSummary"></div>
+          <div id="passText" class="codeView29" aria-label="公司门牌码"></div>
+          <div id="shareNote" role="status"></div>
+
+        </div>
+        <div id="visitPass">
+          
+          <div id="doorMsg" role="status"></div>
+          <h4>明星公司 <span>点一家，进门逛逛</span></h4>
+          <div id="stars10">
+            <button data-action="demo" data-index="0" id="demo0"><canvas width="380" height="210"></canvas><b>凌晨三点爆单屋</b><span>第 3 层 · 深夜街坊</span></button>
+            <button data-action="demo" data-index="1" id="demo1"><canvas width="380" height="210"></canvas><b>云端蓝鲸科技</b><span>第 18 层 · 云端日出</span></button>
+            <button data-action="demo" data-index="2" id="demo2"><canvas width="380" height="210"></canvas><b>星环算力大厦</b><span>第 42 层 · 星环总部</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="forum" hidden role="dialog" aria-label="全员晨会">
+      <header><strong>全员晨会</strong><span id="forumState"></span></header>
+      <button data-action="dismiss" id="endForum">结束晨会</button>
+      <div id="sayings" hidden>
+        <div class="fourLines"><button id="say0" data-action="say" data-index="0"></button><button id="say1" data-action="say" data-index="1"></button><button id="say2" data-action="say" data-index="2"></button><button id="say3" data-action="say" data-index="3"></button></div>
+        
+      </div>
+      <div id="applause" hidden><strong id="speech15"></strong><div id="praise15"><span></span><span></span><span></span></div><div id="morningGain">士气爆棚　下局前 20 秒营收 +25%</div></div>
+    </div>
+    <div id="petAnswer" hidden></div>
+    <div id="hallToast" role="status" hidden></div>
+  </section>
+  <section id="picturePanel" role="dialog" aria-modal="true" aria-labelledby="pictureHead" hidden>
+    <div id="printTray">
+      <div id="printSheet"><img id="photoPrint" alt="纪念卡片"></div>
+      <aside id="printAside">
+        <div id="printLogo"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M9 6H4V12M33 6H38V12M4 30V36H9M33 36H38V30M12 23L18 29L31 15"/></svg>已出片</div>
+        <h2 id="pictureHead">总部大合照</h2>
+        <p id="saveTip">截屏保存<br>属于你的纪念</p>
+        <label id="printDoor" hidden>照片里的公司门牌码<div id="photoCode" class="codeView29" aria-label="公司门牌码"></div></label>
+        <button id="zoomPrint" data-action="zoomPrint">放大查看</button>
+        <button id="retake" data-action="retake">再拍一张</button>
+        <button id="pictureClose" data-action="pictureClose">回到大厅</button>
+      </aside>
+    </div>
+  </section>
+  <section id="arcade" role="dialog" aria-label="潮玩收藏" hidden>
+    <header class="cabTop">
+      <button id="cabBack" data-action="back17" aria-label="返回"><svg viewBox="0 0 32 32"><path d="M14 5L3 16L14 27M4 16H29"/></svg></button>
+      <div class="cabHead"><b>潮玩放映厅</b><i></i></div>
+      <nav><button data-action="machine17" id="tabMachine"><svg viewBox="0 0 40 40"><path d="M5 12L20 5L35 12V29L20 36L5 29ZM6 13L20 20L34 13M20 20V35M12 9L27 16V21"/></svg>潮玩盲盒机</button>
+        <button data-action="album17" id="tabAlbum"><svg viewBox="0 0 40 40"><path d="M4 8Q13 6 20 11Q27 6 36 8V31Q27 29 20 34Q13 29 4 31ZM20 11V33M10 15L14 16M10 21L14 22M26 16L30 15M26 22L30 21"/></svg>收藏册<span id="cabCount"></span></button></nav>
+      <div class="cabFunds"><b>币</b><span id="cabVault"></span></div>
+      <button id="cabSound" data-action="sound" aria-label="切换声音"><svg viewBox="0 0 36 36">
+        <path d="M3 13H9L18 6V30L9 23H3Z"/><path d="M23 13Q28 18 23 23M28 8Q37 18 28 28"/><path d="M24 14L32 22M24 22L32 14"/></svg></button>
+    </header>
+    <div id="boxStage">
+      <div id="stagePort" tabindex="0" role="button" aria-label="开箱"></div>
+      <div id="pity17">
+        <strong>再抽 <b id="pityN">10</b> 次必出<span>鎏金</span>或<em>彩金典藏</em></strong>
+        <div id="pityTrack" aria-hidden="true"></div>
+      </div>
+      <div id="pick17">
+        <button class="side17" data-action="peek17" data-index="7"><i class="figurine17"></i><b>典藏彩金虾王</b><small>限定龙虾</small></button>
+        <button class="side17" data-action="peek17" data-index="23"><i class="figurine17"></i><b>彩虹极光流</b><small>空中拖尾</small></button>
+      </div>
+      <div id="order17" class="cabRow">
+        <button id="one17" data-action="buy17" data-index="1" class="frost17">单抽<b>400 币</b></button>
+        <button id="five17" data-action="buy17" data-index="5" class="honey17"><i>九折 · 必出星紫及以上</i>五连抽<b>1,800 币</b></button>
+      </div>
+      <div id="ask17">
+        <button data-action="rules17" id="rules17">抽取说明</button>
+        <button data-action="replay17" id="replay17">上次收获</button>
+      </div>
+      <div id="ordinal17" hidden></div>
+      <div id="break17" class="cabRow" hidden>
+        <button class="honey17" data-action="tear17" id="tear17">轻划或点击开箱</button>
+        <button class="jade17" data-action="all17" id="all17">一键全开</button>
+      </div>
+      <div id="album17" hidden>
+        <div class="albumCap">
+          <div><b id="tier17"></b><span id="perks17"></span></div>
+          <button id="boost17" data-action="rules17">收藏奖励<svg viewBox="0 0 28 28"><path d="M6 4L17 14L6 24"/></svg></button>
+          <div id="bookTrack"><i></i></div>
+        </div>
+        <nav id="types17" aria-label="藏品类别"></nav>
+        <div id="squares17" tabindex="0"></div>
+      </div>
+      <div id="detail17" aria-live="polite" hidden>
+        <div id="ribbon17"><span id="grade17"></span><b id="origin17"></b></div>
+        <div id="caption17">
+          <small id="drag17">左右拖动旋转</small>
+          <div><b id="name17"></b><span id="stars17"></span></div>
+          <p id="tag17"></p><p id="note17"></p>
+          <div class="cabRow">
+            <button data-action="suit17" id="suit17" class="jade17">工坊套用</button>
+            <button data-action="equip17" id="equip17" class="honey17">立即装备</button>
+            <button data-action="resume17" id="resume17" class="frost17">返回</button>
+          </div>
+        </div>
+        <button id="quick17" class="jade17" data-action="all17">一键全开</button>
+      </div>
+      <div id="batch17" hidden>
+        <div class="batchCap"><b id="sum17">五连收获</b><span id="earned17"></span></div>
+        <div id="prizes17"></div>
+        <div id="check17">点选藏品查看并装备</div>
+        <div class="cabRow">
+          <button class="jade17" data-action="machine17">返回盲盒机</button>
+          <button class="honey17" data-action="album17" id="openAlbum17">查看收藏册</button>
+        </div>
+      </div>
+      <div id="toast17" role="status" hidden></div>
+    </div>
+    <div id="terms17" hidden>
+      <div role="dialog" aria-modal="true" aria-label="潮玩收藏说明">
+        <header>潮玩收藏说明<button data-action="closeRules17" id="closeRules17">知道了</button></header>
+        <div class="scroll17" tabindex="0">
+          <h4>盲盒机 · 每盒一件</h4>
+          <p>仅使用作品内积分，不可充值或兑换。单抽 400 币，五连抽 1,800 币。每种品质内各款机会相同。</p>
+          <div id="rates17"></div>
+          <p>五连的前四件全为青蓝时，第五件必为星紫及以上。连续九抽未出鎏金或彩金典藏，下一抽必出其中一种。抽中任意一种即重新累计，单抽和五连共用进度。</p>
+          <p>两个保底同时触发时优先出鎏金及以上。保底按可出品质的原比例分配。结果在抽取时入册，重看与跳过不影响收获。</p>
+          <h4>重复藏品 · 升星和回馈</h4>
+          <p>首次获得一星，再次抽到升星，三星解锁鎏金底座。限定龙虾、桌摆和拖尾二星加成提高一半，三星翻倍。满星后再次抽到，直接获得上表所列星光积分。</p>
+          <h4>收藏奖励 · 永久生效</h4>
+          <div id="ranks17"></div>
+          <p>仅原有 24 件限定龙虾、桌摆和拖尾计入里程碑。头饰与家具样式为纯外观，不改数值。永久加成取已达成的最高一档。限定虾、手办和拖尾各可装备一件，三件装备的营收加成和永久加成相加。同种子挑战仅保留外观。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="highlight" aria-live="polite" hidden><i></i><b></b><i></i></div>
+  <div id="medalNotice" role="status" hidden><canvas width="256" height="256" aria-hidden="true"></canvas><b></b><span>· 去金库领赏</span></div>
+  <div id="shutter" hidden></div>
+  <section id="gala27" role="dialog" aria-modal="true" aria-label="限定外观" hidden>
+    <header><i class="sigil27" aria-hidden="true"></i><h3>限定外观</h3><button id="exit27" data-action="leave27" class="close" aria-label="关闭限定外观"></button></header>
+    <div id="turn27" aria-label="左右拖动欣赏细节"><span aria-hidden="true">‹　拖动旋转　›</span></div>
+    <div id="galaBoard">
+      <nav id="galaTabs" aria-label="典藏套装">
+        <button data-action="set27" data-pick="0" id="glassSet27">星海琉璃</button>
+        <button data-action="set27" data-pick="2" id="nightSet27">极光星夜</button>
+      </nav>
+      <div id="galaTitle"><b></b><span></span></div>
+      <div id="looks27" role="group" aria-label="选择外观"></div>
+      <div id="giftNote" role="status"></div>
+      <div id="galaActions">
+        <button id="use27" data-action="use27"></button>
+        <button id="pair27" data-action="pair27">穿戴整套</button>
+        <button id="claim27" disabled></button>
+      </div>
+    </div>
+  </section>
+  <div id="loading">正在布置工位…</div>
+  <section id="revealGift29" hidden role="dialog" aria-modal="true" aria-labelledby="giftHeading29">
+    <div id="rays29" aria-hidden="true"></div><div id="foil29" aria-hidden="true"></div>
+    <article><strong id="prizeSet29"></strong><h2 id="giftHeading29">典藏外观已解锁</h2>
+      <div id="prizePair29"><div><i class="cut27"></i><b></b></div><div><i class="cut27"></i><b></b></div></div>
+      <p>✦　在公司金库的限定外观中穿戴　✦</p>
+      <button id="takeGift29" type="button">收下外观</button>
+    </article>
+  </section>
+  <nav id="scanDock" aria-label="实景桌面" hidden>
+    <button id="findDesk" type="button" aria-haspopup="dialog"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 9q0-3 3-3h3l2-3h6l2 3h3q3 0 3 3v9q0 3-3 3H5q-3 0-3-3Z"/><circle cx="13" cy="13" r="4.5"/><path d="M20 9h.5"/></svg><span>找桌面</span></button>
+    <button id="deskRun" type="button" hidden>开始营业</button>
+  </nav>
+  <aside id="deskHelp" hidden><div><b></b><span></span></div></aside>
+  <section id="scanDialog" role="dialog" aria-modal="true" aria-labelledby="scanTitle" aria-describedby="scanUse" hidden>
+    <article>
+      <header><i aria-hidden="true"></i><h2 id="scanTitle">实景找桌面</h2><button id="playFromScan">实景互动</button><button id="scanClose" aria-label="关闭寻桌" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></header>
+      <div id="scopeFrame">
+        <canvas width="1024" height="576" id="scopeImage"></canvas>
+        <i id="scopeGuide"></i><b id="scopeMode">样板预览</b><div id="scopePins"></div>
+      </div>
+      <div id="scopeInfo">
+        <strong id="scanHint" role="status"></strong>
+        <p id="scanUse">优先用后置镜头，仅在本机识别桌面纹理和轮廓。不留档、不上传，随时可关闭或恢复原桌。</p>
+        <small>按明暗估计凹凸，平放手机俯拍效果更好。</small>
+      </div>
+      <footer>
+        <button id="startScan" class="brightScan">开启寻桌</button>
+        <button id="sampleScan">体验样板凹凸桌</button>
+        <button id="lockDesk" class="brightScan" hidden>锁定桌面</button>
+        <button id="liveDesk" hidden>实时铺桌</button>
+        <button id="arrangeDesk" class="brightScan" hidden>摆放设备</button>
+        <button id="restoreDesk" hidden>恢复原桌</button>
+      </footer>
+    </article>
+  </section>
+  <nav id="sensorBar" aria-label="体感与方向" hidden>
+    <button id="playHall" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 10Q3 8 6 8H9L11 5H17L19 8H22Q25 8 25 11V21Q25 23 22 23H6Q3 23 3 20Z"/><path d="M14 20L9 15C7 11 12 10 14 13C16 10 21 11 19 15Z" fill="currentColor" stroke="none"/></svg><span>实景互动</span></button>
+    <small id="gripGuide" hidden>在岗稳锁键盘 · 过热虾随倾斜滑行</small>
+    <button id="slopeSwitch" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M1 12h5m12 0h5M12 1v5m0 12v5"/><circle id="levelDot" cx="12" cy="12" r="2.6"/></svg>
+      <span>体感</span><i></i>
+    </button>
+    <button id="airSwitch" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M7 13V6a1.4 1.4 0 0 1 3 0v5-7a1.4 1.4 0 0 1 3 0v7-6a1.4 1.4 0 0 1 3 0v7-4a1.4 1.4 0 0 1 3 0v7c0 8-9 9-12 4l-4-6c-1-2 1-3 2-2l2 2Z"/></svg>
+      <span>隔空</span><i></i>
+    </button>
+    <button id="turnSwitch" type="button"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="16" height="11" rx="2"/><path d="M2 10V5a2 2 0 0 1 2-2h8m-3-2 3 2-3 2M2 14v3c0 2 2 4 4 4h5"/></svg><span>横屏</span></button>
+  </nav>
+  <div role="status" id="motionNote" hidden></div>
+  <section id="airDialog" hidden role="dialog" aria-modal="true" aria-labelledby="airHeading">
+    <article><small>隔空互动　·　可选</small><h2 id="airHeading">挥手送一阵凉风</h2>
+    <p id="airHelp"></p>
+    <p>仅使用前置摄像头在本机实时检测挥手动态。不拍照、不录像、不上传任何数据，不使用麦克风。点「关闭」或离开场景即停止使用。</p>
+    <footer><button id="noAir" type="button">继续触控</button><button id="yesAir" type="button">同意开启</button></footer></article>
+  </section>
+  <div id="playWait" role="status" hidden>正在布置桌面…</div>
+  <section id="recess" aria-label="实景互动" hidden>
+    <div id="playSurface" tabindex="-1" aria-label="点伙伴摸头，按住龙虾抛出，点空处召唤"></div>
+    <div id="playTags" aria-live="polite"></div>
+    <header id="playTools">
+      <button id="playSource"><i></i><span>样板桌</span></button>
+      <button id="playRescan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4H8M16 4H21V8M21 16V20H16M8 20H3V16M3 12H21"/></svg>重扫凹凸</button>
+      <button id="playAudio" aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path d="M16 9q3 3 0 6m3-9q5 6 0 12"/><path d="m16 9 6 6m-6 0 6-6"/></svg></button>
+      <button id="playRotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13V7H14M4 11V17H10M20 7L14 2M4 17L10 22M11 6L18 12L13 18L6 12Z"/></svg><span>横屏</span></button>
+      <button id="playBack">退出</button>
+    </header>
+    <button id="playHands" aria-pressed="false" hidden>隔空手势</button>
+    <div id="playNotice" role="status" hidden></div>
+    <div id="playBanner" hidden><i></i><div><small>老板发言</small><strong></strong></div><i></i></div>
+    <footer id="playConsole">
+      <span id="playGuide">点伙伴摸头 · 长按抛虾 · 点空地召唤</span>
+      <nav id="playActions">
+        <button id="playShake" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M11 3L22 7L16 25L5 21ZM5 5L2 14M26 14L23 23M11 19L13 20"/></svg><span>摇一摇</span></button>
+        <button id="playMeet"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 12H10L21 6V23L10 17H4ZM8 18L10 25H14L12 19M25 11Q29 15 25 18M10 12V17"/></svg>桌面开会</button>
+        <button id="playWork"><span>去营业</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19M12 5L19 12L12 19"/></svg></button>
+      </nav>
+    </footer>
+    <section id="playWords" aria-label="选择鼓舞语" hidden>
+      <header><b>给伙伴们打打气</b><button id="playDismiss">散会</button></header>
+      <div></div>
+    </section>
+    <section id="playChoice" role="dialog" aria-modal="true" aria-labelledby="playTitle">
+      <article>
+        <div class="playBadge"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 14V8H11M25 8H32V14M32 22V28H25M11 28H4V22M18 24L12 18C9 13 15 11 18 15C21 11 27 13 24 18Z"/></svg>实景互动</div>
+        <h2 id="playTitle">和小龙虾玩一会儿</h2>
+        <p>摸摸头、挥挥手，叫上小蓝鲸开个会。这里没有倒计时。</p>
+        <small>开启后优先使用后置镜头。仅在本机实时识别桌面凹凸和挥手动作，不拍照、不录像、不上传，不用麦克风。可随时关闭镜头。</small>
+        <strong id="playStatus" role="status" hidden></strong>
+        <div>
+          <button id="playCamera">开启实时镜头</button>
+          <button id="playSample">用样板桌体验</button>
+          <button id="playLocked" hidden>用已锁定的桌面</button>
+          <button id="playCancel">返回</button>
+        </div>
+      </article>
+    </section>
+  </section>
+  <video id="cameraFeed" width="96" height="72" muted playsinline webkit-playsinline t7-video-player-type="h5" aria-hidden="true"></video>
+</main>
+</div></div>
+<script src="vendor/three.min.js?v=29"></script>
+<script src="app.js?v=29"></script>
+</body>
+</html>

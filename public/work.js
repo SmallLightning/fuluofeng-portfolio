@@ -33,7 +33,7 @@ function arrive(el, x=0, y=18, delay=0, duration=520){
 // Featured games
 let current=0;
 stage.dataset.art="kernel";
-const games=projects.filter(p=>p.type==='游戏');
+const games=projects.filter(p=>p.type==='游戏').slice(0,3);
 const roman=['Kernel Breaker','Dream Restorer','Jinyi Tingci'];
 const strip=$('#strip');
 games.forEach((p,i)=>{
